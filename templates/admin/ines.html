@@ -1,0 +1,37 @@
+{% extends 'admin/layout_admin_modern.html' %}
+{% block title %}Connexion INES{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h1 style="font-weight: 800; margin-bottom: 0.5rem;"><i class="fas fa-link"></i> Connexion INES</h1>
+    <p style="color: #999; margin: 0;">Une seule clé API INES sert à tout ce que la boutique demande à INES : CJ (stock, livraison, commandes), paiements Stripe, e-mails, traduction DeepL et rédaction des fiches par Claude.</p>
+</div>
+<div class="admin-card mb-4">
+    <div class="admin-card-body">
+        <p><strong>Clé utilisée :</strong>
+            {% if masked %}<code>{{ masked }}</code>
+                ({{ 'saisie ici' if source == 'admin' else 'fichier deploy/.env du serveur' }})
+            {% else %}<span style="color: #c00;">aucune</span>{% endif %}</p>
+        <p style="color: #666; font-size: 0.9rem;">INES : {{ ines_url }}</p>
+        <form method="POST" class="d-flex flex-wrap gap-2">
+            <button class="admin-btn admin-btn-info" type="submit" name="action" value="test"><i class="fas fa-plug"></i> Tester la clé actuelle</button>
+            {% if source == 'admin' %}
+            <button class="admin-btn admin-btn-sm admin-btn-danger" type="submit" name="action" value="reset">Revenir à la clé de deploy/.env</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+<div class="admin-card">
+    <div class="admin-card-body">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Remplacer la clé</h3>
+        <ol style="color: #555; font-size: 0.95rem;">
+            <li>Dans INES, connecté avec un compte administrateur : Profil › Clés API, créez une clé (ou « Rotation » sur l'ancienne) et copiez-la.</li>
+            <li>Collez-la ci-dessous et enregistrez. La boutique l'essaie auprès d'INES d'abord : une clé refusée n'est pas enregistrée et l'ancienne continue de servir.</li>
+        </ol>
+        <p style="color: #666; font-size: 0.9rem;">Pas de redémarrage à faire : le site et les tâches de fond (publication, synchronisation CJ, e-mails) prennent la nouvelle clé dès l'enregistrement.</p>
+        <form method="POST" class="d-flex flex-wrap gap-2" autocomplete="off">
+            <input type="password" name="key" class="form-control" style="max-width: 32rem;" placeholder="ines_pro_sk_…" required autocomplete="off">
+            <button class="admin-btn admin-btn-primary" type="submit" name="action" value="save"><i class="fas fa-save"></i> Essayer et enregistrer</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

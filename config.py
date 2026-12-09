@@ -14,13 +14,14 @@ def load_ines_site_config():
     MULTIPROSHOP_CJ_DEV_KEY) : lues au démarrage et prioritaires sur l'environnement. Une clé
     modifiée dans INES est prise en compte au redémarrage des conteneurs. INES injoignable :
     on garde l'environnement (deploy/.env) et on le signale."""
-    if not os.getenv('INES_API_KEY'):
-        return
     import logging
     import requests
+    from utils import ines_key
+    if not ines_key.get():
+        return
     url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/external/site-config/multiproshop'
     try:
-        r = requests.get(url, headers={'Authorization': 'Bearer ' + os.environ['INES_API_KEY']}, timeout=5)
+        r = requests.get(url, headers=ines_key.headers(), timeout=5)
         r.raise_for_status()
         os.environ.update({k: str(v) for k, v in r.json().items()})
     except Exception as e:  # noqa: BLE001 — le site doit démarrer même si INES est en panne

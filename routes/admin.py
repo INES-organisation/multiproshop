@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from functools import wraps
 from datetime import datetime
+import os
 from extensions import db
 from models.role import Role
 from models.user import User
@@ -1422,6 +1423,37 @@ def disputes():
     order_id = (request.args.get('order') or '').strip() or None
     data = cj_disputes.fetch(_cj_api(), page=page, size=20, order_id=order_id)
     return render_template('admin/disputes.html', data=data, page=page, order_id=order_id)
+
+
+@admin_bp.route('/ines', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def ines_connection():
+    """Clé API INES de la boutique : essai, puis enregistrement (sert tout de suite au site et au worker)"""
+    from utils import ines_key
+    if request.method == 'POST':
+        key = (request.form.get('key') or '').strip()
+        if request.form.get('action') == 'reset':
+            ines_key.save('')
+            flash('Clé saisie retirée : la boutique reprend celle de deploy/.env.', 'info')
+        elif not key:
+            problem = ines_key.check(ines_key.get()) if ines_key.get() else 'aucune clé configurée'
+            flash(f'Clé actuelle : {problem}.' if problem else 'Clé actuelle acceptée par INES.',
+                  'warning' if problem else 'success')
+        else:
+            problem = ines_key.check(key)
+            if problem:
+                flash(f'Clé non enregistrée : {problem}.', 'danger')
+            else:
+                ines_key.save(key)
+                from config import load_ines_site_config
+                load_ines_site_config()  # clés MULTIPROSHOP_* d'INES relues par le site (le worker au redémarrage)
+                flash('Clé acceptée par INES et enregistrée : le site et les tâches de fond l\'utilisent dès maintenant.',
+                      'success')
+        return redirect(url_for('admin.ines_connection'))
+    current = ines_key.get()
+    return render_template('admin/ines.html', masked=ines_key.masked(current), source=ines_key.source(),
+                           ines_url=os.getenv('INES_API_URL', 'http://ines-backend:8000'))
 
 
 # Boutiques et vitrines (/admin/vitrines) : routes rattachées à admin_bp

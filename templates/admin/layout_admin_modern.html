@@ -64,6 +64,10 @@
                     <i class="fas fa-users admin-nav-icon"></i>
                     <span class="admin-nav-text">Utilisateurs</span>
                 </a>
+                <a href="{{ url_for('admin.ines_connection') }}" class="admin-nav-item {% if request.endpoint == 'admin.ines_connection' %}active{% endif %}">
+                    <i class="fas fa-link admin-nav-icon"></i>
+                    <span class="admin-nav-text">Connexion INES</span>
+                </a>
                 <a href="{{ url_for('api_management.list_providers') }}" class="admin-nav-item {% if 'api_management' in request.endpoint %}active{% endif %}">
                     <i class="fas fa-plug admin-nav-icon"></i>
                     <span class="admin-nav-text">APIs Partenaires</span>

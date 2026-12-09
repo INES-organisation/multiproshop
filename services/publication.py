@@ -222,9 +222,22 @@ def copy_pending(product_id):
         return False
 
 
-def _queue(product_id):
+# Nouveaux essais de rédaction quand INES est en panne ou refuse la clé : 15 min, 1 h, 3 h, 6 h, 12 h (~22 h)
+RETRY_DELAYS = (15 * 60, 3600, 3 * 3600, 6 * 3600, 12 * 3600)
+
+
+def _queue(product_id, attempt=0, countdown=None):
     from tasks.publication_tasks import write_and_publish as task
-    task.delay(product_id)
+    if countdown:
+        task.apply_async((product_id, attempt), countdown=countdown)
+    else:
+        task.delay(product_id)
+
+
+def _when(seconds):
+    if seconds < 3600:
+        return f'dans {seconds // 60} min'
+    return f'dans {seconds // 3600} h'
 
 
 def go_live(product):
@@ -251,9 +264,10 @@ def go_live(product):
     return 'live'
 
 
-def write_and_publish(product_id):
-    """Tâche de fond : rédaction par Claude, puis mise en ligne. En cas d'échec, le produit reste hors ligne
-    et une notification explique quoi faire."""
+def write_and_publish(product_id, attempt=0):
+    """Tâche de fond : rédaction par Claude, puis mise en ligne. Si INES est en panne ou refuse la clé, la
+    rédaction est relancée plus tard (RETRY_DELAYS) ; sinon, ou après le dernier essai, le produit reste hors
+    ligne et une notification explique quoi faire."""
     from extensions import db, cache
     from models.product import Product
     from services import ai_copy
@@ -261,6 +275,9 @@ def write_and_publish(product_id):
     product = db.session.get(Product, product_id)
     if product is None:
         return {'error': 'produit introuvable'}
+    if attempt and (product.published_at is not None or product.is_active):
+        cache.delete(PENDING_KEY % product.id)  # publié entre-temps (fiche rédigée à la main) : on n'y touche plus
+        return {'skipped': 'déjà publié'}
     url = f'/admin/products/edit/{product.id}'
     from services.translate import translate_options
     options_done = translate_options(product) is not None  # DeepL d'abord pour les libellés, Claude sinon
@@ -269,6 +286,19 @@ def write_and_publish(product_id):
         ai_copy.apply(product, data)
     except Exception as e:
         db.session.rollback()
+        if getattr(e, 'retry', False) and attempt < len(RETRY_DELAYS):
+            delay = RETRY_DELAYS[attempt]
+            try:
+                _queue(product.id, attempt + 1, countdown=delay)
+            except Exception as qe:
+                logger.error(f'[Publication] Nouvel essai impossible à planifier : {qe}')
+            else:
+                cache.set(PENDING_KEY % product.id, 1, timeout=delay + 600)
+                notify('publication', f'En attente : {product.name[:80]}',
+                       f'Rédaction de la fiche impossible pour l\'instant ({e}). Nouvel essai automatique '
+                       f'{_when(delay)} ({attempt + 1}/{len(RETRY_DELAYS)}) ; le produit passera en ligne dès que '
+                       'la fiche sera rédigée.', url=url, level='warning', dedupe=f'copy-retry:{product.id}')
+                return {'retry': attempt + 1, 'error': str(e)}
         notify('publication', f'Non publié : {product.name[:80]}',
                f'Rédaction de la fiche impossible ({e}). Rédigez le titre et la description en français dans la fiche, '
                'puis publiez-le : il passera en ligne sans nouvelle rédaction.', url=url, level='warning',

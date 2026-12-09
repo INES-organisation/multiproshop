@@ -4,7 +4,7 @@ from app import app
 
 
 @celery.task(name='tasks.publication_tasks.write_and_publish')
-def write_and_publish(product_id):
+def write_and_publish(product_id, attempt=0):
     with app.app_context():
         from services.publication import write_and_publish as run
-        return run(product_id)
+        return run(product_id, attempt)

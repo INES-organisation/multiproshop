@@ -102,3 +102,41 @@ with app.app_context():
     assert r.short_description.count('\n') == 2 and r.get_specifications() == {'Matière': 'Polyester'} and v1.color == 'Kaki'
     assert r.price == 18.9, r.price  # coût 8 $ = 7,36 € x 2,5 = 18,40 -> 18,90
 print('publication : enrichissement CJ, variantes réparées, rédaction Claude puis mise en ligne OK')
+
+# --- INES refuse la clé (quota) : nouvel essai planifié, puis mise en ligne au retour d'INES ---
+from models.admin_notification import AdminNotification
+with app.app_context():
+    s = Product(name='Kids Football Shoes TF High-top Breathable', slug='shoes', sku='SH', price=5, cost_price=8, stock=5,
+                category_id=Category.query.first().id, is_active=False, cj_pid='SH')
+    db.session.add(s); db.session.commit(); sid = s.id
+def refused(system, prompt, max_tokens=3000):
+    raise ai.CopyError('INES a refusé la clé INES_API_KEY du site (Quota mensuel de la clé API atteint)', retry=True)
+good = ai._generate
+ai._generate = refused
+planned = []
+pub._queue = lambda product_id, attempt=0, countdown=None: planned.append((product_id, attempt, countdown))
+with app.app_context():
+    res = pub.write_and_publish(sid)
+    assert res['retry'] == 1 and planned == [(sid, 1, 900)] and pub.copy_pending(sid), (res, planned)
+    assert not Product.query.get(sid).is_active
+    n = AdminNotification.query.filter_by(dedupe_key=f'copy-retry:{sid}').first()
+    assert n and 'Nouvel essai automatique dans 15 min' in n.message, n and n.message
+    # dernier essai raté : notification « Non publié », plus de nouvel essai
+    res = pub.write_and_publish(sid, len(pub.RETRY_DELAYS))
+    assert 'retry' not in res and len(planned) == 1 and not pub.copy_pending(sid), res
+    assert AdminNotification.query.filter_by(dedupe_key=f'copy:{sid}').first()
+    # INES revenu : l'essai suivant rédige et publie
+    ai._generate = good
+    assert pub.write_and_publish(sid, 2) == {'published': sid} and Product.query.get(sid).is_active
+    # publié entre-temps : un essai en retard ne réécrit pas la fiche
+    p = Product.query.get(sid); p.name = 'Chaussures écrites à la main'; db.session.commit()
+    assert pub.write_and_publish(sid, 3) == {'skipped': 'déjà publié'} and Product.query.get(sid).name == 'Chaussures écrites à la main'
+# Erreur de contenu (réponse illisible) : pas de nouvel essai
+ai._generate = lambda system, prompt, max_tokens=3000: 'pas du JSON'
+with app.app_context():
+    t = Product(name='Lamp', slug='lamp2', sku='LP2', price=5, cost_price=8, stock=5, category_id=Category.query.first().id,
+                is_active=False, cj_pid='LP2')
+    db.session.add(t); db.session.commit()
+    res = pub.write_and_publish(t.id)
+    assert 'retry' not in res and len(planned) == 1, res
+print('publication : INES indisponible, nouveaux essais puis mise en ligne OK')

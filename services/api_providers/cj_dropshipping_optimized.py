@@ -3,6 +3,7 @@ Intégration CJ Dropshipping API - Version Optimisée
 Inspirée du projet TonyAlpha80 avec cache token et rate limiting
 Documentation: https://developers.cjdropshipping.com/
 """
+from utils import ines_key
 from typing import List, Dict, Optional
 import os
 import requests
@@ -360,7 +361,7 @@ class CJDropshippingApiOptimized:
         try:
             r = requests.request(method.upper(), url, params={**(kwargs.get('params') or {}), 'site': 'multiproshop'},
                                  json=body if method.upper() == 'POST' else None,
-                                 headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')},
+                                 headers=ines_key.headers(),
                                  timeout=15 if self.fail_fast else 60)  # le hub attend jusqu'à 20 s son tour
         except requests.RequestException as e:
             logger.error(f"[CJ via INES] {method} {endpoint} : {e}")

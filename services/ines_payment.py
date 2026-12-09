@@ -7,6 +7,7 @@ Le webhook Stripe arrive à INES, pas ici : une commande est validée au retour 
 /cart/payment-success, et toutes les 15 minutes par la tâche reconcile_pending_orders pour un
 client qui aurait fermé l'onglet avant ce retour.
 """
+from utils import ines_key
 import logging
 import os
 from datetime import datetime, timedelta
@@ -29,11 +30,11 @@ def _url(path):
 
 
 def _headers():
-    return {'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')}
+    return ines_key.headers()
 
 
 def enabled():
-    return bool(os.getenv('INES_API_KEY'))
+    return bool(ines_key.get())
 
 
 def _call(method, path, json=None):

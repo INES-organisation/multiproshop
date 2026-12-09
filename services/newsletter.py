@@ -1,4 +1,5 @@
 """Inscription à la newsletter : un code de bienvenue -10 % personnel, valable 30 jours, envoyé par e-mail"""
+from utils import ines_key
 import re
 import secrets
 from datetime import datetime, timedelta
@@ -27,7 +28,7 @@ def sync_to_ines(email, source, action='subscribe'):
     from threading import Thread
 
     import requests
-    if not os.getenv('INES_API_KEY'):
+    if not ines_key.get():
         return
     site = 'multiproshop' if source in (None, '', 'site', 'footer', 'popup') else source
 
@@ -35,7 +36,7 @@ def sync_to_ines(email, source, action='subscribe'):
         url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/external/newsletter'
         try:
             requests.post(url, json={'site': site, 'email': email, 'action': action},
-                          headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')},
+                          headers=ines_key.headers(),
                           timeout=20).raise_for_status()
         except requests.RequestException as e:
             logging.getLogger(__name__).warning("Newsletter non recopiée dans INES (%s, %s) : %s", email, action, e)
