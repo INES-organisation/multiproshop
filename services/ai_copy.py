@@ -4,6 +4,7 @@ INES fournit Claude aux sites externes avec la même clé que les e-mails (INES_
 par produit : titre, accroche, puces, description, caractéristiques, titre et description Google, et
 libellés d'options. Le texte est vérifié (JSON, longueurs, balises autorisées) avant d'être enregistré.
 """
+from utils import ines_key
 import json
 import logging
 import os
@@ -60,7 +61,7 @@ class CopyError(Exception):
 
 
 def enabled():
-    return bool(os.getenv('INES_API_KEY'))
+    return bool(ines_key.get())
 
 
 def _generate(system, prompt, max_tokens=3000):
@@ -68,7 +69,7 @@ def _generate(system, prompt, max_tokens=3000):
     try:
         r = requests.post(url, json={'system': system, 'prompt': prompt, 'model': MODEL, 'max_tokens': max_tokens,
                                      'temperature': 0.3},
-                          headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')}, timeout=TIMEOUT)
+                          headers=ines_key.headers(), timeout=TIMEOUT)
     except requests.RequestException as e:
         raise CopyError(f'INES injoignable : {e}', retry=True) from e
     if r.status_code >= 400:
@@ -81,7 +82,7 @@ def _generate(system, prompt, max_tokens=3000):
             raise CopyError('crédits INES insuffisants pour la rédaction par Claude', retry=True)
         if r.status_code == 401:
             raise CopyError(f'INES a refusé la clé INES_API_KEY du site ({detail or "HTTP 401"}) : '
-                            'vérifier la clé dans INES → Clés API et dans le .env du VPS', retry=True)
+                            'remplacer la clé dans l\'admin, Connexion INES (/admin/ines)', retry=True)
         if r.status_code == 429:
             raise CopyError(f'INES a refusé la rédaction ({detail or "trop de requêtes"})', retry=True)
         raise CopyError(f'INES a refusé la rédaction ({detail or "HTTP %d" % r.status_code})',

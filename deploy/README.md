@@ -20,7 +20,8 @@ Vue d'ensemble (INES, hub CJ, vitrines, chiffres pour INES, fournisseurs) : [doc
    secret de webhook CJ, clés Stripe de test.
 2. Copier la base SQLite vers PostgreSQL (procédure ci-dessous, étape 3).
 3. Paiement : vérifier que Stripe est configuré en mode live dans INES (`/admin/integrations`), créer une
-   clé API INES d'un compte administrateur (INES → Clés API) et la mettre dans `INES_API_KEY`.
+   clé API INES d'un compte administrateur (INES → Clés API) et la mettre dans `INES_API_KEY`. Ensuite, la
+   clé se remplace depuis l'admin MPS, Connexion INES (`/admin/ines`), sans toucher au `.env` ni redémarrer.
 
 ## Procédure (sur le VPS, `ssh ines-vps`)
 

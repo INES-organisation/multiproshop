@@ -8,6 +8,7 @@ en cache : un même libellé n'est jamais payé deux fois.
 import hashlib
 import logging
 import os
+from utils import ines_key
 
 import requests
 
@@ -26,7 +27,7 @@ def _call(texts, target, source, context, html):
     url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/external/translate'
     r = requests.post(url, json={'texts': texts, 'target_lang': target, 'source_lang': source, 'context': context,
                                  'html': html},
-                      headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')}, timeout=20)
+                      headers=ines_key.headers(), timeout=20)
     if r.status_code in (404, 503):
         return 'off'  # INES sans DeepL (pas de clé, ou INES pas encore à jour)
     if r.status_code >= 400:
@@ -41,7 +42,7 @@ def _call(texts, target, source, context, html):
 def translate(texts, target='FR', source='EN', context=None, html=False):
     """Liste traduite dans le même ordre, ou None si DeepL est indisponible"""
     from extensions import cache
-    if not texts or not os.getenv('INES_API_KEY'):
+    if not texts or not ines_key.get():
         return None
     try:
         if cache.get(OFF_KEY):

@@ -6,6 +6,7 @@ Plus de SMTP propre à la boutique : l'envoi passe par le fournisseur e-mail d'I
 seulement journalisé et l'appelant continue. MAIL_FROM (facultatif) : expéditeur, à déclarer chez
 le fournisseur d'INES ; sinon l'adresse par défaut d'INES avec le nom « MultiProShop ».
 """
+from utils import ines_key
 import logging
 import os
 import re
@@ -111,7 +112,7 @@ def wrap(subject, html, brand=None):
 
 
 def _send_via_ines(to, subject, html, template=None, brand=None):
-    if not os.getenv('INES_API_KEY'):
+    if not ines_key.get():
         logger.warning("INES non configuré, e-mail non envoyé : %s → %s", subject, to)
         return False
     html = wrap(subject, html, brand)
@@ -121,7 +122,7 @@ def _send_via_ines(to, subject, html, template=None, brand=None):
     body = {'to': to, 'subject': subject, 'html': html, 'from_name': brand['name'] if brand else FROM_NAME,
             'from_address': os.getenv('MAIL_FROM') or None, 'site': brand['site'] if brand else 'multiproshop', 'template': template}
     try:
-        requests.post(url, json=body, headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')},
+        requests.post(url, json=body, headers=ines_key.headers(),
                       timeout=30).raise_for_status()
         return True
     except requests.RequestException as e:
