@@ -52,7 +52,11 @@ standard (S, M, L, XL, 38…). Omets "specs" si la source ne donne aucune caract
 
 
 class CopyError(Exception):
-    pass
+    """retry=True : panne passagère ou côté INES (injoignable, clé refusée, quota, crédits, erreur serveur),
+    un nouvel essai plus tard peut passer sans rien changer à la fiche."""
+    def __init__(self, message, retry=False):
+        super().__init__(message)
+        self.retry = retry
 
 
 def enabled():
@@ -66,15 +70,22 @@ def _generate(system, prompt, max_tokens=3000):
                                      'temperature': 0.3},
                           headers={'Authorization': 'Bearer ' + os.getenv('INES_API_KEY', '')}, timeout=TIMEOUT)
     except requests.RequestException as e:
-        raise CopyError(f'INES injoignable : {e}') from e
-    if r.status_code == 402:
-        raise CopyError('crédits INES insuffisants pour la rédaction par Claude')
+        raise CopyError(f'INES injoignable : {e}', retry=True) from e
     if r.status_code >= 400:
         try:
             detail = r.json().get('detail')
         except ValueError:
             detail = None
-        raise CopyError(f'INES a refusé la rédaction ({detail or "HTTP %d" % r.status_code})')
+        detail = detail if isinstance(detail, str) else None
+        if r.status_code == 402:
+            raise CopyError('crédits INES insuffisants pour la rédaction par Claude', retry=True)
+        if r.status_code == 401:
+            raise CopyError(f'INES a refusé la clé INES_API_KEY du site ({detail or "HTTP 401"}) : '
+                            'vérifier la clé dans INES → Clés API et dans le .env du VPS', retry=True)
+        if r.status_code == 429:
+            raise CopyError(f'INES a refusé la rédaction ({detail or "trop de requêtes"})', retry=True)
+        raise CopyError(f'INES a refusé la rédaction ({detail or "HTTP %d" % r.status_code})',
+                        retry=r.status_code >= 500)
     body = r.json()
     logger.info(f"[Copy] {body.get('model')} {body.get('duration_ms')} ms, {body.get('cost_usd')} $")
     return body.get('text') or ''
