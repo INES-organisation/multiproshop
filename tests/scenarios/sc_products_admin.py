@@ -18,7 +18,7 @@ with app.app_context():
     maison = Category(name='Maison', slug='maison', level=1, is_active=True, visible=True); db.session.add(maison); db.session.flush()
     now = datetime.utcnow()
     w = Product(name='Montre', slug='w', sku='W', price=13.9, cost_price=35.78, stock=5, category_id=deep.id, is_active=True, published_at=now, cj_pid='PW')
-    d = Product(name='Brouillon lampe', slug='d', sku='D', price=20, cost_price=5, stock=0, category_id=maison.id, is_active=False, cj_pid='PD')
+    d = Product(name='Brouillon lampe', slug='d', sku='D', price=20, cost_price=5, stock=4, category_id=maison.id, is_active=False, cj_pid='PD')
     loss = Product(name='Perte', slug='l', sku='L', price=5, cost_price=8, stock=9, category_id=maison.id, is_active=False, cj_pid='PL', published_at=now)
     db.session.add_all([w, d, loss]); db.session.flush()
     db.session.add(ProductVariant(product_id=w.id, cj_vid='W1', variant_key='a', price=13.9, stock=3, active=True, cj_raw_data=json.dumps({'price': 6.0})))

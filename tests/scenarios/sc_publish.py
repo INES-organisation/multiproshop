@@ -140,3 +140,14 @@ with app.app_context():
     res = pub.write_and_publish(t.id)
     assert 'retry' not in res and len(planned) == 1, res
 print('publication : INES indisponible, nouveaux essais puis mise en ligne OK')
+
+# CJ muet et produit sans variante ni stock : refus clair au lieu d'une mise en ligne en rupture
+with app.app_context():
+    z = Product(name='Shoes', slug='shoes0', sku='SH0', price=5, cost_price=8, stock=0, category_id=Category.query.first().id,
+                is_active=False, cj_pid='SH0')
+    db.session.add(z); db.session.commit(); zid = z.id
+Api.get_product_details = lambda self, pid: None
+r = cl.post(f'/admin/api/cj/product/{zid}/publish', json={'active': True})
+assert r.status_code == 400 and 'stock inconnus' in r.json['message'], r.json
+with app.app_context(): assert not Product.query.get(zid).is_active
+print('publication : produit sans variante ni stock refusé OK')

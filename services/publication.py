@@ -149,7 +149,12 @@ def refresh_stock(product, api, deadline=None):
     """Relit le stock CJ des variantes actives. Renvoie un motif de refus, ou None."""
     variants = [v for v in _active_variants(product) if v.cj_vid]
     if not variants:
-        return None  # rien à relire (produit sans variante CJ) : on garde le stock connu
+        # Aucune variante CJ connue : on garde le stock de l'import, mais à 0 on refuse plutôt que de mettre
+        # en ligne un produit affiché en rupture (fiche CJ illisible à l'import puis à la publication, 10/12/2026).
+        if (product.stock or 0) > 0:
+            return None
+        return ("variantes et stock inconnus : CJ n'a pas répondu (accès API coupé ou limite d'appels ?). "
+                'Réessayez quand CJ répond.')
     answered = 0
     for variant in variants[:STOCK_MAX_VARIANTS]:
         if _late(deadline):
