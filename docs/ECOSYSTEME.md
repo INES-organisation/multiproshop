@@ -2,6 +2,23 @@
 
 *État au 08/11/2026 (soir).* Ce document décrit qui fait quoi entre INES, MultiProShop (MPS) et les sites de vente (TonyAlpha80, DIGITA, Sérénis), où se règle chaque chose et comment vérifier que tout fonctionne. L'historique des opérations faites en production (données modifiées, réglages, incidents) est dans [JOURNAL_EXPLOITATION.md](JOURNAL_EXPLOITATION.md).
 
+## Rôle de chaque site de l'écosystème (validé par Anthony le 10/12/2026)
+
+Un site par question que se pose le client :
+
+| Site | Question du client | Contenu |
+| --- | --- | --- |
+| **DIGITA** (digita.buzz) | « Je veux un service en ligne » | sites, marketing, automatisation, services pro en marque blanche |
+| **POLYServices** (polys-services.com) | « Je veux quelqu'un qui vient chez moi » | artisans et pros de terrain à La Réunion, conciergerie, construction |
+| **MultiProShop** (multiproshop.com) | « Je veux un bien » | acheter (boutiques de niche) ; ensuite louer (location multi-loueurs : véhicules, matériel, lieux d'événements), puis petites annonces ; deals et enchères seulement si la demande suit |
+| **Tony Alpha 8.0** (tonyalpha80.com) | « Par où commencer ? » | la marque, ALIAS et l'annuaire (Répertoire 8.0) qui oriente vers les autres |
+| **INES** | (invisible pour le client) | le moteur : clés, IA, e-mails, paiements, suivi |
+
+Chaque site renvoie vers les autres avec ces mêmes rôles (pied de page, page « écosystème »). Une offre
+nouvelle va sur le site qui répond à la question du client, jamais sur deux sites à la fois.
+
+La location : voir le fil dédié ; on commence par une demande de réservation transmise au loueur, sans encaissement, avant le paiement en ligne, la caution par empreinte bancaire et le calendrier.
+
 ## Qui fait quoi
 
 | Brique | Rôle | Où |
