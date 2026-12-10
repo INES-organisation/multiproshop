@@ -1065,13 +1065,15 @@ def cj_search():
         if not data.get('products') and data.get('total', 0) == 0 and page == 1 and not q:
             error = "CJ ne renvoie aucun produit pour cette catégorie seule : ajoutez un mot-clé."
         from services.publication import grid_price
+        from services.category_guess import guess_category
         imported = {p.cj_pid: p for p in Product.query.filter(
             Product.cj_pid.in_([r['pid'] for r in data['products'] if r.get('pid')])).all()}
         for r in data['products']:
             cost = round(r['price'] * USD_TO_EUR, 2)
             price = grid_price(cost) if cost else 0  # le prix que donnera la publication
             results.append({**r, 'cost': cost, 'sell_price': price, 'margin': round(price - cost, 2),
-                            'existing': imported.get(r['pid'])})
+                            'existing': imported.get(r['pid']),
+                            'auto_category': None if category else guess_category(r.get('category_id'))})
     elif category and not cj_category and not error:
         error = "Cette catégorie n'a pas d'équivalent CJ : ajoutez un mot-clé ou choisissez une sous-catégorie."
     if q and category and not cj_category:
@@ -1142,6 +1144,10 @@ def cj_search_import():
         flash('Ce produit est déjà dans la boutique.', 'info')
         return redirect(url_for('admin.edit_product', product_id=existing.id))
     details = _cj_details(pid) if pid else None
+    if details and not category:
+        # Catégorie automatique : celle des produits déjà publiés de la même catégorie CJ (services.category_guess)
+        from services.category_guess import guess_category
+        category = guess_category(details.get('category_id'))
     if not details or not category:
         flash('Produit CJ introuvable ou catégorie manquante.', 'error')
         return redirect(url_for('admin.cj_search', q=request.form.get('q', '')))

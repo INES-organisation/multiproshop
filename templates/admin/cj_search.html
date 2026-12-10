@@ -67,8 +67,10 @@
                         <form method="POST" action="{{ url_for('admin.cj_search_import') }}">
                             <input type="hidden" name="pid" value="{{ r.pid }}">
                             <input type="hidden" name="q" value="{{ q }}">
+                            {% set dest = category or r.auto_category %}
                             <input type="hidden" name="category_id" value="{{ category.id if category else '' }}">
-                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary" {% if not category %}disabled title="Choisissez d'abord une catégorie"{% endif %}>Importer</button>
+                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary">Importer</button>
+                            <div style="font-size: 0.75rem; color: #999; margin-top: 4px;">{% if dest %}→ {{ dest.name_fr or dest.name }}{% else %}Catégorie trouvée à l'import{% endif %}</div>
                         </form>
                         {% endif %}
                     </td>
