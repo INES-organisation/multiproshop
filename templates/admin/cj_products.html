@@ -23,18 +23,33 @@
         font-size: 0.8rem;
         padding: 4px 6px;
     }
+    /* Grille : 4 produits par ligne (5 sur grand écran), image entière non recadrée */
+    .cj-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    @media (min-width: 992px) { .cj-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 1600px) { .cj-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .cj-grid .card-body { padding: 0.6rem; }
+    .cj-grid .card-actions .btn { flex: 1 1 100%; }
     .product-image {
+        display: block;
         width: 100%;
-        height: 200px;
-        object-fit: cover;
+        aspect-ratio: 1 / 1;
+        height: auto;
+        object-fit: contain;
+        background: #fff;
+        padding: 4px;
         border-radius: 8px 8px 0 0;
     }
-    .product-badge {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        z-index: 10;
+    .product-badge {  /* sous l'image, pour ne rien masquer du produit */
+        padding: 4px 0.6rem 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
     }
+    .product-badge .badge { margin-left: 0 !important; }
     .price-comparison {
         display: flex;
         align-items: center;
@@ -599,13 +614,13 @@ function renderProducts(products) {
         return;
     }
     
-    let html = '<div class="row g-3">';
+    let html = '<div class="cj-grid">';
     
     const eur = v => (v === null || v === undefined) ? '—' : Number(v).toFixed(2).replace('.', ',') + ' €';
     products.forEach(product => {
         const marginCls = product.margin === null ? 'text-muted' : (product.margin > 0 ? 'text-success' : 'text-danger');
         html += `
-            <div class="col-md-4">
+            <div>
                 <div class="card product-card h-100" data-product-id="${product.cj_pid}" onclick="openCard(event, '${product.cj_pid}')" title="Voir le détail">
                     <div class="position-relative">
                         <img src="${product.image_url || '/static/images/default-product.jpg'}" 

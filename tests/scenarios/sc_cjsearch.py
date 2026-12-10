@@ -74,3 +74,31 @@ with app.app_context():
 r = cl.get('/admin/cj-recherche?category=%d' % c2id); assert r.status_code == 200 and seen[-1] == (None, 'CJWATCH'), seen[-1]
 r = cl.get('/admin/cj-recherche?q=watch&category=%d' % c2id); assert seen[-1] == ('watch', 'CJWATCH'), seen[-1]
 print('TOUT OK recherche CJ')
+
+# Catégorie automatique à l'import (sans catégorie choisie)
+from services import cj_category_match as ccm
+Fake.get_categories = lambda self: [{'cj_category_id': 'CJWATCH', 'name': 'Watches', 'parent_id': 'CJACC', 'path': 'Acc > Watches'},
+                                    {'cj_category_id': 'CJLEAF', 'name': 'Smart Watches', 'parent_id': 'CJWATCH', 'path': 'Acc > Watches > Smart'},
+                                    {'cj_category_id': 'CJTOY', 'name': 'Toys', 'parent_id': None, 'path': 'Toys'}]
+base = Fake.get_product_details
+def details_for(self, pid):
+    d = base(self, pid); d['sku'] = 'SKU-' + pid; d['variants'] = [dict(v, vid=v['vid'] + pid, sku=v['sku'] + pid) for v in d['variants']]
+    d['category_id'] = {'AUTO1': 'CJLEAF', 'AUTO2': 'CJTOY', 'AUTO3': 'CJTOY'}.get(pid)
+    return d
+Fake.get_product_details = details_for
+with app.app_context(): cache.clear()
+def imp(pid, cat=''):
+    r = cl.post('/admin/cj-recherche/importer', data={'pid': pid, 'category_id': cat, 'q': ''}); assert r.status_code == 302 and '/products/edit/' in r.headers['Location'], r.headers['Location']
+    with app.app_context():
+        return Product.query.filter_by(cj_pid=pid).first().category_id
+assert imp('AUTO1') == c2id  # la sous-catégorie CJ remonte à son parent CJ « Watches » relié à Montres
+a2 = imp('AUTO2')
+with app.app_context(): assert Category.query.get(a2).slug == 'a-classer'  # rien de reconnu : À classer (masquée)
+with app.app_context():
+    p = Product.query.filter_by(cj_pid='AUTO2').first(); p.category_id = cat_id; db.session.commit()  # rangé à la main
+assert imp('AUTO3') == cat_id  # les imports suivants de la même catégorie CJ suivent ce choix
+Fake.get_products_v2 = lambda self, page=1, page_size=24, keyword=None, category_id=None: {'products': [
+    {'pid': 'NEW9', 'name': 'Smart watch X', 'sku': 'W9', 'image': '', 'price': 10.0, 'stock': 5, 'category_id': 'CJLEAF'}], 'total_pages': 1}
+r = cl.get('/admin/cj-recherche?q=watch'); h = r.get_data(as_text=True)
+assert r.status_code == 200 and '→ Montres' in h and 'disabled' not in h.split('NEW9')[1][:400], h[-2500:]
+print('TOUT OK catégorie automatique')

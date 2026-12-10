@@ -1060,7 +1060,8 @@ def cj_search():
     # catégorie, ou à défaut celui de la table de correspondance category_mapping)
     cj_category, error = (_cj_category_for(category) if category else (None, None))
     if q or cj_category:
-        data = _cj_api().get_products_v2(page=page, page_size=24, keyword=q or None, category_id=cj_category)
+        api = _cj_api()
+        data = api.get_products_v2(page=page, page_size=24, keyword=q or None, category_id=cj_category)
         total_pages = data.get('total_pages', 0)
         if not data.get('products') and data.get('total', 0) == 0 and page == 1 and not q:
             error = "CJ ne renvoie aucun produit pour cette catégorie seule : ajoutez un mot-clé."
@@ -1070,14 +1071,24 @@ def cj_search():
         for r in data['products']:
             cost = round(r['price'] * USD_TO_EUR, 2)
             price = grid_price(cost) if cost else 0  # le prix que donnera la publication
+            # Catégorie où l'import rangera le produit (sans appel à Claude : affichage seulement)
+            target = None if imported.get(r['pid']) else _cj_guess_category(r.get('category_id'), category, api)
             results.append({**r, 'cost': cost, 'sell_price': price, 'margin': round(price - cost, 2),
-                            'existing': imported.get(r['pid'])})
+                            'existing': imported.get(r['pid']), 'target': target})
     elif category and not cj_category and not error:
         error = "Cette catégorie n'a pas d'équivalent CJ : ajoutez un mot-clé ou choisissez une sous-catégorie."
     if q and category and not cj_category:
         error = (error or '') + ' Résultats affichés sans filtre de catégorie.'
     return render_template('admin/cj_search.html', q=q, page=page, results=results, total_pages=total_pages,
                            categories=categories, category=category, error=error)
+
+
+def _cj_guess_category(cj_category_id, hint, api):
+    from services import cj_category_match
+    try:
+        return cj_category_match.guess(cj_category_id, api, hint)[0]
+    except Exception:
+        return hint
 
 
 def _cj_category_for(category):
@@ -1136,17 +1147,21 @@ def cj_search_import():
     from services.pricing_service import PricingService
     from services.shipping_service import USD_TO_EUR
     pid = request.form.get('pid', '').strip()
-    category = Category.query.get(request.form.get('category_id', type=int) or 0)
+    hint = Category.query.get(request.form.get('category_id', type=int) or 0)
     existing = Product.query.filter_by(cj_pid=pid).first() if pid else None
     if existing:
         flash('Ce produit est déjà dans la boutique.', 'info')
         return redirect(url_for('admin.edit_product', product_id=existing.id))
     details = _cj_details(pid) if pid else None
-    if not details or not category:
-        flash('Produit CJ introuvable ou catégorie manquante.', 'error')
-        return redirect(url_for('admin.cj_search', q=request.form.get('q', '')))
+    if not details:
+        flash('Produit CJ introuvable.', 'error')
+        return redirect(url_for('admin.cj_search', q=request.form.get('q', ''), category=hint.id if hint else None))
     try:
-        CjSyncService(_cj_api())._sync_product(dict(details, category_id=None))
+        # Catégorie choisie automatiquement (catégorie CJ du produit, imports précédents, filtre, Claude)
+        from services import cj_category_match
+        api = _cj_api()
+        category, source = cj_category_match.resolve(details, api, hint)
+        CjSyncService(api)._sync_product(details)
         product = Product.query.filter_by(cj_pid=pid).first()
         cost = round((details.get('price') or 0) * USD_TO_EUR, 2)
         from services.publication import apply_grid
@@ -1159,8 +1174,13 @@ def cj_search_import():
     except Exception as e:
         db.session.rollback()
         flash(f'Import impossible : {e}', 'error')
-        return redirect(url_for('admin.cj_search', q=request.form.get('q', '')))
-    flash('Produit importé en brouillon : traduisez le titre et la description, puis activez-le.', 'success')
+        return redirect(url_for('admin.cj_search', q=request.form.get('q', ''), category=hint.id if hint else None))
+    if source == 'à classer':
+        flash('Produit importé en brouillon dans « À classer » : aucune catégorie reconnue, choisissez-la '
+              'dans la fiche (les prochains imports de la même catégorie CJ suivront ce choix).', 'warning')
+    else:
+        flash(f'Produit importé en brouillon dans « {category.name_fr or category.name} » ({source}) : '
+              'traduisez le titre et la description, puis activez-le.', 'success')
     return redirect(url_for('admin.edit_product', product_id=product.id))
 
 

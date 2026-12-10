@@ -68,8 +68,11 @@
                             <input type="hidden" name="pid" value="{{ r.pid }}">
                             <input type="hidden" name="q" value="{{ q }}">
                             <input type="hidden" name="category_id" value="{{ category.id if category else '' }}">
-                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary" {% if not category %}disabled title="Choisissez d'abord une catégorie"{% endif %}>Importer</button>
+                            <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary">Importer</button>
                         </form>
+                        <div style="font-size: 0.75rem; color: #666; margin-top: 0.25rem; max-width: 160px;">
+                            {% if r.target %}→ {{ r.target.name_fr or r.target.name }}{% else %}→ catégorie choisie à l'import{% endif %}
+                        </div>
                         {% endif %}
                     </td>
                 </tr>
