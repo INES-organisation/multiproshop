@@ -60,6 +60,19 @@ def sitemap():
             'priority': '0.7'
         })
     
+    # Location multi-loueurs : accueil, catégories et biens en ligne
+    from models.rental import CATEGORIES, RentalItem, RentalOwner
+    today = datetime.utcnow().strftime('%Y-%m-%d')
+    urls.append({'loc': '/location/', 'lastmod': today, 'changefreq': 'weekly', 'priority': '0.8'})
+    rentals = RentalItem.query.join(RentalOwner).filter(RentalItem.status == 'en_ligne', RentalOwner.status == 'actif').all()
+    for key in CATEGORIES:
+        if any(r.category == key for r in rentals):
+            urls.append({'loc': f'/location/{key}', 'lastmod': today, 'changefreq': 'weekly', 'priority': '0.7'})
+    for r in rentals:
+        urls.append({'loc': f'/location/bien/{r.id}-{r.slug}',
+                     'lastmod': (r.updated_at or datetime.utcnow()).strftime('%Y-%m-%d'),
+                     'changefreq': 'weekly', 'priority': '0.6'})
+
     # Générer XML
     sitemap_xml = '''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

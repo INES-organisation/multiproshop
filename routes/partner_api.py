@@ -204,6 +204,30 @@ def storefront(slug):
     return resp
 
 
+@partner_api.route('/location')
+def rental_catalogue():
+    """Biens à louer en ligne (rubrique Location de MPS), pour les sites de l'écosystème (POLYS, TA80) :
+    ?category=vehicules|materiel|lieux, ?ville=. Les adresses des fiches sont relatives à MPS : la demande
+    de réservation se fait toujours sur MPS, qui la transmet au loueur."""
+    from models.rental import CATEGORIES, RentalItem, RentalOwner
+    query = RentalItem.query.join(RentalOwner).filter(RentalItem.status == 'en_ligne', RentalOwner.status == 'actif')
+    category = request.args.get('category')
+    if category:
+        if category not in CATEGORIES:
+            return jsonify({'error': 'Catégorie inconnue'}), 400
+        query = query.filter(RentalItem.category == category)
+    city = (request.args.get('ville') or '').strip()[:80]
+    if city:
+        query = query.filter(RentalItem.city.ilike(f'%{city}%'))
+    items = query.order_by(RentalItem.created_at.desc()).limit(200).all()
+    base = current_app.config['SITE_URL'].rstrip('/')
+    resp = jsonify({'items': [{**i.public_json(), 'url': base + i.public_json()['url']} for i in items],
+                    'categories': {k: v['label'] for k, v in CATEGORIES.items()}, 'total': len(items)})
+    resp.headers['Cache-Control'] = 'public, max-age=300'
+    resp.headers['Access-Control-Allow-Origin'] = '*'
+    return resp
+
+
 @partner_api.route('/products/<int:product_id>')
 def product(product_id):
     query = _in_project(_visible())

@@ -48,6 +48,9 @@ class Config:
     CARD_FEE_RATE = float(os.getenv('CARD_FEE_RATE', '0.015'))
     CARD_FEE_FIXED = float(os.getenv('CARD_FEE_FIXED', '0.25'))
     RETURN_DAYS = 14
+    # Location multi-loueurs (/location) : commission de MPS en % du prix de la location, facturée au
+    # loueur après la location. Taux par défaut, modifiable loueur par loueur dans l'admin.
+    RENTAL_COMMISSION_RATE = float(os.getenv('RENTAL_COMMISSION_RATE', '10'))
     DELIVERY_DAYS = '2 à 3 semaines'  # délai le plus courant ; le délai exact du transporteur s'affiche sur la fiche et au paiement
     DELIVERY_BUSINESS_DAYS = (10, 15)  # même fourchette, pour la date de livraison estimée
     # Mesure d'audience et publicité : rien n'est chargé sans identifiant ni sans accord du visiteur

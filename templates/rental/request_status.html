@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block title %}Demande de location {{ req.ref }} | MultiProShop{% endblock %}
+{% block extra_css %}{% include 'rental/_style.html' %}{% endblock %}
+{% block content %}
+<div class="container page-container py-4" style="max-width:720px;">
+    <h1 class="h3 mb-3">Demande de location {{ req.ref }}</h1>
+    <p><span class="loc-status {{ req.status }}">{{ req.status_label }}</span></p>
+    <div class="card-modern mb-4"><div class="card-modern-body">
+        <p class="mb-1"><strong>{{ req.item.title }}</strong>, loué par {{ req.owner.name }}</p>
+        <p class="mb-1">Du {{ fr_date(req.start_date) }} au {{ fr_date(req.end_date) }} ({{ req.days }} jour(s))</p>
+        <p class="mb-1">Prix indicatif : {{ euros(req.estimated_price) }}{% if req.final_price is not none and req.final_price != req.estimated_price %} · prix confirmé par le loueur : <strong>{{ euros(req.final_price) }}</strong>{% endif %}</p>
+        {% if req.item.deposit %}<p class="mb-1">Caution demandée par le loueur : {{ euros(req.item.deposit) }}</p>{% endif %}
+        {% if req.owner_note %}<div class="loc-note mt-3"><strong>Message du loueur :</strong><br><span style="white-space:pre-line;">{{ req.owner_note }}</span></div>{% endif %}
+    </div></div>
+
+    {% if req.status == 'nouvelle' %}
+    <p>Votre demande est chez le loueur. Vous recevez un e-mail dès qu'il confirme ou refuse, en général sous 24 h. Rien n'est réservé ni payé pour l'instant.</p>
+    <form method="POST"><input type="hidden" name="action" value="cancel"><button class="btn btn-outline-secondary btn-sm" type="submit">Annuler ma demande</button></form>
+    {% elif req.status == 'confirmee' %}
+    <div class="loc-note"><strong>Contact du loueur :</strong> {{ req.owner.contact_name or req.owner.name }}{% if req.owner.phone %}, <a href="tel:{{ req.owner.phone|replace(' ', '') }}">{{ req.owner.phone }}</a>{% endif %}, <a href="mailto:{{ req.owner.email }}">{{ req.owner.email }}</a><br>
+    Paiement, caution, contrat et remise du bien se font directement avec lui, selon ses conditions.</div>
+    {% if req.owner.conditions %}<h2 class="h6 mt-4">Conditions du loueur</h2><p style="white-space:pre-line;font-size:.9rem;">{{ req.owner.conditions }}</p>{% endif %}
+    {% elif req.status == 'refusee' %}
+    <p>Le loueur ne peut pas accepter cette demande. <a href="{{ url_for('rental.category', category=req.item.category) }}">Voir les autres biens disponibles</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

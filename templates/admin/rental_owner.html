@@ -1,0 +1,55 @@
+{% extends 'admin/layout_admin_modern.html' %}
+{% block title %}{{ owner.name if owner else 'Nouveau loueur' }} · Location{% endblock %}
+{% block content %}
+{% set v = form if form else {} %}
+{% macro val(key) %}{{ v.get(key) if v.get(key) is not none else (owner[key] if owner and owner[key] is not none else '') }}{% endmacro %}
+<div class="mb-4">
+    <a href="{{ url_for('admin.rental_dashboard') }}" style="color:#999;">← Location</a>
+    <h1 style="font-weight: 800; margin: 0.5rem 0;">{{ owner.name if owner else 'Nouveau loueur' }}</h1>
+</div>
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="admin-card"><div class="admin-card-body">
+    <form method="POST">
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="name">Nom affiché (entreprise ou marque)</label><input class="admin-form-control" id="name" name="name" required maxlength="120" value="{{ val('name') }}"></div>
+            <div class="col-md-6"><label class="form-label" for="contact_name">Nom du contact</label><input class="admin-form-control" id="contact_name" name="contact_name" maxlength="120" value="{{ val('contact_name') }}"></div>
+            <div class="col-md-6"><label class="form-label" for="email">E-mail (reçoit les demandes)</label><input type="email" class="admin-form-control" id="email" name="email" required maxlength="160" value="{{ val('email') }}"></div>
+            <div class="col-md-6"><label class="form-label" for="phone">Téléphone (donné au client après confirmation)</label><input class="admin-form-control" id="phone" name="phone" maxlength="30" value="{{ val('phone') }}"></div>
+            <div class="col-md-4"><label class="form-label" for="city">Ville</label><input class="admin-form-control" id="city" name="city" maxlength="80" value="{{ val('city') }}"></div>
+            <div class="col-md-4"><label class="form-label" for="siret">SIRET</label><input class="admin-form-control" id="siret" name="siret" maxlength="20" value="{{ val('siret') }}"></div>
+            <div class="col-md-4"><label class="form-label" for="commission_rate">Commission MPS (%)</label><input class="admin-form-control" id="commission_rate" name="commission_rate" maxlength="6" value="{{ val('commission_rate') }}" placeholder="défaut : {{ '%g'|format(config.RENTAL_COMMISSION_RATE) }}">
+                <div style="color:#999;font-size:.8rem;margin-top:4px;">Vide : taux par défaut. Le taux est figé sur chaque demande au moment où elle arrive.</div></div>
+            <div class="col-md-12"><label class="form-label" for="description">Présentation (affichée sur les fiches)</label><textarea class="admin-form-control" id="description" name="description" rows="3">{{ val('description') }}</textarea></div>
+            <div class="col-md-12"><label class="form-label" for="conditions">Conditions du loueur (affichées sur les fiches et envoyées au client)</label><textarea class="admin-form-control" id="conditions" name="conditions" rows="5" placeholder="Caution et moyen de paiement, assurance, franchise, annulation, âge et permis, carburant, retard…">{{ val('conditions') }}</textarea></div>
+            <div class="col-md-6"><label class="form-label" for="status">État</label>
+                <select class="admin-form-control" id="status" name="status">{% for k, label in statuses.items() %}<option value="{{ k }}" {% if (v.get('status') or (owner.status if owner else 'actif')) == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+                <div style="color:#999;font-size:.8rem;margin-top:4px;">« En pause » retire tous ses biens du site.</div></div>
+            <div class="col-md-12"><label class="form-label" for="notes">Notes internes (jamais affichées)</label><textarea class="admin-form-control" id="notes" name="notes" rows="2">{{ val('notes') }}</textarea></div>
+        </div>
+        <button class="admin-btn admin-btn-primary mt-3" type="submit">Enregistrer</button>
+    </form>
+</div></div>
+</div>
+{% if owner %}
+<div class="col-lg-5">
+<div class="admin-card mb-4"><div class="admin-card-body">
+    <h2 style="font-size:1.1rem;font-weight:700;">Espace du loueur</h2>
+    <p style="color:#999;font-size:.85rem;">Lien privé, sans mot de passe : le loueur y confirme ou refuse les demandes et bloque ses dates. Il le reçoit aussi dans chaque e-mail de demande.</p>
+    <input class="admin-form-control" readonly value="{{ site_url }}{{ url_for('rental.owner_space', token=owner.manage_token) }}" onclick="this.select()">
+    <div class="d-flex gap-2 mt-2">
+        <a class="admin-btn admin-btn-secondary" href="{{ url_for('rental.owner_space', token=owner.manage_token) }}" target="_blank" rel="noopener">Ouvrir</a>
+        <form method="POST" onsubmit="return confirm('Créer un nouveau lien ? L\'ancien ne fonctionnera plus.');"><input type="hidden" name="action" value="new_token"><button class="admin-btn admin-btn-secondary" type="submit">Nouveau lien</button></form>
+    </div>
+</div></div>
+<div class="admin-card"><div class="admin-card-body">
+    <div class="d-flex justify-content-between align-items-center"><h2 style="font-size:1.1rem;font-weight:700;margin:0;">Ses biens</h2>
+        <a href="{{ url_for('admin.rental_item', owner=owner.id) }}" class="admin-btn admin-btn-primary"><i class="fas fa-plus"></i> Ajouter</a></div>
+    {% for it in owner.items %}
+    <div class="d-flex justify-content-between border-bottom py-2"><a href="{{ url_for('admin.rental_item', item_id=it.id) }}">{{ it.title }}</a><span style="color:#999;">{{ it.category_label }} · {{ it.status_label }}</span></div>
+    {% else %}<p style="color:#999;margin-top:.5rem;">Aucun bien.</p>{% endfor %}
+</div></div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

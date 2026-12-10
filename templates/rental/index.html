@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block title %}Location à La Réunion : véhicules, matériel et lieux pour événements | MultiProShop{% endblock %}
+{% block meta_description %}Louez une voiture, du matériel ou un lieu pour votre événement à La Réunion, auprès de loueurs locaux. Demande de réservation gratuite, le loueur confirme lui-même.{% endblock %}
+{% block extra_css %}{% include 'rental/_style.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title"><i class="fas fa-key"></i> Location à La Réunion</h1>
+        <p class="page-subtitle">Véhicules, matériel et lieux pour vos événements, chez des loueurs de l'île. Vous envoyez une demande, le loueur confirme.</p>
+    </div>
+</div>
+<div class="container page-container">
+    <div class="loc-cats mb-5">
+        {% for key, c in categories.items() %}
+        <a class="loc-cat" href="{{ url_for('rental.category', category=key) }}">
+            <i class="fas {{ c.icon }}"></i>
+            <strong>{{ c.label }}</strong>
+            <small>{{ c.intro }}</small>
+            <div class="loc-meta mt-2">{{ counts[key] }} disponible(s)</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if latest %}
+    <h2 class="h4 mb-3">Derniers biens proposés</h2>
+    <div class="loc-grid mb-5">
+        {% for it in latest %}{% set start = none %}{% set end = none %}{% include 'rental/_card.html' %}{% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-md-4"><div class="loc-note"><strong>1. Vous demandez</strong><br>Choisissez le bien et vos dates. La demande est gratuite et ne vous engage pas.</div></div>
+        <div class="col-md-4"><div class="loc-note"><strong>2. Le loueur confirme</strong><br>Il vérifie ses disponibilités et vous répond par e-mail, en général sous 24 h.</div></div>
+        <div class="col-md-4"><div class="loc-note"><strong>3. Vous réglez avec lui</strong><br>Paiement, caution, contrat et remise des clés se font directement avec le loueur, selon ses conditions.</div></div>
+    </div>
+    <p class="text-muted mt-4" style="font-size:.9rem;">Vous êtes loueur à La Réunion (véhicules, matériel, salles) ? <a href="{{ url_for('main.contact') }}">Contactez-nous</a> ou appelez le {{ seller.phone }} pour proposer vos biens.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'admin/layout_admin_modern.html' %}
+{% block title %}{{ req.ref }} · Location{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('admin.rental_dashboard') }}" style="color:#999;">← Location</a>
+    <h1 style="font-weight: 800; margin: 0.5rem 0;">Demande {{ req.ref }} <span style="font-size:1rem;color:#999;font-weight:600;">{{ req.status_label }}</span></h1>
+</div>
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="admin-card"><div class="admin-card-body">
+    <p><strong>Bien :</strong> <a href="{{ url_for('admin.rental_item', item_id=req.item_id) }}">{{ req.item.title }}</a> ({{ req.item.category_label }})</p>
+    <p><strong>Loueur :</strong> <a href="{{ url_for('admin.rental_owner', owner_id=req.owner_id) }}">{{ req.owner.name }}</a>, {{ req.owner.phone or '' }} {{ req.owner.email }}</p>
+    <p><strong>Dates :</strong> du {{ fr_date(req.start_date) }} au {{ fr_date(req.end_date) }} ({{ req.days }} jour(s))</p>
+    <p><strong>Client :</strong> {{ req.customer_name }}, {{ req.customer_phone }}, {{ req.customer_email }}</p>
+    {% if req.message %}<p><strong>Message :</strong> <span style="white-space:pre-line;">{{ req.message }}</span></p>{% endif %}
+    {% if req.owner_note %}<p><strong>Réponse du loueur :</strong> <span style="white-space:pre-line;">{{ req.owner_note }}</span></p>{% endif %}
+    <p><strong>Prix indicatif :</strong> {{ euros(req.estimated_price) }}{% if req.final_price is not none %} · <strong>prix confirmé :</strong> {{ euros(req.final_price) }}{% endif %}</p>
+    <p><strong>Commission :</strong> {{ '%g'|format(req.commission_rate) }} % = {{ euros(req.commission) }}{% if req.commission_due %} · {{ ('facturée le ' ~ req.commission_invoiced_at.strftime('%d/%m/%Y')) if req.commission_invoiced_at else 'à facturer' }}{% endif %}</p>
+    <p style="color:#999;font-size:.85rem;">Reçue le {{ req.created_at.strftime('%d/%m/%Y à %H:%M') }} (UTC){% if req.answered_at %} · réponse le {{ req.answered_at.strftime('%d/%m/%Y à %H:%M') }}{% endif %} · <a href="{{ url_for('rental.request_status', token=req.token) }}" target="_blank" rel="noopener">page du client</a></p>
+</div></div>
+</div>
+<div class="col-lg-5">
+<div class="admin-card"><div class="admin-card-body">
+    {% if req.status == 'nouvelle' %}
+    <h2 style="font-size:1.1rem;font-weight:700;">Répondre pour le loueur</h2>
+    <p style="color:#999;font-size:.85rem;">Par exemple s'il vous a répondu par téléphone. Le client reçoit le même e-mail que si le loueur avait répondu.</p>
+    <form method="POST">
+        <textarea class="admin-form-control mb-2" name="note" rows="3" placeholder="Message au client"></textarea>
+        <input class="admin-form-control mb-2" name="final_price" placeholder="Prix final (€), si différent">
+        <div class="d-flex gap-2"><button class="admin-btn admin-btn-primary" name="action" value="accept">Confirmer</button><button class="admin-btn admin-btn-secondary" name="action" value="refuse">Refuser</button><button class="admin-btn admin-btn-secondary" name="action" value="cancel">Annuler</button></div>
+    </form>
+    {% else %}
+    <form method="POST" class="d-flex flex-column gap-2">
+        {% if req.status == 'confirmee' %}<button class="admin-btn admin-btn-primary" name="action" value="done">Marquer la location terminée</button>{% endif %}
+        {% if req.commission_due %}
+        <button class="admin-btn admin-btn-secondary" name="action" value="invoiced">{{ 'Remettre la commission à facturer' if req.commission_invoiced_at else 'Commission facturée au loueur' }}</button>
+        <div class="d-flex gap-2"><input class="admin-form-control" name="final_price" placeholder="Prix réel de la location (€)"><button class="admin-btn admin-btn-secondary" name="action" value="price">Corriger</button></div>
+        {% endif %}
+        {% if req.status == 'confirmee' %}<button class="admin-btn admin-btn-secondary" name="action" value="cancel">Annuler la location</button>{% endif %}
+    </form>
+    {% endif %}
+</div></div>
+</div>
+</div>
+{% endblock %}

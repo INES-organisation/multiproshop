@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block title %}Location {{ cat.label|lower }} à La Réunion | MultiProShop{% endblock %}
+{% block meta_description %}{{ cat.intro }} Demande de réservation gratuite, le loueur confirme lui-même.{% endblock %}
+{% block extra_css %}{% include 'rental/_style.html' %}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <p class="mb-1"><a href="{{ url_for('rental.index') }}">← Location</a></p>
+        <h1 class="page-title"><i class="fas {{ cat.icon }}"></i> {{ cat.label }}</h1>
+        <p class="page-subtitle">{{ cat.intro }}</p>
+    </div>
+</div>
+<div class="container page-container">
+    <form class="loc-filters" method="GET">
+        <div><label for="du">Du</label><input class="form-control" type="date" id="du" name="du" value="{{ start.isoformat() if start else '' }}"></div>
+        <div><label for="au">Au</label><input class="form-control" type="date" id="au" name="au" value="{{ end.isoformat() if end else '' }}"></div>
+        <div><label for="ville">Ville</label>
+            <select class="form-control" id="ville" name="ville"><option value="">Toute l'île</option>
+                {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+        <div><label for="q">Recherche</label><input class="form-control" id="q" name="q" value="{{ q }}" placeholder="ex. utilitaire, sono"></div>
+        <div><button class="btn btn-primary" type="submit">Rechercher</button></div>
+    </form>
+    {% if start and end %}<p class="text-muted">Biens libres du {{ start.strftime('%d/%m/%Y') }} au {{ end.strftime('%d/%m/%Y') }}.</p>{% endif %}
+    {% if items %}
+    <div class="loc-grid">{% for it in items %}{% include 'rental/_card.html' %}{% endfor %}</div>
+    {% else %}
+    <p class="text-muted">Aucun bien ne correspond pour l'instant. Essayez d'autres dates ou une autre ville, ou <a href="{{ url_for('main.contact') }}">dites-nous ce que vous cherchez</a> : nous le demandons à nos loueurs.</p>
+    {% endif %}
+</div>
+{% endblock %}

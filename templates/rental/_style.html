@@ -1,0 +1,31 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages_modern.css') }}?v=3">
+<style>
+.loc-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.loc-cat { display: block; padding: 1.5rem; border-radius: 14px; border: 1px solid #e5e7eb; background: #fff; color: inherit; text-decoration: none; transition: box-shadow .2s, transform .2s; }
+.loc-cat:hover { box-shadow: 0 10px 25px rgba(0,0,0,.08); transform: translateY(-2px); color: inherit; }
+.loc-cat i { font-size: 1.8rem; color: #0e7490; margin-bottom: .6rem; display: block; }
+.loc-cat strong { font-size: 1.15rem; display: block; }
+.loc-cat small { color: #6b7280; }
+.loc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.loc-card { border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.loc-card:hover { box-shadow: 0 10px 25px rgba(0,0,0,.08); color: inherit; }
+.loc-card img, .loc-card .loc-noimg { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: #f3f4f6; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 2rem; }
+.loc-card .loc-body { padding: .9rem 1rem 1.1rem; }
+.loc-card h3 { font-size: 1rem; margin: 0 0 .3rem; font-weight: 700; }
+.loc-meta { color: #6b7280; font-size: .85rem; }
+.loc-price { font-weight: 800; color: #0e7490; margin-top: .4rem; }
+.loc-filters { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-bottom: 1.5rem; }
+.loc-filters label { font-size: .8rem; color: #6b7280; display: block; }
+.loc-photos { display: grid; grid-template-columns: 2fr 1fr; gap: .5rem; }
+.loc-photos img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; max-height: 420px; }
+.loc-photos .loc-thumbs { display: grid; gap: .5rem; grid-auto-rows: 1fr; }
+.loc-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; font-size: .75rem; text-align: center; }
+.loc-cal span { padding: .3rem 0; border-radius: 5px; background: #ecfeff; }
+.loc-cal span.busy { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
+.loc-cal span.head { background: none; color: #6b7280; font-weight: 700; }
+.loc-cal span.empty { background: none; }
+.loc-note { background: #f0f9ff; border-left: 4px solid #0e7490; padding: .8rem 1rem; border-radius: 8px; font-size: .9rem; }
+.loc-status { display: inline-block; padding: .2rem .7rem; border-radius: 999px; font-weight: 700; font-size: .85rem; background: #fef3c7; color: #92400e; }
+.loc-status.confirmee, .loc-status.terminee { background: #dcfce7; color: #166534; }
+.loc-status.refusee, .loc-status.annulee { background: #fee2e2; color: #991b1b; }
+</style>

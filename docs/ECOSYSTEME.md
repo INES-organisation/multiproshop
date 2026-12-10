@@ -7,10 +7,14 @@
 | Brique | Rôle | Où |
 |---|---|---|
 | **INES** (ines.weballone.com) | Configuration et suivi : clés des fournisseurs, compte CJ unique, paiement Stripe, e-mails, moniteurs | `/opt/ines`, dépôt INES-organisation/INES |
-| **MultiProShop** (multiproshop.com) | Gestion et vente : catalogue, prix, commandes, envoi des commandes chez CJ, e-mails clients | `/opt/multiproshop`, dépôt INES-organisation/multiproshop |
+| **MultiProShop** (multiproshop.com) | Gestion et vente : catalogue, prix, commandes, envoi des commandes chez CJ, e-mails clients ; location multi-loueurs (mise en relation) | `/opt/multiproshop`, dépôt INES-organisation/multiproshop |
 | **Vitrines** (tonyalpha80.com, serenis.multiproshop.com…) | Affichent une sélection du catalogue MPS. Le client paie et suit sa commande chez elles ; MPS encaisse et commande | Leur propre dépôt |
 
 Les trois tournent sur le même VPS (`ssh ines-vps`).
+
+## Location multi-loueurs
+
+Rubrique **Location** de MPS (`/location`) : véhicules, matériel et lieux pour événements, proposés par des loueurs de La Réunion. MPS met en relation. Le loueur confirme, encaisse et garde son contrat, son assurance et sa caution. MPS lui facture ensuite une commission. Pas d'encaissement en ligne en phase 1. Gestion : admin MPS › **Location** ; chaque loueur a son espace par lien privé. Biens lisibles par les autres sites sur `GET /api/partner/location`. Tout est dans [LOCATION.md](LOCATION.md).
 
 ## Fournisseur CJ : un seul compte, via INES
 
