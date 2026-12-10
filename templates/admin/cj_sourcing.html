@@ -71,8 +71,8 @@
                         {% elif r.found %}
                         <form method="POST" action="{{ url_for('admin.cj_search_import') }}" class="d-flex gap-2">
                             <input type="hidden" name="pid" value="{{ r.cj_product_id }}">
-                            <select class="admin-form-control" name="category_id" required aria-label="Catégorie de destination">
-                                <option value="">Catégorie…</option>
+                            <select class="admin-form-control" name="category_id" aria-label="Catégorie de destination">
+                                <option value="">Catégorie automatique</option>
                                 {% for c in categories %}<option value="{{ c.id }}">{{ c.name_fr or c.name }}</option>{% endfor %}
                             </select>
                             <button type="submit" class="admin-btn admin-btn-sm admin-btn-primary">Importer</button>
