@@ -1,0 +1,83 @@
+{% extends 'layout.html' %}
+{% block title %}{{ it.title }} à louer{% if it.city %} ({{ it.city }}){% endif %} | Location MultiProShop{% endblock %}
+{% block meta_description %}{{ it.title }}, loué par {{ it.owner.name }}{% if it.city %} à {{ it.city }}{% endif %} : dès {{ '%.0f'|format(it.price_day) }} € par jour. Demande de réservation gratuite, le loueur confirme lui-même.{% endblock %}
+{% block social_meta %}{% if it.main_photo %}<meta property="og:image" content="{{ it.main_photo if it.main_photo.startswith('http') else site_url ~ it.main_photo }}">{% endif %}<meta property="og:title" content="{{ it.title }} à louer">{% endblock %}
+{% block extra_css %}{% include 'rental/_style.html' %}{% endblock %}
+{% block content %}
+{% set photos = it.get_photos() %}
+<div class="container page-container py-4">
+    <p class="mb-2"><a href="{{ url_for('rental.index') }}">Location</a> › <a href="{{ url_for('rental.category', category=it.category) }}">{{ cat.label }}</a></p>
+    <h1 class="h2 mb-1">{{ it.title }}</h1>
+    <p class="loc-meta mb-3">{% if it.city %}<i class="fas fa-location-dot"></i> {{ it.city }} · {% endif %}Loué par <strong>{{ it.owner.name }}</strong></p>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% if photos %}
+            <div class="loc-photos mb-4" {% if photos|length == 1 %}style="grid-template-columns:1fr"{% endif %}>
+                <img src="{{ photos[0] }}" alt="{{ it.title }}">
+                {% if photos|length > 1 %}<div class="loc-thumbs">{% for p in photos[1:3] %}<img src="{{ p }}" alt="{{ it.title }}, photo {{ loop.index + 1 }}" loading="lazy">{% endfor %}</div>{% endif %}
+            </div>
+            {% if photos|length > 3 %}<div class="d-flex gap-2 flex-wrap mb-4">{% for p in photos[3:] %}<img src="{{ p }}" alt="{{ it.title }}" loading="lazy" style="width:110px;height:80px;object-fit:cover;border-radius:8px;">{% endfor %}</div>{% endif %}
+            {% endif %}
+
+            {% if it.description %}<h2 class="h5">Description</h2><p style="white-space:pre-line;">{{ it.description }}</p>{% endif %}
+            {% set feats = it.get_features() %}
+            {% if feats %}
+            <h2 class="h5 mt-4">Caractéristiques</h2>
+            <ul>{% for label, value in feats %}<li><strong>{{ label }} :</strong> {{ value }}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if it.included %}<h2 class="h5 mt-4">Compris dans le prix</h2><p style="white-space:pre-line;">{{ it.included }}</p>{% endif %}
+            {% if it.owner.conditions %}<h2 class="h5 mt-4">Conditions du loueur</h2><p style="white-space:pre-line;">{{ it.owner.conditions }}</p>{% endif %}
+            {% if it.owner.description %}<h2 class="h5 mt-4">À propos de {{ it.owner.name }}</h2><p style="white-space:pre-line;">{{ it.owner.description }}</p>{% endif %}
+
+            <h2 class="h5 mt-4">Disponibilités</h2>
+            <p class="loc-meta">Les jours barrés sont déjà pris. Le loueur confirme dans tous les cas.</p>
+            <div class="row g-3">
+                {% for label, blank, days in months %}
+                <div class="col-md-4">
+                    <div style="font-weight:700;text-transform:capitalize;margin-bottom:.3rem;">{{ label }}</div>
+                    <div class="loc-cal">
+                        {% for h in ['L', 'M', 'M', 'J', 'V', 'S', 'D'] %}<span class="head">{{ h }}</span>{% endfor %}
+                        {% for _ in range(blank) %}<span class="empty"></span>{% endfor %}
+                        {% for n, busy in days %}<span class="{{ 'busy' if busy }}">{{ n }}</span>{% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card-modern" style="position:sticky;top:1rem;">
+                <div class="card-modern-body">
+                    <div class="loc-price" style="font-size:1.5rem;">{{ ('%.2f'|format(it.price_day))|replace('.', ',')|replace(',00', '') }} € <small class="loc-meta">/ jour</small></div>
+                    {% if it.price_week %}<div class="loc-meta">{{ ('%.2f'|format(it.price_week))|replace('.', ',')|replace(',00', '') }} € la semaine</div>{% endif %}
+                    {% if it.deposit %}<div class="loc-meta">Caution demandée par le loueur : {{ ('%.2f'|format(it.deposit))|replace('.', ',')|replace(',00', '') }} €</div>{% endif %}
+                    {% if it.min_days > 1 %}<div class="loc-meta">Location de {{ it.min_days }} jours minimum</div>{% endif %}
+                    {% if quote %}<div class="loc-note mt-3">Du {{ start.strftime('%d/%m') }} au {{ end.strftime('%d/%m/%Y') }} : {{ quote[0] }} jour(s), <strong>{{ ('%.2f'|format(quote[1]))|replace('.', ',') }} €</strong> (prix indicatif).</div>{% endif %}
+
+                    <h2 class="h5 mt-4">Demander une réservation</h2>
+                    <form method="POST">
+                        <div class="row g-2">
+                            <div class="col-6"><label class="form-label" for="du">Du</label><input class="form-control" type="date" id="du" name="du" required min="{{ today.isoformat() }}" value="{{ form.du or (start.isoformat() if start else '') }}"></div>
+                            <div class="col-6"><label class="form-label" for="au">Au</label><input class="form-control" type="date" id="au" name="au" required min="{{ today.isoformat() }}" value="{{ form.au or (end.isoformat() if end else '') }}"></div>
+                            <div class="col-12"><label class="form-label" for="name">Nom et prénom</label><input class="form-control" id="name" name="name" required maxlength="120" value="{{ form.name or '' }}" autocomplete="name"></div>
+                            <div class="col-6"><label class="form-label" for="phone">Téléphone</label><input class="form-control" id="phone" name="phone" required maxlength="30" value="{{ form.phone or '' }}" autocomplete="tel"></div>
+                            <div class="col-6"><label class="form-label" for="email">E-mail</label><input class="form-control" type="email" id="email" name="email" required maxlength="160" value="{{ form.email or '' }}" autocomplete="email"></div>
+                            <div class="col-12"><label class="form-label" for="message">Message au loueur (facultatif)</label><textarea class="form-control" id="message" name="message" rows="3" maxlength="2000" placeholder="Heure de prise en charge, lieu de livraison, nombre d'invités…">{{ form.message or '' }}</textarea></div>
+                            <div style="position:absolute;left:-9999px;" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+                            <div class="col-12"><label style="font-size:.85rem;"><input type="checkbox" name="accept" value="1" required> J'ai compris que la demande est gratuite et sans engagement, que le loueur la confirme lui-même, et que paiement, caution et contrat se font avec lui, selon ses conditions.</label></div>
+                            <div class="col-12"><button class="btn btn-primary w-100" type="submit">Envoyer la demande</button></div>
+                        </div>
+                    </form>
+                    <p class="loc-meta mt-3 mb-0">Vos coordonnées sont transmises à ce loueur seulement, pour cette demande.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if others %}
+    <h2 class="h4 mt-5 mb-3">Autres {{ cat.label|lower }}</h2>
+    <div class="loc-grid">{% for it in others %}{% set start = none %}{% set end = none %}{% include 'rental/_card.html' %}{% endfor %}</div>
+    {% endif %}
+</div>
+{% endblock %}

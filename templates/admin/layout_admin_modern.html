@@ -56,6 +56,10 @@
                     <i class="fas fa-store admin-nav-icon"></i>
                     <span class="admin-nav-text">Boutiques et vitrines</span>
                 </a>
+                <a href="{{ url_for('admin.rental_dashboard') }}" class="admin-nav-item {% if request.endpoint and request.endpoint.startswith('admin.rental') %}active{% endif %}">
+                    <i class="fas fa-key admin-nav-icon"></i>
+                    <span class="admin-nav-text">Location</span>
+                </a>
                 <a href="{{ url_for('admin.coupons') }}" class="admin-nav-item {% if 'coupon' in request.endpoint %}active{% endif %}">
                     <i class="fas fa-tags admin-nav-icon"></i>
                     <span class="admin-nav-text">Codes promo</span>

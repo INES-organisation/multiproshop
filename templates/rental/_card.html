@@ -1,0 +1,8 @@
+<a class="loc-card" href="{{ url_for('rental.item', item_id=it.id, slug=it.slug) }}{% if start and end %}?du={{ start.isoformat() }}&au={{ end.isoformat() }}{% endif %}">
+    {% if it.main_photo %}<img src="{{ it.main_photo }}" alt="{{ it.title }}" loading="lazy" decoding="async">{% else %}<div class="loc-noimg"><i class="fas {{ categories[it.category].icon }}"></i></div>{% endif %}
+    <div class="loc-body">
+        <h3>{{ it.title }}</h3>
+        <div class="loc-meta">{% if it.city %}<i class="fas fa-location-dot"></i> {{ it.city }} · {% endif %}{{ it.owner.name }}</div>
+        <div class="loc-price">dès {{ ('%.2f'|format(it.price_day))|replace('.', ',')|replace(',00', '') }} € / jour</div>
+    </div>
+</a>

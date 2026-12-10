@@ -1,0 +1,90 @@
+{% extends 'admin/layout_admin_modern.html' %}
+{% block title %}Location{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 style="font-weight: 800; margin-bottom: 0.5rem;"><i class="fas fa-key"></i> Location</h1>
+        <p style="color: #999; margin: 0;">Location multi-loueurs : véhicules, matériel, lieux pour événements. MPS met en relation, le loueur confirme et encaisse lui-même, MPS lui facture ensuite sa commission. <a href="{{ url_for('rental.index') }}" target="_blank" rel="noopener">Voir la rubrique</a></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.rental_owner') }}" class="admin-btn admin-btn-secondary"><i class="fas fa-user-plus"></i> Nouveau loueur</a>
+        <a href="{{ url_for('admin.rental_item') }}" class="admin-btn admin-btn-primary"><i class="fas fa-plus"></i> Nouveau bien</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="admin-card"><div class="admin-card-body"><div style="color:#999;">Demandes en attente</div><div style="font-size:1.8rem;font-weight:800;">{{ stats.pending }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="admin-card"><div class="admin-card-body"><div style="color:#999;">Locations à venir</div><div style="font-size:1.8rem;font-weight:800;">{{ stats.upcoming }}</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="admin-card"><div class="admin-card-body"><div style="color:#999;">Biens en ligne</div><div style="font-size:1.8rem;font-weight:800;">{{ stats.online }} <small style="font-size:.9rem;color:#999;">/ {{ stats['items'] }}</small></div></div></div></div>
+    <div class="col-6 col-md-3"><div class="admin-card"><div class="admin-card-body"><div style="color:#999;">Commissions à facturer</div><div style="font-size:1.8rem;font-weight:800;">{{ ('%.2f'|format(due|sum(attribute='total')))|replace('.', ',') }} €</div></div></div></div>
+</div>
+
+<div class="admin-card mb-4"><div class="admin-card-body" style="overflow-x:auto;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h2 style="font-size:1.1rem;font-weight:700;margin:0;">Demandes</h2>
+        <form method="GET" class="d-flex gap-2">
+            <select class="admin-form-control" name="etat" onchange="this.form.submit()">
+                <option value="">Toutes</option>
+                {% for k, label in statuses.items() %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </form>
+    </div>
+    <table class="admin-table">
+        <thead><tr><th scope="col">Réf.</th><th scope="col">Bien</th><th scope="col">Loueur</th><th scope="col">Client</th><th scope="col">Dates</th><th scope="col">Prix</th><th scope="col">Commission</th><th scope="col">État</th></tr></thead>
+        <tbody>
+        {% for r in reqs %}
+        <tr>
+            <td><a href="{{ url_for('admin.rental_request', req_id=r.id) }}" style="font-weight:700;">{{ r.ref }}</a><div style="color:#999;font-size:.8rem;">{{ r.created_at.strftime('%d/%m %H:%M') }}</div></td>
+            <td>{{ r.item.title }}</td>
+            <td>{{ r.owner.name }}</td>
+            <td>{{ r.customer_name }}<div style="color:#999;font-size:.8rem;">{{ r.customer_phone }}</div></td>
+            <td style="white-space:nowrap;">{{ r.start_date.strftime('%d/%m') }} → {{ r.end_date.strftime('%d/%m/%Y') }}</td>
+            <td>{{ ('%.2f'|format(r.price))|replace('.', ',') }} €</td>
+            <td>{{ ('%.2f'|format(r.commission))|replace('.', ',') }} €{% if r.commission_due %}<div style="font-size:.8rem;color:{{ '#16a34a' if r.commission_invoiced_at else '#b7791f' }};">{{ 'facturée' if r.commission_invoiced_at else 'à facturer' }}</div>{% endif %}</td>
+            <td>{% if r.status == 'nouvelle' %}<span class="admin-badge admin-badge-warning">{{ r.status_label }}</span>{% elif r.status in ('confirmee', 'terminee') %}<span class="admin-badge admin-badge-success">{{ r.status_label }}</span>{% else %}<span class="admin-badge admin-badge-danger">{{ r.status_label }}</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="color:#999;">Aucune demande pour l'instant.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="admin-card"><div class="admin-card-body" style="overflow-x:auto;">
+    <h2 style="font-size:1.1rem;font-weight:700;">Loueurs</h2>
+    <table class="admin-table">
+        <thead><tr><th scope="col">Loueur</th><th scope="col">Ville</th><th scope="col">Biens</th><th scope="col">Commission</th><th scope="col">État</th></tr></thead>
+        <tbody>
+        {% for o in owners %}
+        <tr>
+            <td><a href="{{ url_for('admin.rental_owner', owner_id=o.id) }}" style="font-weight:700;">{{ o.name }}</a><div style="color:#999;font-size:.8rem;">{{ o.email }}</div></td>
+            <td>{{ o.city or '' }}</td>
+            <td>{{ counts[o.id].online }} en ligne / {{ counts[o.id]['items'] }}</td>
+            <td>{{ '%g'|format(o.rate()) }} %{% if o.commission_rate is none %} <span style="color:#999;font-size:.8rem;">(défaut)</span>{% endif %}</td>
+            <td>{{ o.status_label }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#999;">Aucun loueur. Commencez par « Nouveau loueur ».</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div></div>
+</div>
+<div class="col-lg-5">
+<div class="admin-card"><div class="admin-card-body">
+    <div class="d-flex justify-content-between align-items-center">
+        <h2 style="font-size:1.1rem;font-weight:700;margin:0;">Commissions à facturer</h2>
+        <a href="{{ url_for('admin.rental_commissions_csv') }}" style="font-size:.9rem;"><i class="fas fa-file-csv"></i> Export</a>
+    </div>
+    <p style="color:#999;font-size:.85rem;">Locations confirmées ou terminées dont la commission n'est pas encore notée comme facturée.</p>
+    {% for d in due %}
+    <div class="d-flex justify-content-between border-bottom py-2"><span>{{ d.owner.name }} <span style="color:#999;">({{ d.count }} location(s))</span></span><strong>{{ ('%.2f'|format(d.total))|replace('.', ',') }} €</strong></div>
+    {% else %}
+    <p style="color:#999;">Rien à facturer.</p>
+    {% endfor %}
+</div></div>
+</div>
+</div>
+{% endblock %}

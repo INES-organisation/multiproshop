@@ -1,0 +1,76 @@
+{% extends 'layout.html' %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block title %}Espace loueur · {{ owner.name }} | MultiProShop{% endblock %}
+{% block extra_css %}{% include 'rental/_style.html' %}{% endblock %}
+{% block content %}
+{% macro reqcard(r, answer=false) %}
+<div class="card-modern mb-3" id="demande-{{ r.id }}"><div class="card-modern-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <strong>{{ r.ref }} · {{ r.item.title }}</strong>
+        <span class="loc-status {{ r.status }}">{{ r.status_label }}</span>
+    </div>
+    <p class="mb-1">Du <strong>{{ fr_date(r.start_date) }}</strong> au <strong>{{ fr_date(r.end_date) }}</strong> ({{ r.days }} jour(s)) · prix indicatif {{ euros(r.estimated_price) }}{% if r.final_price is not none %} · prix confirmé {{ euros(r.final_price) }}{% endif %}</p>
+    <p class="mb-1">Client : {{ r.customer_name }}, <a href="tel:{{ r.customer_phone|replace(' ', '') }}">{{ r.customer_phone }}</a>, <a href="mailto:{{ r.customer_email }}">{{ r.customer_email }}</a></p>
+    {% if r.message %}<p class="mb-1" style="white-space:pre-line;"><em>« {{ r.message }} »</em></p>{% endif %}
+    {% if r.owner_note %}<p class="mb-1 loc-meta">Votre réponse : {{ r.owner_note }}</p>{% endif %}
+    {% if answer %}
+    <form method="POST" action="{{ url_for('rental.owner_answer', token=owner.manage_token, req_id=r.id) }}" class="mt-2">
+        <div class="row g-2">
+            <div class="col-md-8"><textarea class="form-control" name="note" rows="2" maxlength="2000" placeholder="Message au client (lieu et heure de remise, pièces à apporter, raison du refus…)"></textarea></div>
+            <div class="col-md-4"><input class="form-control" name="final_price" placeholder="Prix final (€), si différent"></div>
+        </div>
+        <div class="d-flex gap-2 mt-2">
+            <button class="btn btn-success" name="action" value="accept" type="submit">Confirmer</button>
+            <button class="btn btn-outline-danger" name="action" value="refuse" type="submit">Refuser</button>
+        </div>
+    </form>
+    {% endif %}
+</div></div>
+{% endmacro %}
+<div class="container page-container py-4">
+    <h1 class="h3 mb-1">Espace loueur · {{ owner.name }}</h1>
+    <p class="loc-meta">Ce lien est personnel : ne le partagez pas. Il donne accès à vos demandes et à vos disponibilités. En cas de doute, demandez-nous un nouveau lien au {{ seller.phone }}.</p>
+
+    <h2 class="h5 mt-4">Demandes à traiter ({{ pending|length }})</h2>
+    {% for r in pending %}{{ reqcard(r, true) }}{% else %}<p class="text-muted">Aucune demande en attente.</p>{% endfor %}
+
+    <h2 class="h5 mt-4">Locations confirmées à venir ({{ upcoming|length }})</h2>
+    {% for r in upcoming %}{{ reqcard(r) }}{% else %}<p class="text-muted">Aucune pour l'instant.</p>{% endfor %}
+
+    <h2 class="h5 mt-5">Vos biens et vos disponibilités</h2>
+    <p class="loc-meta">Bloquez les dates où un bien n'est pas libre (location faite ailleurs, entretien, usage personnel) : le site les affiche comme prises et refuse les demandes sur ces dates.</p>
+    {% for it in items %}
+    <div class="card-modern mb-3" id="bien-{{ it.id }}"><div class="card-modern-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <strong>{{ it.title }}</strong>
+            <span class="loc-meta">{{ it.category_label }} · {{ it.status_label }}{% if it.status == 'en_ligne' %} · <a href="{{ url_for('rental.item', item_id=it.id, slug=it.slug) }}" target="_blank" rel="noopener">voir la fiche</a>{% endif %}</span>
+        </div>
+        {% for b in blocks[it.id] %}
+        <form method="POST" action="{{ url_for('rental.owner_block', token=owner.manage_token) }}" class="d-flex align-items-center gap-2 mt-2">
+            <input type="hidden" name="item_id" value="{{ it.id }}"><input type="hidden" name="block_id" value="{{ b.id }}">
+            <span>Indisponible du {{ fr_date(b.start_date) }} au {{ fr_date(b.end_date) }}{% if b.reason %} ({{ b.reason }}){% endif %}</span>
+            <button class="btn btn-sm btn-outline-secondary" name="action" value="unblock" type="submit">Libérer</button>
+        </form>
+        {% endfor %}
+        <form method="POST" action="{{ url_for('rental.owner_block', token=owner.manage_token) }}" class="row g-2 mt-2 align-items-end">
+            <input type="hidden" name="item_id" value="{{ it.id }}">
+            <div class="col-6 col-md-3"><label class="form-label loc-meta" for="du{{ it.id }}">Bloquer du</label><input class="form-control" type="date" id="du{{ it.id }}" name="du" required min="{{ today.isoformat() }}"></div>
+            <div class="col-6 col-md-3"><label class="form-label loc-meta" for="au{{ it.id }}">au</label><input class="form-control" type="date" id="au{{ it.id }}" name="au" min="{{ today.isoformat() }}"></div>
+            <div class="col-md-3"><input class="form-control" name="reason" maxlength="120" placeholder="Raison (facultatif)"></div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-outline-primary" name="action" value="block" type="submit">Bloquer</button>
+                {% if it.status == 'en_ligne' %}<button class="btn btn-outline-secondary" name="action" value="pause" type="submit" formnovalidate>Mettre en pause</button>
+                {% elif it.status == 'pause' %}<button class="btn btn-outline-success" name="action" value="resume" type="submit" formnovalidate>Remettre en ligne</button>{% endif %}
+            </div>
+        </form>
+    </div></div>
+    {% else %}
+    <p class="text-muted">Pas encore de bien : envoyez-nous photos, tarifs et description, nous créons vos fiches.</p>
+    {% endfor %}
+
+    {% if others %}
+    <h2 class="h5 mt-5">Historique</h2>
+    {% for r in others %}{{ reqcard(r) }}{% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

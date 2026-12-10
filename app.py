@@ -108,6 +108,7 @@ def create_app(config_name='development'):
     from models.visit import VisitorDay
     from models.storefront import Storefront, ensure_defaults
     from models.product_research import ResearchResult, ResearchWatch
+    from models.rental import RentalOwner, RentalItem, RentalBlock, RentalRequest  # location multi-loueurs
     with app.app_context():
         db.create_all()
         _add_missing_columns()
@@ -280,6 +281,7 @@ def register_blueprints(app):
     from routes.api_docs import api_docs_bp
     from routes.faq import faq_bp
     from routes.partner_api import partner_api
+    from routes.rental import rental as rental_blueprint
     
     app.register_blueprint(shipping_bp)
     app.register_blueprint(product_variants_bp)
@@ -288,6 +290,7 @@ def register_blueprints(app):
     app.register_blueprint(api_docs_bp)
     app.register_blueprint(faq_bp)
     app.register_blueprint(partner_api)  # sites partenaires WAO (tonyalpha80.com…)
+    app.register_blueprint(rental_blueprint)  # location multi-loueurs (/location)
     
     # === BLUEPRINTS DE TEST (seulement en dev) ===
     if app.config.get('DEBUG', False):
