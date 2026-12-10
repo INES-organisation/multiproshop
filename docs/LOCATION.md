@@ -46,7 +46,7 @@ Une demande en attente ne bloque pas les dates : le loueur peut en recevoir plus
 
 ## Commission
 
-- Taux par défaut : `RENTAL_COMMISSION_RATE` dans `deploy/.env`, **10 % si rien n'est saisi**. C'est une valeur de départ, à confirmer par Anthony.
+- Taux par défaut : `RENTAL_COMMISSION_RATE` dans `deploy/.env`, **10 %** si rien n'est saisi. Taux validé par Anthony le 10/12/2026.
 - Taux propre à un loueur : champ « Commission MPS (%) » de sa fiche, entre 0 et 50. Laisser vide pour prendre le taux par défaut.
 - Admin › Location › **Commissions à facturer** : total par loueur des locations confirmées ou terminées pas encore facturées.
 - **Export CSV** : référence, loueur, SIRET, bien, dates, prix, taux, commission, état, date de facturation. Il s'ouvre directement dans Excel.
