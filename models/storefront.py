@@ -36,6 +36,50 @@ DEFAULTS = [
      'tagline': "Le matériel recommandé par l'agence : créer son contenu et rendre son commerce visible",
      'color': '#7c3aed', 'delivery_days': '12-20', 'ines_prefix': 'DIGITA_'},
 ]
+# Boutiques de niche déjà préparées (thème dans vitrine/themes.py, sélection CJ dans scripts/vitrines/<code>.json) :
+# créées « en préparation », sans produit en ligne ni service sur le VPS tant que leur mise en ligne n'est pas faite.
+for _slug, _name, _tag, _color in [
+        ('horane', 'Horane', 'La belle montre au prix honnête', '#b8925a'),
+        ('patto', 'Patto', 'Des accessoires malins pour chats heureux', '#c8643b'),
+        ('recovia', 'Recovia', 'Récupération, posture et mobilité à la maison', '#2bb38a'),
+        ('nuvoa', 'Nuvoa', 'Le confort, en grand', '#7a8450'),
+        ('odysa', 'Odysa', 'Voyager en cabine, malin', '#c96b4b')]:
+    DEFAULTS.append({'slug': _slug, 'name': _name, 'kind': 'boutique', 'status': 'preparation',
+                     'url': f'https://{_slug}.multiproshop.com', 'order_label': f'{_slug}.multiproshop.com',
+                     'tagline': _tag, 'color': _color, 'delivery_days': '12-20',
+                     'ines_prefix': f'{_slug.upper()}_'})
+
+# Ce que vend chaque site, affiché dans l'admin (liste et fiche) : le concept et ses familles de produits.
+# Repris une fois dans les fiches qui n'en ont pas encore ; modifiable ensuite dans la fiche.
+DESCRIPTIONS = {
+    'serenis': ("Boutique bien-être du soir : sommeil, détente et cocooning à la maison.",
+                "Veilleuses et lampes d'ambiance, projecteurs ciel étoilé, diffuseurs et brumes, "
+                "plaids, coussins et couvertures, accessoires de sommeil (masques, bouchons)."),
+    'tonyalpha': ("Vitrine du site ALIAS (tonyalpha80.com) : le Magasin « Avec quoi ? » pour lancer et faire "
+                  "tourner son activité.",
+                  "Bureau nomade, vendre et encaisser, terrain et chantier, expédier, présenter et vendre en salon."),
+    'digita': ("Vitrine de l'agence DIGITA (digita.buzz) : le matériel qu'elle recommande à ses clients.",
+               "Studio contenu (lumières, micros, trépieds), point de vente connecté (avis, QR codes, réseaux), "
+               "présenter et former."),
+    'horane': ("Boutique de montres : la belle montre au prix honnête, prête à offrir. Pas de smartwatch, "
+               "pas de design copié d'une grande marque.",
+               "Montres minimalistes à quartz homme et femme, squelettes automatiques, vintage, duos pour couple, "
+               "coffrets cadeaux ; bracelets interchangeables et accessoires."),
+    'patto': ("Boutique d'accessoires pour chats (et chiens) : beaux ou qui règlent un vrai problème. "
+              "Pas d'objet connecté, aucune promesse médicale.",
+              "Chat (griffoirs, jouets, fontaines, couchages), anti-stress et soin (poils, griffes), "
+              "esthétique et cadeau."),
+    'recovia': ("Boutique récupération et posture, à la maison et au bureau. Vocabulaire bien-être, jamais médical ; "
+                "pas d'équipement lourd.",
+                "Récupération (massage, rouleaux, chaud/froid), posture et bureau (coussins, supports), "
+                "mobilité et entraînement léger (bandes, tapis)."),
+    'nuvoa': ("Boutique de vêtements confort : oversize et loungewear aux couleurs neutres, coupes amples "
+              "uniquement (moins de retours).",
+              "Essentiels oversize (sweats, t-shirts), ensembles et lounge, cocon et accessoires."),
+    'odysa': ("Boutique voyage en cabine : packer plus, zéro frais de bagage. Léger, plat, sans batterie.",
+              "Organisation cabine (kits de cubes, trousses), confort en vol (coussins, masques), "
+              "sécurité (cadenas, pochettes)."),
+}
 
 
 class Storefront(db.Model):
@@ -55,6 +99,8 @@ class Storefront(db.Model):
     free_shipping_threshold = db.Column(db.Float, nullable=True)  # vide : FREE_SHIPPING_THRESHOLD_<CODE>, puis MPS
     lots = db.Column(db.Text, nullable=True)  # JSON [{"name", "text", "ids": [...]}] : lots de l'accueil d'une boutique
     ines_prefix = db.Column(db.String(30), nullable=True)  # préfixe des réglages dans INES › /admin/integrations
+    description = db.Column(db.Text, nullable=True)  # le concept du site, pour l'admin
+    product_types = db.Column(db.Text, nullable=True)  # ses familles de produits, pour l'admin
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -91,11 +137,16 @@ class Storefront(db.Model):
 
 
 def ensure_defaults():
-    """Crée une fois les boutiques et vitrines qui existent déjà (aucune modification ensuite)"""
-    known = {s for (s,) in db.session.query(Storefront.slug)}
+    """Crée une fois les boutiques et vitrines connues, et remplit une fois leur description si elle est vide"""
+    known = {s.slug: s for s in Storefront.query.all()}
     for d in DEFAULTS:
         if d['slug'] not in known:
-            db.session.add(Storefront(**d))
+            known[d['slug']] = Storefront(**d)
+            db.session.add(known[d['slug']])
+    for slug, (description, product_types) in DESCRIPTIONS.items():
+        sf = known.get(slug)
+        if sf is not None and not sf.description and not sf.product_types:  # jamais par-dessus une saisie
+            sf.description, sf.product_types = description, product_types
     db.session.commit()
 
 

@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
     <div>
         <h1 style="font-weight: 800; margin-bottom: 0.5rem;"><i class="fas fa-store"></i> Boutiques et vitrines</h1>
-        <p style="color: #999; margin: 0;">Les sites qui vendent le catalogue MultiProShop. Une <strong>boutique</strong> est un site de vente à sa marque, servi par MPS (Sérénis). Une <strong>vitrine</strong> est la rubrique produits d'un site dont ce n'est pas le métier (ALIAS, DIGITA). MPS reste le vendeur : prix, paiement, commande CJ et e-mails.</p>
+        <p style="color: #999; margin: 0;">Les sites qui vendent le catalogue MultiProShop. Une <strong>boutique</strong> est un site de vente à sa marque, servi par MPS (Sérénis, et Horane, Patto, Recovia, Nuvoa, Odysa en préparation). Une <strong>vitrine</strong> est la rubrique produits d'un site dont ce n'est pas le métier (ALIAS, DIGITA). MPS reste le vendeur : prix, paiement, commande CJ et e-mails.</p>
     </div>
     <a href="{{ url_for('admin.storefront_new') }}" class="admin-btn admin-btn-primary"><i class="fas fa-plus"></i> Nouvelle boutique ou vitrine</a>
 </div>
@@ -24,6 +24,8 @@
                         <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:{{ sf.color or '#999' }};vertical-align:middle;"></span>
                         <a href="{{ url_for('admin.storefront_edit', slug=sf.slug) }}" style="font-weight:700;">{{ sf.name }}</a>
                         <div style="color:#999;font-size:0.8rem;">code {{ sf.slug }}{% if sf.url %} · <a href="{{ sf.url }}" target="_blank" rel="noopener">{{ sf.url|replace('https://', '') }}</a>{% endif %}</div>
+                        {% if sf.description %}<div style="font-size:0.85rem;margin-top:4px;max-width:34rem;">{{ sf.description }}</div>{% endif %}
+                        {% if sf.product_types %}<div style="color:#666;font-size:0.8rem;margin-top:2px;max-width:34rem;"><strong>Produits :</strong> {{ sf.product_types }}</div>{% endif %}
                     </td>
                     <td>{{ sf.kind_label }}</td>
                     <td>

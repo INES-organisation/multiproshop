@@ -179,6 +179,8 @@ def storefront_edit(slug):
             sf.lots = None
         sf.ines_prefix = (f.get('ines_prefix') or '').strip().upper()[:30] or None
         sf.notes = (f.get('notes') or '').strip() or None
+        sf.description = (f.get('description') or '').strip() or None
+        sf.product_types = (f.get('product_types') or '').strip() or None
         if errors:
             db.session.rollback()
             for e in errors:

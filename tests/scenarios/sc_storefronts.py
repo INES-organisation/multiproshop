@@ -17,7 +17,14 @@ from models.user import User
 with app.app_context():
     db.drop_all(); db.create_all(); cache.clear()
     ensure_defaults(); ensure_defaults()  # une seule fois chacune
-    assert {s.slug: s.kind for s in Storefront.query} == {'serenis': 'boutique', 'tonyalpha': 'vitrine', 'digita': 'vitrine'}
+    assert {s.slug: s.kind for s in Storefront.query} == {
+        'serenis': 'boutique', 'tonyalpha': 'vitrine', 'digita': 'vitrine', 'horane': 'boutique', 'patto': 'boutique',
+        'recovia': 'boutique', 'nuvoa': 'boutique', 'odysa': 'boutique'}
+    assert all(s.description and s.product_types for s in Storefront.query)  # chacun dit ce qu'il vend
+    assert {s.status for s in Storefront.query if s.slug not in ('serenis', 'tonyalpha', 'digita')} == {'preparation'}
+    h = Storefront.query.filter_by(slug='horane').first()
+    h.description = 'Saisie admin'; h.product_types = None; db.session.commit(); ensure_defaults()
+    assert h.description == 'Saisie admin'  # une description saisie n'est jamais remplacée
     assert Storefront.query.filter_by(slug='tonyalpha').first().order_label == 'tonyalpha80.com (ALIAS)'
     c = Category(name='Studio', slug='st', level=1, is_active=True, visible=True); db.session.add(c); db.session.flush()
     ring = Product(name='Anneau lumineux', slug='ring', sku='R1', price=19.9, cost_price=6, stock=50, category_id=c.id,
@@ -39,6 +46,7 @@ cl.post('/auth/admin-login', data={'username': 'boss', 'password': 'pw123456'})
 
 h = cl.get('/admin/vitrines').get_data(as_text=True)
 assert 'Sérénis' in h and 'ALIAS' in h and 'DIGITA' in h and '1 en brouillon' in h, h[-3000:]
+assert 'Patto' in h and 'accessoires pour chats' in h and 'Produits :' in h  # type et produits de chaque site
 print('liste OK')
 
 # Catalogue de DIGITA : le brouillon n'y est pas ; on ajoute le micro et la lampe, puis on publie les brouillons
