@@ -352,11 +352,14 @@
             </div>
             
             <!-- Thumbnails -->
-            {% set all_images = [product.image_url] + product.get_images_list() if product.image_url else [] %}
+            {# Photos du produit puis celles des variantes absentes de la galerie : chaque variante a sa miniature #}
+            {% set base_images = ([product.image_url] + product.get_images_list()) if product.image_url else product.get_images_list() %}
+            {% set variant_images = (variant_ui.variants|map(attribute='image')|select|list) if variant_ui else [] %}
+            {% set all_images = (base_images[:8] + (variant_images|reject('in', base_images[:8])|list))|unique|list %}
             {% if all_images|length > 1 %}
             <div class="product-thumbnails">
-                {% for image in all_images[:8] %}
-                <div class="thumbnail {% if loop.first %}active{% endif %}" onclick="changeImage(this)">
+                {% for image in all_images[:24] %}
+                <div class="thumbnail {% if loop.first %}active{% endif %}" onclick="changeImage(this)" data-src="{{ image }}">
                     <img src="{{ image }}" alt="{{ product.name }} - Image {{ loop.index }}" loading="lazy" decoding="async">
                 </div>
                 {% endfor %}
@@ -502,7 +505,29 @@
                             var match = dims.every(function (d) { return chosen[d]; }) ?
                                 variants.find(function (v) { return fits(v); }) : null;
                             if (match) apply(match); else document.getElementById('selected-variant-id').value = '';
+                            // Photo de la variante dès le premier choix (une couleur suffit, sans attendre la taille)
+                            if (dims.some(function (d) { return chosen[d]; })) {
+                                var shown = match && match.image ? match : variants.find(function (v) { return v.image && fits(v); });
+                                if (shown) showImage(shown.image);
+                            }
                         }
+                        function showImage(src) {
+                            var img = document.getElementById('mainImage');
+                            if (!img || !src) return;
+                            img.src = src;
+                            document.querySelectorAll('.product-thumbnails .thumbnail').forEach(function (t) {
+                                t.classList.toggle('active', t.dataset.src === src);
+                            });
+                        }
+                        // Clic sur une miniature qui est la photo d'une couleur (ou d'un modèle) : ce choix est sélectionné
+                        window.variantFromImage = function (src) {
+                            var d = dims[0];
+                            var values = {};
+                            variants.forEach(function (v) { if (v.image === src) values[v[d]] = true; });
+                            var keys = Object.keys(values);
+                            if (keys.length === 1 && chosen[d] !== keys[0] &&
+                                variants.some(function (v) { return v[d] === keys[0] && v.stock > 0; })) choose(d, keys[0]);
+                        };
                         function choose(d, value) {
                             chosen[d] = value || undefined;
                             // Le nouveau choix ne va pas avec un choix déjà fait : on retire l'autre
@@ -517,8 +542,6 @@
                             if (priceEl) priceEl.textContent = v.price.toFixed(2) + '€';
                             var fromEl = document.getElementById('price-from');
                             if (fromEl) fromEl.remove();  // une variante choisie : son prix exact
-                            var img = document.getElementById('mainImage');
-                            if (v.image && img) img.src = v.image;
                             var info = document.getElementById('variant-stock-info');
                             var text = document.getElementById('variant-stock-text');
                             info.style.display = 'block';
@@ -938,8 +961,9 @@ function changeImage(thumbnail) {
     // Add active class to clicked thumbnail
     thumbnail.classList.add('active');
     // Change main image
-    const img = thumbnail.querySelector('img');
-    document.getElementById('mainImage').src = img.src;
+    const src = thumbnail.dataset.src || thumbnail.querySelector('img').src;
+    document.getElementById('mainImage').src = src;
+    if (window.variantFromImage) window.variantFromImage(src);
 }
 
 function incrementQty() {
