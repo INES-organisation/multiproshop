@@ -785,6 +785,21 @@ class CJDropshippingApiOptimized:
                     images.append(product_image)
             elif isinstance(product_image, list):
                 images.extend(product_image)
+        # Galerie complète (productImageSet) et grande image : souvent plus de photos que productImage
+        image_set = raw_data.get('productImageSet')
+        if isinstance(image_set, str) and image_set.strip().startswith('['):
+            try:
+                import json
+                image_set = json.loads(image_set)
+            except ValueError:
+                image_set = []
+        if isinstance(image_set, list):
+            images.extend(i for i in image_set if isinstance(i, str))
+        if raw_data.get('bigImage'):
+            images.insert(0, raw_data['bigImage'])
+        seen_images = set()
+        images = [i.strip() for i in images if isinstance(i, str) and i.strip()
+                  and not (i.strip() in seen_images or seen_images.add(i.strip()))]
         
         # Variantes
         variants = []
@@ -831,9 +846,35 @@ class CJDropshippingApiOptimized:
             'description': raw_data.get('description', ''),
             'variants': variants,
             'weight': raw_data.get('productWeight', ''),
-            'material': raw_data.get('material', ''),
+            'material': raw_data.get('material') or _cj_list_text(raw_data.get('materialNameEn')),
+            'packing_weight': raw_data.get('packingWeight', ''),
             'raw_data': raw_data
         }
+
+
+def _cj_list_text(value):
+    """Champ CJ en liste JSON (« ["","Plastic","ABS"] ») ou texte : valeurs lisibles séparées par des virgules"""
+    if not value:
+        return ''
+    items = value
+    if isinstance(value, str):
+        v = value.strip()
+        if v.startswith('['):
+            try:
+                import json
+                items = json.loads(v)
+            except ValueError:
+                return v
+        else:
+            return v
+    if isinstance(items, list):
+        seen = []
+        for i in items:
+            i = str(i or '').strip()
+            if i and i not in seen:
+                seen.append(i)
+        return ', '.join(seen)[:250]
+    return str(value)[:250]
 
 
 # Alias pour compatibilité avec les imports existants

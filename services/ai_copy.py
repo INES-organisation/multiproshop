@@ -168,10 +168,16 @@ def generate(product, with_options=True):
 def apply(product, data):
     """Enregistre les textes générés sur le produit et ses variantes actives"""
     from models.product_variant import ProductVariant
+    from utils.product_html import description_images
+    # Images de la description fournisseur (tableau des tailles, photos de détail) : gardées sous le texte rédigé
+    gallery = set(product.get_images_list()) | {product.image_url}
+    kept = [src for src in description_images(product.description) if src not in gallery][:20]
     product.name = data['name'].strip()[:255]
     intro = (data.get('intro') or '').strip()
     details = sanitize(data.get('details_html') or '')
-    product.description = (f'<p>{escape(intro)}</p>' if intro else '') + details
+    product.description = (f'<p>{escape(intro)}</p>' if intro else '') + details + (
+        '<div class="desc-images">' + ''.join(f'<img src="{escape(src)}" alt="">' for src in kept) + '</div>'
+        if kept else '')
     bullets = [re.sub(r'\s+', ' ', str(b)).strip()[:120] for b in (data.get('bullets') or []) if str(b).strip()]
     if bullets:
         product.short_description = '\n'.join(bullets[:5])[:500]
