@@ -35,7 +35,54 @@ DEFAULTS = [
      'url': 'https://digita.buzz/boutique', 'order_label': 'digita.buzz',
      'tagline': "Le matériel recommandé par l'agence : créer son contenu et rendre son commerce visible",
      'color': '#7c3aed', 'delivery_days': '12-20', 'ines_prefix': 'DIGITA_'},
+] + [
+    # Boutiques de niche préparées le 24/11/2026 (thèmes dans vitrine/themes.py), servies chacune par un
+    # service <code>-web de deploy/docker-compose.yml une fois lancées (docs/LANCER_UNE_BOUTIQUE.md).
+    {'slug': slug, 'name': name, 'kind': 'boutique', 'status': 'preparation',
+     'url': f'https://{slug}.multiproshop.com', 'order_label': f'{slug}.multiproshop.com',
+     'tagline': tagline, 'color': color, 'delivery_days': '12-20', 'ines_prefix': f'{slug.upper()}_'}
+    for slug, name, tagline, color in [
+        ('recovia', 'Recovia', 'Récupération, posture et mobilité à la maison', '#2bb38a'),
+        ('horane', 'Horane', 'La belle montre au prix honnête', '#b8925a'),
+        ('nuvoa', 'Nuvoa', 'Le confort, en grand', '#7a8450'),
+        ('patto', 'Patto', 'Des accessoires malins pour chats heureux', '#c8643b'),
+        ('odysa', 'Odysa', 'Voyager en cabine, malin', '#c96b4b'),
+    ]
 ]
+
+# Ce que vend chaque site, affiché dans l'admin (liste et fiche) : repris des angles de
+# scripts/vitrines/<code>.json. Remplit seulement les champs vides : modifiable ensuite dans l'admin.
+PROFILES = {
+    'serenis': ("Boutique bien-être du soir : sommeil, détente et cocooning, pour adultes qui veulent "
+                "ralentir et mieux dormir.",
+                "Réveils lumière, projecteurs d'étoiles, plaids et coussins, diffuseurs d'arômes, masques de "
+                "sommeil, veilleuses"),
+    'tonyalpha': ("Vitrine « Avec quoi ? » du site ALIAS : s'équiper pour lancer et faire tourner son activité "
+                  "(entrepreneurs, artisans, vendeurs).",
+                  "Bureau nomade, vendre et encaisser, terrain et chantier, expédier, présenter en salon"),
+    'digita': ("Vitrine de l'agence DIGITA : le matériel recommandé pour produire son contenu et rendre son "
+               "point de vente visible en ligne.",
+               "Lumière et son pour la vidéo, trépieds et supports, studio contenu, point de vente connecté, "
+               "présenter et former"),
+    'recovia': ("Boutique récupération, posture et mobilité, à la maison et au bureau. Pas d'équipement lourd "
+                "ni d'objet connecté ; vocabulaire bien-être, jamais médical.",
+                "Pistolets de massage, rouleaux et balles, correcteurs de posture, coussins et accessoires de "
+                "bureau, élastiques et mobilité"),
+    'horane': ("Boutique de montres minimalistes au prix honnête : quartz, bracelets interchangeables, prêtes "
+               "à offrir. Pas de smartwatch ni de design copié d'une marque.",
+               "Montres, bracelets interchangeables, coffrets cadeaux, accessoires de montre"),
+    'nuvoa': ("Boutique de vêtements oversize et loungewear aux couleurs neutres. Que des coupes amples, "
+              "aucun vêtement ajusté (moins de retours).",
+              "Sweats et t-shirts oversize, ensembles lounge, pantalons amples, cocon et accessoires"),
+    'patto': ("Boutique d'accessoires malins pour chats (et un peu pour chiens) : beaux, ou qui règlent un "
+              "vrai problème. Pas d'objet connecté ni de promesse médicale.",
+              "Fontaines à eau, griffoirs, brosses anti-poils, jouets, gamelles, anti-stress et soin, "
+              "objets déco et cadeaux"),
+    'odysa': ("Boutique voyage en bagage cabine : ranger plus pour payer zéro frais de bagage. Léger, plat, "
+              "sans batterie.",
+              "Cubes de rangement et sacs de compression (en kit), confort en vol (oreillers, masques), "
+              "sécurité et organisation de voyage"),
+}
 
 
 class Storefront(db.Model):
@@ -56,6 +103,8 @@ class Storefront(db.Model):
     lots = db.Column(db.Text, nullable=True)  # JSON [{"name", "text", "ids": [...]}] : lots de l'accueil d'une boutique
     ines_prefix = db.Column(db.String(30), nullable=True)  # préfixe des réglages dans INES › /admin/integrations
     notes = db.Column(db.Text, nullable=True)
+    description = db.Column(db.Text, nullable=True)  # type de site, public visé
+    product_types = db.Column(db.Text, nullable=True)  # types de produits, séparés par des virgules
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -74,6 +123,10 @@ class Storefront(db.Model):
     @property
     def status_label(self):
         return STATUSES.get(self.status, self.status)
+
+    @property
+    def product_type_list(self):
+        return [t.strip() for t in (self.product_types or '').replace('\n', ',').split(',') if t.strip()]
 
     def get_lots(self):
         try:
@@ -96,6 +149,13 @@ def ensure_defaults():
     for d in DEFAULTS:
         if d['slug'] not in known:
             db.session.add(Storefront(**d))
+    db.session.flush()
+    for sf in Storefront.query.filter(Storefront.slug.in_(list(PROFILES))).all():
+        description, types = PROFILES[sf.slug]
+        if not sf.description:
+            sf.description = description
+        if not sf.product_types:
+            sf.product_types = types
     db.session.commit()
 
 
