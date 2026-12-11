@@ -807,7 +807,7 @@ def create_product():
                 stock=stock,
                 category_id=category_id,
                 brand=brand,
-                projects=clean_projects(request.form.get('projects', '')) or None,
+                projects=clean_projects(','.join(request.form.getlist('projects'))) or None,
                 provider=provider_code(request.form.get('provider')),
                 weight=weight,
                 is_active=is_active,
@@ -829,6 +829,8 @@ def create_product():
                     file.save(filepath)
                     product.image_url = f'/static/uploads/products/{filename}'
             
+            from services.publication import mark_for_storefronts
+            mark_for_storefronts(product)
             db.session.add(product)
             db.session.commit()
             
@@ -839,7 +841,8 @@ def create_product():
             db.session.rollback()
             flash(f'Erreur lors de la création du produit: {str(e)}', 'error')
     
-    return render_template('admin/product_form.html', product=None, categories=categories, providers=PROVIDER_LABELS)
+    return render_template('admin/product_form.html', product=None, categories=categories, providers=PROVIDER_LABELS,
+                           storefronts=_storefront_choices(None))
 
 @admin_bp.route('/products/edit/<int:product_id>', methods=['GET', 'POST'])
 @login_required
@@ -878,7 +881,7 @@ def edit_product(product_id):
             product.category_id = int(request.form['category_id'])
             product.brand = request.form.get('brand', '')
             from routes.api_products import clean_projects
-            product.projects = clean_projects(request.form.get('projects', '')) or None
+            product.projects = clean_projects(','.join(request.form.getlist('projects'))) or None
             product.provider = provider_code(request.form.get('provider'))
             product.weight = float(request.form.get('weight', 0)) or None
             product.is_active = 'is_active' in request.form
@@ -906,10 +909,12 @@ def edit_product(product_id):
                     file.save(filepath)
                     product.image_url = f'/static/uploads/products/{filename}'
             
+            from services.publication import mark_for_storefronts
+            mark_for_storefronts(product)  # déjà en ligne et nouvelle vitrine cochée : visible tout de suite
             db.session.commit()
             from extensions import cache
             cache.delete('menu_category_ids')
-            flash(f'Produit "{product.name}" modifié avec succès !', 'success')
+            flash(f'Produit "{product.name}" modifié avec succès ! {_where_visible(product)}', 'success')
             return redirect(url_for('admin.edit_product', product_id=product.id))
             
         except Exception as e:
@@ -917,7 +922,38 @@ def edit_product(product_id):
             flash(f'Erreur lors de la modification: {str(e)}', 'error')
     
     return render_template('admin/product_form.html', product=product, categories=categories, providers=PROVIDER_LABELS,
-                           manage=_product_panel(product))
+                           manage=_product_panel(product), storefronts=_storefront_choices(product))
+
+
+def _where_visible(product):
+    """Phrase « Visible sur … » après l'enregistrement, d'après la mise en ligne et l'état des vitrines"""
+    from models.storefront import Storefront
+    if not product.is_active:
+        return 'Hors ligne : visible sur aucun site tant qu\'il n\'est pas publié.'
+    codes = [c for c in (product.projects or '').split(',') if c]
+    sites, paused = ['multiproshop.com'], []
+    for sf in Storefront.query.filter(Storefront.slug.in_(codes)).all() if codes else []:
+        (paused if sf.status == 'pause' else sites).append(sf.name)
+    msg = 'En ligne sur : ' + ', '.join(sites) + '.'
+    if paused:
+        msg += ' En pause (produit masqué) : ' + ', '.join(paused) + '.'
+    return msg
+
+
+def _storefront_choices(product):
+    """Boutiques et vitrines proposées dans la fiche produit : cochées si le produit y est affiché.
+    Renvoie (lignes, codes inconnus gardés tels quels)."""
+    from models.storefront import Storefront, ensure_defaults
+    try:
+        ensure_defaults()
+        rows = Storefront.query.order_by(Storefront.kind, Storefront.name).all()
+    except Exception:
+        db.session.rollback()
+        rows = []
+    current = {c for c in ((product.projects or '') if product else '').split(',') if c}
+    known = {sf.slug for sf in rows}
+    return {'rows': [{'sf': sf, 'checked': sf.slug in current} for sf in rows],
+            'other': ','.join(sorted(current - known))}
 
 
 def _product_panel(product):

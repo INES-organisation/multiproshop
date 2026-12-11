@@ -250,6 +250,14 @@ def _when(seconds):
     return f'dans {seconds // 3600} h'
 
 
+def mark_for_storefronts(product):
+    """Produit en ligne et rattaché à une boutique ou vitrine : marqué « publié » pour l'API partenaire
+    (/api/partner/catalogue ne sert que les produits actifs ET publiés). Sans ce drapeau, un produit coché
+    pour Sérénis, ALIAS ou DIGITA dans sa fiche n'y apparaissait pas."""
+    if product.is_active and (product.projects or '').strip(','):
+        product.published = True
+
+
 def go_live(product):
     """À appeler quand les vérifications sont passées. Première publication d'une fiche encore en anglais :
     le produit reste hors ligne le temps que Claude rédige la fiche (tâche de fond, ~30 s), puis passe en
@@ -271,6 +279,7 @@ def go_live(product):
         translate_options(product)  # libellés encore en anglais : DeepL s'il est configuré dans INES
         product.published_at = datetime.utcnow()
     product.is_active = True
+    mark_for_storefronts(product)
     return 'live'
 
 
@@ -317,6 +326,7 @@ def write_and_publish(product_id, attempt=0):
         return {'error': str(e)}
     product.is_active = True
     product.published_at = product.published_at or datetime.utcnow()
+    mark_for_storefronts(product)
     db.session.commit()
     cache.delete(PENDING_KEY % product.id)
     cache.delete('menu_category_ids')
