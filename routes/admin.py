@@ -858,8 +858,16 @@ def edit_product(product_id):
     if request.method == 'POST':
         try:
             # Mettre à jour les données
-            product.name = request.form['name']
-            product.slug = slugify(product.name)
+            new_name = request.form['name'].strip()
+            if new_name != product.name or not product.slug:
+                # Adresse refaite seulement si le nom change, et jamais en doublon d'un autre produit
+                base = slugify(new_name) or f'produit-{product.id}'
+                taken = Product.query.filter(Product.slug == base, Product.id != product.id).first()
+                product.slug = f'{base}-{product.id}' if taken else base
+            product.name = new_name
+            if 'meta_title' in request.form:
+                product.meta_title = request.form.get('meta_title', '').strip()[:70] or None
+                product.meta_description = request.form.get('meta_description', '').strip()[:160] or None
             product.sku = request.form.get('sku', '')
             product.description = request.form.get('description', '')
             product.short_description = request.form.get('short_description', '')
@@ -899,14 +907,158 @@ def edit_product(product_id):
                     product.image_url = f'/static/uploads/products/{filename}'
             
             db.session.commit()
+            from extensions import cache
+            cache.delete('menu_category_ids')
             flash(f'Produit "{product.name}" modifié avec succès !', 'success')
-            return redirect(url_for('admin.products'))
+            return redirect(url_for('admin.edit_product', product_id=product.id))
             
         except Exception as e:
             db.session.rollback()
             flash(f'Erreur lors de la modification: {str(e)}', 'error')
     
-    return render_template('admin/product_form.html', product=product, categories=categories, providers=PROVIDER_LABELS)
+    return render_template('admin/product_form.html', product=product, categories=categories, providers=PROVIDER_LABELS,
+                           manage=_product_panel(product))
+
+
+def _product_panel(product):
+    """Données du panneau « Gestion du produit » de la fiche admin : état, chiffres, variantes, photos et
+    points à vérifier avant la publication."""
+    from models.product_variant import ProductVariant
+    from models.cart import cost_price
+    from services import ai_copy
+    from services.publication import copy_pending, writing
+    variants = ProductVariant.query.filter_by(product_id=product.id).order_by(
+        ProductVariant.active.desc(), ProductVariant.id).all()
+    rows = []
+    for v in variants:
+        cost = cost_price(product, v)
+        sell = v.price or product.price
+        rows.append({'v': v, 'cost': cost, 'sell': sell,
+                     'margin': round(sell - cost, 2) if cost and sell else None})
+    active = [r for r in rows if r['v'].active]
+    images = [product.image_url] if product.image_url else []
+    images += [i for i in product.get_images_list() if i and i not in images]
+    mi = product.margin_info()
+    french = ai_copy.looks_french(product)
+    category = product.category
+    if product.is_active:
+        state = 'live'
+    elif copy_pending(product.id):
+        state = 'publishing'
+    else:
+        state = 'draft'
+    checks = [
+        ('Catégorie de la boutique', bool(category and category.is_active),
+         'catégorie masquée ou « À classer » : choisissez la bonne catégorie' if category else 'aucune catégorie'),
+        ('Fiche rédigée en français', french,
+         'Claude la rédige à la publication, ou dès maintenant avec « Rédiger avec Claude »'),
+        ('Photos', bool(images), 'aucune photo : « Recharger depuis CJ »'),
+        ('Variantes CJ', bool(active) or not product.cj_pid, 'aucune variante : « Recharger depuis CJ »'),
+        ('Stock', (product.stock or 0) > 0, 'stock à 0 : relu chez CJ à la publication'),
+        ('Marge positive', bool(mi and mi['margin'][0] > 0),
+         'coût inconnu' if not mi else 'au moins une variante vendue à perte : corrigez son prix ou désactivez-la'),
+    ]
+    return {'state': state, 'writing': writing(product.id), 'variants': rows, 'active_count': len(active),
+            'images': images, 'margin': mi, 'checks': checks, 'ai': ai_copy.enabled(),
+            'is_cj': bool(product.cj_pid)}
+
+
+@admin_bp.route('/products/<int:product_id>/rediger', methods=['POST'])
+@login_required
+@admin_required
+def product_write_copy(product_id):
+    """Fait rédiger la fiche en français par Claude (tâche de fond), sans la publier"""
+    from models.product import Product
+    from services.publication import queue_copy
+    product = Product.query.get_or_404(product_id)
+    problem = queue_copy(product)
+    if problem:
+        flash(f'Rédaction non lancée : {problem}', 'error')
+    else:
+        flash('Claude rédige la fiche en français (une minute environ). Rechargez la page pour la relire.', 'info')
+    return redirect(url_for('admin.edit_product', product_id=product.id))
+
+
+@admin_bp.route('/products/<int:product_id>/recharger-cj', methods=['POST'])
+@login_required
+@admin_required
+def product_refresh_cj(product_id):
+    """Recharge depuis CJ ce qui manque à la fiche (photos, description, variantes, coûts) et relit le stock.
+    Ne touche ni au texte déjà rédigé, ni aux prix, ni à la mise en ligne."""
+    import time
+    from models.product import Product
+    from services import publication
+    product = Product.query.get_or_404(product_id)
+    if not product.cj_pid:
+        flash("Ce produit ne vient pas de CJ.", 'error')
+        return redirect(url_for('admin.edit_product', product_id=product.id))
+    try:
+        api = publication._api()
+        details = publication.enrich(product, api)
+        if details is None:
+            db.session.rollback()
+            flash("CJ n'a pas répondu (accès API coupé ou limite d'appels ?). Réessayez dans un instant.", 'error')
+            return redirect(url_for('admin.edit_product', product_id=product.id))
+        problem = publication.refresh_stock(product, api, deadline=time.time() + 30)
+        if product.published_at is None:
+            publication.apply_grid(product)  # nouvelles variantes chiffrées avec la grille (brouillon seulement)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Rechargement CJ impossible : {e}', 'error')
+        return redirect(url_for('admin.edit_product', product_id=product.id))
+    msg = f'Fiche rechargée depuis CJ : {len(product.get_images_list()) + (1 if product.image_url else 0)} photo(s), stock {product.stock}.'
+    flash(msg + (f' Attention : {problem}' if problem else ''), 'warning' if problem else 'success')
+    return redirect(url_for('admin.edit_product', product_id=product.id))
+
+
+@admin_bp.route('/products/<int:product_id>/variantes', methods=['POST'])
+@login_required
+@admin_required
+def product_save_variants(product_id):
+    """Variantes proposées à la vente (cases cochées) et leur prix ; le produit affiche la moins chère"""
+    from models.product import Product
+    from models.product_variant import ProductVariant
+    product = Product.query.get_or_404(product_id)
+    variants = ProductVariant.query.filter_by(product_id=product.id).all()
+    chosen = set(request.form.getlist('active', type=int))
+    if variants and not chosen:
+        flash('Gardez au moins une variante active.', 'error')
+        return redirect(url_for('admin.edit_product', product_id=product.id) + '#variantes')
+    for v in variants:
+        v.active = v.id in chosen
+        price = request.form.get(f'price_{v.id}', type=float)
+        if price and price > 0:
+            v.price = round(price, 2)
+    prices = [v.price for v in variants if v.active and v.price]
+    if prices:
+        product.price = min(prices)
+    product.stock = sum(max(v.stock or 0, 0) for v in variants if v.active) or product.stock
+    mi = product.margin_info()
+    if product.is_active and mi and mi['margin'][0] <= 0:
+        db.session.rollback()
+        flash('Non enregistré : une variante active serait vendue à perte.', 'error')
+        return redirect(url_for('admin.edit_product', product_id=product.id) + '#variantes')
+    db.session.commit()
+    flash('Variantes enregistrées.', 'success')
+    return redirect(url_for('admin.edit_product', product_id=product.id) + '#variantes')
+
+
+@admin_bp.route('/products/<int:product_id>/apercu')
+@login_required
+@admin_required
+def product_preview(product_id):
+    """Fiche telle que les clients la verront, même hors ligne (relecture avant publication)"""
+    from models.product import Product
+    from routes.products import ESTIMATE_COUNTRIES
+    from services.product_service import ProductService
+    product = Product.query.get_or_404(product_id)
+    related = ProductService.get_related_products(product)
+    if product.cj_pid:
+        from utils.variant_ui import build
+        return render_template('pages/product_detail_cj.html', product=product, variant_ui=build(product),
+                               related_products=related, estimate_countries=ESTIMATE_COUNTRIES, preview=True)
+    return render_template('pages/product_detail.html', product=product, related_products=related, preview=True)
 
 @admin_bp.route('/products/delete/<int:product_id>', methods=['POST'])
 @login_required

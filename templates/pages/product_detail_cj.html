@@ -311,6 +311,7 @@
 {% endblock %}
 
 {% block content %}
+{% if preview %}<div style="background:#fef3c7; color:#92400e; padding:0.75rem 1rem; text-align:center; font-weight:600;">Aperçu administrateur : {{ 'ce produit est en ligne.' if product.is_active else 'ce produit est hors ligne, les clients ne voient pas cette page.' }} <a href="{{ url_for('admin.edit_product', product_id=product.id) }}">Retour à la fiche</a></div>{% endif %}
 <!-- Breadcrumb -->
 <div class="container mt-4">
     <nav aria-label="breadcrumb">
