@@ -84,6 +84,151 @@ services:
       timeout: 5s
       retries: 3
 
+  # Boutiques de niche (thèmes dans vitrine/themes.py), prêtes mais arrêtées : chacune a son profil
+  # Compose et ne démarre que lorsque son code est dans COMPOSE_PROFILES de deploy/.env (ex.
+  # COMPOSE_PROFILES=recovia,horane), avec PARTNER_TOKEN_<CODE> et <CODE>_SECRET_KEY.
+  # Étapes complètes : docs/LANCER_UNE_BOUTIQUE.md.
+  recovia-web:
+    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    container_name: recovia-web
+    profiles: ["recovia"]
+    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    environment:
+      - VITRINE_PROJECT=recovia
+      - VITRINE_NAME=Recovia
+      - VITRINE_URL=https://recovia.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_RECOVIA:-}
+      - SECRET_KEY=${RECOVIA_SECRET_KEY:-}
+    depends_on:
+      - multiproshop-web
+    networks:
+      - ines
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  horane-web:
+    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    container_name: horane-web
+    profiles: ["horane"]
+    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    environment:
+      - VITRINE_PROJECT=horane
+      - VITRINE_NAME=Horane
+      - VITRINE_URL=https://horane.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_HORANE:-}
+      - SECRET_KEY=${HORANE_SECRET_KEY:-}
+    depends_on:
+      - multiproshop-web
+    networks:
+      - ines
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  nuvoa-web:
+    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    container_name: nuvoa-web
+    profiles: ["nuvoa"]
+    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    environment:
+      - VITRINE_PROJECT=nuvoa
+      - VITRINE_NAME=Nuvoa
+      - VITRINE_URL=https://nuvoa.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_NUVOA:-}
+      - SECRET_KEY=${NUVOA_SECRET_KEY:-}
+    depends_on:
+      - multiproshop-web
+    networks:
+      - ines
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  patto-web:
+    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    container_name: patto-web
+    profiles: ["patto"]
+    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    environment:
+      - VITRINE_PROJECT=patto
+      - VITRINE_NAME=Patto
+      - VITRINE_URL=https://patto.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_PATTO:-}
+      - SECRET_KEY=${PATTO_SECRET_KEY:-}
+    depends_on:
+      - multiproshop-web
+    networks:
+      - ines
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  odysa-web:
+    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    container_name: odysa-web
+    profiles: ["odysa"]
+    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+    environment:
+      - VITRINE_PROJECT=odysa
+      - VITRINE_NAME=Odysa
+      - VITRINE_URL=https://odysa.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_ODYSA:-}
+      - SECRET_KEY=${ODYSA_SECRET_KEY:-}
+    depends_on:
+      - multiproshop-web
+    networks:
+      - ines
+    restart: unless-stopped
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   multiproshop-uploads:
   multiproshop-instance:

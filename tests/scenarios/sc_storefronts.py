@@ -17,7 +17,12 @@ from models.user import User
 with app.app_context():
     db.drop_all(); db.create_all(); cache.clear()
     ensure_defaults(); ensure_defaults()  # une seule fois chacune
-    assert {s.slug: s.kind for s in Storefront.query} == {'serenis': 'boutique', 'tonyalpha': 'vitrine', 'digita': 'vitrine'}
+    assert {s.slug: s.kind for s in Storefront.query} == {'serenis': 'boutique', 'tonyalpha': 'vitrine', 'digita': 'vitrine',
+        **{k: 'boutique' for k in ('recovia', 'horane', 'nuvoa', 'patto', 'odysa')}}
+    horane = Storefront.query.filter_by(slug='horane').first()
+    assert 'montres' in horane.description.lower() and 'bracelets interchangeables' in horane.product_type_list
+    horane.description = 'Montres choisies par Anthony'; db.session.commit(); ensure_defaults()
+    assert horane.description == 'Montres choisies par Anthony'  # un texte modifié dans l'admin reste
     assert Storefront.query.filter_by(slug='tonyalpha').first().order_label == 'tonyalpha80.com (ALIAS)'
     c = Category(name='Studio', slug='st', level=1, is_active=True, visible=True); db.session.add(c); db.session.flush()
     ring = Product(name='Anneau lumineux', slug='ring', sku='R1', price=19.9, cost_price=6, stock=50, category_id=c.id,
@@ -38,6 +43,7 @@ cl = app.test_client()
 cl.post('/auth/admin-login', data={'username': 'boss', 'password': 'pw123456'})
 
 h = cl.get('/admin/vitrines').get_data(as_text=True)
+assert 'Montres choisies par Anthony' in h and 'Fontaines à eau' in h  # type de boutique et types de produits
 assert 'Sérénis' in h and 'ALIAS' in h and 'DIGITA' in h and '1 en brouillon' in h, h[-3000:]
 print('liste OK')
 
@@ -65,7 +71,12 @@ print('produits OK')
 
 # Réglages : seuil propre, pause, réglages publics
 cl.post('/admin/vitrines/digita', data={'name': 'DIGITA', 'status': 'en_ligne', 'url': 'https://digita.buzz/boutique',
-                                        'free_shipping_threshold': '49', 'color': '#7c3aed', 'delivery_days': '10-18'})
+                                        'free_shipping_threshold': '49', 'color': '#7c3aed', 'delivery_days': '10-18',
+                                        'description': 'Vitrine agence', 'product_types': 'Lumière, Son'})
+with app.app_context():
+    d = Storefront.query.filter_by(slug='digita').first()
+    assert d.description == 'Vitrine agence' and d.product_type_list == ['Lumière', 'Son']
+assert 'Vitrine agence' in cl.get('/admin/vitrines/digita').get_data(as_text=True)
 data = pub.get('/api/partner/catalogue?project=digita').get_json()
 assert data['free_shipping']['threshold'] == 49, data['free_shipping']
 info = pub.get('/api/partner/storefront/digita').get_json()

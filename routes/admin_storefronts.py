@@ -21,6 +21,7 @@ from routes.admin import admin_bp, admin_required
 SLUG = re.compile(r'^[a-z0-9-]{2,30}$')
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
 DELIVERY = re.compile(r'^\d{1,2}-\d{1,2}$')
+PREPARED = {'recovia', 'horane', 'nuvoa', 'patto', 'odysa'}  # service déjà dans docker-compose.yml
 RESERVED = {'ines', 'multiproshop', 'mps'}  # jetons et chiffres déjà pris par INES et MPS
 
 
@@ -62,10 +63,13 @@ def checklist(sf, summary):
     if sf.kind == 'boutique':
         steps += [
             (None, 'Service de la boutique sur le VPS',
-             f'Copier le bloc serenis-web de deploy/docker-compose.yml en {sf.slug}-web, avec '
-             f'VITRINE_PROJECT={sf.slug}, VITRINE_TOKEN=${{PARTNER_TOKEN_{key}}} et '
-             f'SECRET_KEY=${{{key}_SECRET_KEY}} (nouvelle valeur dans deploy/.env). Les autres réglages '
-             'viennent de cette fiche.'),
+             (f'Le service {sf.slug}-web est déjà dans deploy/docker-compose.yml : dans deploy/.env, ajouter '
+              f'{sf.slug} à COMPOSE_PROFILES et une valeur à {key}_SECRET_KEY, puis deploy.sh. '
+              if sf.slug in PREPARED else
+              f'Copier le bloc serenis-web de deploy/docker-compose.yml en {sf.slug}-web, avec '
+              f'VITRINE_PROJECT={sf.slug}, VITRINE_TOKEN=${{PARTNER_TOKEN_{key}}} et '
+              f'SECRET_KEY=${{{key}_SECRET_KEY}} (nouvelle valeur dans deploy/.env). ')
+             + 'Les autres réglages viennent de cette fiche. Détail : docs/LANCER_UNE_BOUTIQUE.md.'),
             (None, 'Adresse, nginx et certificat',
              'Enregistrement DNS A vers le VPS, bloc server dans le nginx.conf d\'INES (sur le modèle de '
              'serenis.multiproshop.com), puis certbot --webroot -w /opt/ines/certbot-webroot.'),
@@ -179,6 +183,8 @@ def storefront_edit(slug):
             sf.lots = None
         sf.ines_prefix = (f.get('ines_prefix') or '').strip().upper()[:30] or None
         sf.notes = (f.get('notes') or '').strip() or None
+        sf.description = (f.get('description') or '').strip()[:1000] or None
+        sf.product_types = (f.get('product_types') or '').strip()[:1000] or None
         if errors:
             db.session.rollback()
             for e in errors:
