@@ -57,4 +57,6 @@ with app.app_context():
         def get_product_details(self, pid): return {'images': ['https://img/main.jpg', 'https://img/new.jpg'], 'variants': []}
     pub.enrich(p, Api())
     assert p.get_images_list() == ['https://img/old.jpg', 'https://img/new.jpg'], p.get_images_list()
+from utils.product_html import first_paragraph
+assert plain_intro(first_paragraph('<p>Une robe légère.</p><h3>Caractéristiques</h3><ul><li>Polyester</li></ul>')) == 'Une robe légère.'
 print('TOUT OK fiche client')
