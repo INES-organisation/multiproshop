@@ -784,13 +784,13 @@ def create_product():
             sku = request.form.get('sku', '')
             description = request.form.get('description', '')
             short_description = request.form.get('short_description', '')
-            price = float(request.form['price'])
-            compare_price = float(request.form.get('compare_price', 0)) or None
-            stock = int(request.form.get('stock', 0))
+            price = _form_number('price', 0.0)
+            compare_price = _form_number('compare_price') or None
+            stock = int(_form_number('stock', 0))
             category_id = int(request.form['category_id'])
             brand = request.form.get('brand', '')
             from routes.api_products import clean_projects
-            weight = float(request.form.get('weight', 0)) or None
+            weight = _form_number('weight') or None
             is_active = 'is_active' in request.form
             is_featured = 'is_featured' in request.form
             is_new = 'is_new' in request.form
@@ -875,15 +875,15 @@ def edit_product(product_id):
             product.description = request.form.get('description', '')
             product.short_description = request.form.get('short_description', '')
             was_active, old_price = product.is_active, product.price
-            product.price = float(request.form['price'])
-            product.compare_price = float(request.form.get('compare_price', 0)) or None
-            product.stock = int(request.form.get('stock', 0))
+            product.price = _form_number('price', product.price)
+            product.compare_price = _form_number('compare_price') or None
+            product.stock = int(_form_number('stock', product.stock or 0))
             product.category_id = int(request.form['category_id'])
             product.brand = request.form.get('brand', '')
             from routes.api_products import clean_projects
             product.projects = clean_projects(','.join(request.form.getlist('projects'))) or None
             product.provider = provider_code(request.form.get('provider'))
-            product.weight = float(request.form.get('weight', 0)) or None
+            product.weight = _form_number('weight') or None
             product.is_active = 'is_active' in request.form
             if product.is_active and not was_active:
                 # Même contrôles que le bouton Publier ; un prix saisi à la main n'est pas remplacé par la grille
@@ -923,6 +923,18 @@ def edit_product(product_id):
     
     return render_template('admin/product_form.html', product=product, categories=categories, providers=PROVIDER_LABELS,
                            manage=_product_panel(product), storefronts=_storefront_choices(product))
+
+
+def _form_number(name, default=None):
+    """Nombre saisi dans un champ du formulaire ; champ vide (le navigateur envoie '' pour un nombre
+    absent, ex. prix barré ou poids non renseignés) ou illisible : valeur par défaut. Accepte la virgule."""
+    raw = (request.form.get(name) or '').strip().replace(',', '.')
+    if not raw or raw.lower() == 'none':
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
 
 
 def _where_visible(product):
