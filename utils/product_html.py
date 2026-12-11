@@ -99,3 +99,11 @@ def weight_label(value):
         g = float(n)
         return (f'{g / 1000:.2f}'.rstrip('0').rstrip('.').replace('.', ',') + ' kg') if g >= 1000 else f'{g:g} g'.replace('.', ',')
     return ' à '.join(one(n) for n in nums[:2])
+
+
+def first_paragraph(html):
+    """Début de la description jusqu'au premier titre ou liste (accroche affichée près du prix)"""
+    html = html or ''
+    m = re.search(r'<(h[1-6]|ul|ol|table)\b', html, flags=re.I)
+    head = html[:m.start()] if m else html
+    return head if plain_intro(head, 40) else html

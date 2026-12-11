@@ -105,10 +105,11 @@ def register_template_filters(app):
     from utils.options_fr import translate_option
     app.jinja_env.filters['fr_color'] = translate_option  # couleurs, tailles et autres options CJ
     app.jinja_env.filters['fr_option'] = translate_option
-    from utils.product_html import clean_description, plain_intro, weight_label
+    from utils.product_html import clean_description, plain_intro, weight_label, first_paragraph
     app.jinja_env.filters['clean_description'] = clean_description  # description produit sûre (images gardées)
     app.jinja_env.filters['plain_intro'] = plain_intro
     app.jinja_env.filters['weight_label'] = weight_label
+    app.jinja_env.filters['first_paragraph'] = first_paragraph
     
     # Ajouter l'extension de cache
     app.jinja_env.add_extension(FragmentCacheExtension)
