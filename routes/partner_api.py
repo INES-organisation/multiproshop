@@ -111,8 +111,17 @@ def _product_json(p, full=False):
         'is_new': bool(p.is_new), 'is_on_sale': bool(p.is_on_sale),
     }
     if full:
-        data.update(description=p.description, images=p.get_images_list(),
-                    variants=[_variant_json(v) for v in variants])
+        from utils.product_html import clean_description, weight_label
+        specs = dict(p.get_specifications() or {})
+        if p.material and 'Matière' not in specs:
+            specs['Matière'] = p.material
+        if weight_label(p.product_weight) and 'Poids' not in specs:
+            specs['Poids'] = weight_label(p.product_weight)
+        # Description nettoyée (scripts, styles, attributs retirés ; images et tableaux gardés), mêmes
+        # photos et caractéristiques que la fiche multiproshop.com : tous les sites affichent la même fiche
+        data.update(description=clean_description(p.description), images=p.get_images_list(),
+                    variants=[_variant_json(v) for v in variants], specifications=specs,
+                    meta_title=p.meta_title, meta_description=p.meta_description)
     return data
 
 

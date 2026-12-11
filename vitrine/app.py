@@ -201,7 +201,13 @@ def product(product_id):
     ritual = next((r for r in rituals(all_products) if p['id'] in [x['id'] for x in r['products']]), None)
     related = [x for x in all_products if x['id'] != p['id'] and x.get('category_id') == p.get('category_id')]
     related += [x for x in all_products if x['id'] != p['id'] and x not in related]
-    return render_template('product.html', p=p, ritual=ritual, related=related[:4], delivery=delivery_window())
+    from utils.variant_ui import from_api
+    vui = from_api(p)
+    # Photos du produit puis celles des variantes absentes : chaque variante a sa miniature
+    base = list(dict.fromkeys(x for x in [p.get('image_url')] + list(p.get('images') or []) if x))[:12]
+    images = base + [x for x in dict.fromkeys(v['image'] for v in (vui or {}).get('variants', [])) if x and x not in base]
+    return render_template('product.html', p=p, ritual=ritual, related=related[:4], delivery=delivery_window(),
+                           vui=vui, images=images[:24])
 
 
 @app.route(f"/{THEME['lot_slug']}/<int:index>")

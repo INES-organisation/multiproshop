@@ -9,11 +9,11 @@
 .gallery{position:sticky;top:92px}
 @media (max-width:900px){.gallery{position:static}}
 .gallery .main{border-radius:calc(var(--radius) * 1.33);overflow:hidden;background:var(--sand-2);aspect-ratio:1;position:relative}
-.gallery .main img{width:100%;height:100%;object-fit:cover}
+.gallery .main img{width:100%;height:100%;object-fit:contain;background:#fff}
 .thumbs{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
 .thumbs button{flex:none;border:2px solid transparent;border-radius:12px;padding:0;background:none;cursor:pointer;overflow:hidden}
 .thumbs button[aria-current=true]{border-color:var(--night)}
-.thumbs img{width:72px;height:72px;object-fit:cover}
+.thumbs img{width:72px;height:72px;object-fit:contain;background:#fff}
 .buy h1{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:.3em}
 .stars{color:var(--dawn);letter-spacing:2px}
 .rating{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted);text-decoration:none}
@@ -33,18 +33,24 @@
 @media (max-width:760px){.reviews{grid-template-columns:1fr}}
 .review{border-bottom:1px solid var(--line);padding:18px 0}.review p{margin:.3em 0}
 .verified{color:var(--ok);font-size:.8rem;font-weight:600}
+.vsel{margin:8px 0 4px}.vdim{margin-bottom:12px}.vlabel{font-weight:600;margin:0 0 6px}.vlabel span{font-weight:400}
+.vopts{display:flex;flex-wrap:wrap;gap:8px}.vopt{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+.vopt img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff}.vopt.on{border-color:var(--dawn);box-shadow:0 0 0 2px var(--dawn) inset}
+.vopt:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.desc img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:10px}.desc table{display:block;overflow-x:auto}
+.specs th{font-weight:600;width:40%}
 .sticky-buy{display:none}
 @media (max-width:760px){.sticky-buy{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -8px 24px -12px rgba(0,0,0,.2)}body{padding-bottom:76px}}
 {% endblock %}
 {% block content %}
-{% set images = ([p.image_url] + (p.images or []))|select|unique|list %}
+{% set images = images or ([p.image_url] + (p.images or []))|select|unique|list %}
 <div class="wrap">
   <nav class="crumbs" aria-label="Fil d'Ariane"><a href="{{ url_for('index') }}">Accueil</a> › {% if p.category %}<a href="{{ url_for('index', category=p.category_id) }}#boutique">{{ p.category }}</a> › {% endif %}<span>{{ p.name }}</span></nav>
   <div class="product">
     <div class="gallery">
       <div class="main fill"><img id="main-img" src="{{ images[0] }}" alt="{{ p.name }}"></div>
       {% if images|length > 1 %}
-      <div class="thumbs">{% for img in images[:10] %}<button type="button" data-src="{{ img }}" aria-label="Photo {{ loop.index }}" aria-current="{{ 'true' if loop.first else 'false' }}"><img src="{{ img }}" alt="" loading="lazy"></button>{% endfor %}</div>
+      <div class="thumbs">{% for img in images %}<button type="button" data-src="{{ img }}" aria-label="Photo {{ loop.index }}" aria-current="{{ 'true' if loop.first else 'false' }}"><img src="{{ img }}" alt="" loading="lazy"></button>{% endfor %}</div>
       {% endif %}
     </div>
 
@@ -59,13 +65,33 @@
 
       <form method="post" action="{{ url_for('cart_add') }}" id="buy-form">
         <input type="hidden" name="product_id" value="{{ p.id }}">
-        {% if p.variants %}
-        <label for="variant">Modèle</label>
-        <select id="variant" name="variant_id" required>
-          {% for v in p.variants if v.stock > 0 %}
-          <option value="{{ v.id }}" data-price="{{ (v.price or p.price)|eur }}" data-img="{{ v.image_url or '' }}">{{ [v.color, v.size]|select|join(' / ') or 'Modèle ' ~ loop.index }} · {{ (v.price or p.price)|eur }}</option>
+        {% if vui %}
+        <div class="vsel" id="vsel">
+          {% for dim in vui.dims %}
+          <div class="vdim" data-dim="{{ dim.key }}">
+            {% if dim.mode == 'single' %}
+            <p class="vlabel">{{ dim.label }} : <strong>{{ dim['values'][0].label }}</strong></p>
+            {% elif dim.mode == 'select' %}
+            <label class="vlabel" for="v-{{ dim.key }}">{{ dim.label }}</label>
+            <select id="v-{{ dim.key }}" data-dim="{{ dim.key }}">
+              <option value="">{{ dim.placeholder }}</option>
+              {% for v in dim['values'] %}<option value="{{ v.value }}">{{ v.label }}{% if v.price %} · {{ v.price }}{% endif %}{% if not v.available %} · épuisé{% endif %}</option>{% endfor %}
+            </select>
+            {% else %}
+            <p class="vlabel">{{ dim.label }}<span data-chosen="{{ dim.key }}"></span></p>
+            <div class="vopts" role="radiogroup" aria-label="{{ dim.label }}">
+              {% for v in dim['values'] %}
+              <button type="button" class="vopt" role="radio" aria-checked="false" data-dim="{{ dim.key }}" data-value="{{ v.value }}" data-label="{{ v.label }}">
+                {% if dim.swatches %}<img src="{{ v.image }}" alt="" width="34" height="34" loading="lazy">{% endif %}<span>{{ v.label }}</span>
+              </button>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
           {% endfor %}
-        </select>
+          <input type="hidden" name="variant_id" id="variant-id" value="">
+          <p class="note" id="variant-hint" hidden>Choisissez {{ vui.dims|map(attribute='label')|map('lower')|join(' et ') }} pour ajouter au panier.</p>
+        </div>
         {% endif %}
         <div class="buyrow">
           <div class="qty"><button type="button" data-step="-1" aria-label="Retirer un">−</button><label class="sr-only" for="quantity">Quantité</label><input id="quantity" name="quantity" type="number" min="1" max="20" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="Ajouter un">+</button></div>
@@ -88,6 +114,7 @@
 
       <div style="margin-top:24px">
         <details open><summary>Description</summary><div class="desc">{{ p.description|safe if p.description else (p.short_description or '') }}</div></details>
+        {% if p.specifications %}<details><summary>Caractéristiques</summary><div><table class="specs"><tbody>{% for k, v in p.specifications.items() %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
         <details><summary>Livraison et retours</summary><div>Expédié depuis l'entrepôt de notre fournisseur, hors de l'Union européenne, en {{ site.delivery|replace('-', ' à ') }} jours. Le numéro de suivi vous est envoyé par e-mail. Vous avez 14 jours après réception pour nous retourner le produit.</div></details>
         {% for title, text in theme.product_extra %}<details><summary>{{ title }}</summary><div>{{ text|fill }}</div></details>
         {% endfor %}
@@ -141,8 +168,39 @@
   var q=document.getElementById('quantity');
   document.querySelectorAll('.qty button').forEach(function(b){b.addEventListener('click',function(){
     q.value=Math.max(1,Math.min(20,(parseInt(q.value,10)||1)+parseInt(b.dataset.step,10)));});});
-  var v=document.getElementById('variant');
-  if(v){var sync=function(){var o=v.options[v.selectedIndex];if(!o)return;document.getElementById('price').textContent=o.dataset.price;if(o.dataset.img)main.src=o.dataset.img;};v.addEventListener('change',sync);sync();}
+  {% if vui %}
+  // Variantes : un choix par dimension (couleur, taille) ; photo de la couleur dès qu'elle est choisie
+  var variants={{ vui.variants|tojson }},dims={{ vui.dims|map(attribute='key')|list|tojson }},chosen={};
+  var root=document.getElementById('vsel'),input=document.getElementById('variant-id'),hint=document.getElementById('variant-hint');
+  var eur=function(x){return x.toFixed(2).replace('.',',')+'\u00a0€';};
+  function show(src){if(!src)return;main.src=src;document.querySelectorAll('.thumbs button').forEach(function(x){var on=x.dataset.src===src;x.setAttribute('aria-current',on?'true':'false');if(on)x.parentNode.scrollLeft=x.offsetLeft-x.parentNode.offsetLeft;});}
+  function fits(v,except){return dims.every(function(d){return d===except||!chosen[d]||v[d]===chosen[d];});}
+  function refresh(){
+    dims.forEach(function(d){
+      var ok={};variants.forEach(function(v){if(v.stock>0&&fits(v,d))ok[v[d]]=true;});
+      root.querySelectorAll('.vopt[data-dim="'+d+'"]').forEach(function(b){var off=!ok[b.dataset.value],on=chosen[d]===b.dataset.value;
+        b.disabled=off;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');});
+      var sel=root.querySelector('select[data-dim="'+d+'"]');
+      if(sel){Array.prototype.forEach.call(sel.options,function(o){if(o.value)o.disabled=!ok[o.value];});sel.value=chosen[d]||'';}
+      var out=root.querySelector('[data-chosen="'+d+'"]'),b=root.querySelector('.vopt.on[data-dim="'+d+'"]');if(out)out.textContent=b?' : '+b.dataset.label:'';
+    });
+    var match=dims.every(function(d){return chosen[d];})?variants.find(function(v){return fits(v);}):null;
+    input.value=match?match.id:'';
+    if(match)document.getElementById('price').textContent=eur(match.price);
+    if(dims.some(function(d){return chosen[d];})){var s=match&&match.image?match:variants.find(function(v){return v.image&&fits(v);});if(s)show(s.image);}
+    if(match&&hint)hint.hidden=true;
+  }
+  function choose(d,val){chosen[d]=val||undefined;
+    dims.forEach(function(o){if(o!==d&&chosen[o]&&!variants.some(function(v){return v.stock>0&&fits(v);}))chosen[o]=undefined;});refresh();}
+  root.addEventListener('click',function(e){var b=e.target.closest('.vopt');if(!b||b.disabled)return;choose(b.dataset.dim,chosen[b.dataset.dim]===b.dataset.value?'':b.dataset.value);});
+  root.addEventListener('change',function(e){if(e.target.matches('select[data-dim]'))choose(e.target.dataset.dim,e.target.value);});
+  document.querySelectorAll('.thumbs button').forEach(function(t){t.addEventListener('click',function(){
+    var d=dims[0],vals={};variants.forEach(function(v){if(v.image===t.dataset.src)vals[v[d]]=true;});var k=Object.keys(vals);
+    if(k.length===1&&chosen[d]!==k[0]&&variants.some(function(v){return v[d]===k[0]&&v.stock>0;}))choose(d,k[0]);});});
+  dims.forEach(function(d){var vals={};variants.forEach(function(v){if(v.stock>0)vals[v[d]]=true;});var k=Object.keys(vals);if(k.length===1)chosen[d]=k[0];});
+  refresh();
+  document.getElementById('buy-form').addEventListener('submit',function(e){if(input.value)return;e.preventDefault();if(hint)hint.hidden=false;root.scrollIntoView({behavior:'smooth',block:'center'});});
+  {% endif %}
   // « Vus récemment » de l'accueil : gardé dans ce navigateur seulement
   try{var key='vus-{{ site.name|lower }}',seen=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(seen))seen=[];
     var me={{ {'url': url_for('product', product_id=p.id), 'name': p.name, 'img': p.image_url, 'price': p.price_from|eur}|tojson }};

@@ -48,7 +48,22 @@ def build(product):
                       'name': v.display_name or v.variant_key or '',
                       'price': round((v.price or product.price or 0) * discount, 2), 'stock': stock,
                       'image': v.image_url or ''})
+    return build_items(items)
 
+
+def from_api(product):
+    """Même sélecteur pour une fiche lue dans l'API partenaire (boutiques comme Sérénis), ou None"""
+    items = []
+    for v in product.get('variants') or []:
+        color, size = v.get('color') or '', v.get('size') or ''
+        items.append({'id': v['id'], 'color': color, 'size': size, 'option': '' if (color or size) else str(v['id']),
+                      'name': ' / '.join(x for x in (color, size) if x) or 'Modèle %d' % (len(items) + 1),
+                      'price': round(v.get('price') or product.get('price') or 0, 2),
+                      'stock': v.get('stock') or 0, 'image': v.get('image_url') or ''})
+    return build_items(items) if items else None
+
+
+def build_items(items):
     keys = [k for k, label in (('color', 'Couleur'), ('size', 'Taille')) if any(i[k] for i in items)]
     labels = {'color': 'Couleur', 'size': 'Taille', 'option': 'Modèle'}
     if not keys:

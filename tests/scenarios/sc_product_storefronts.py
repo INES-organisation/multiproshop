@@ -27,7 +27,8 @@ assert 'Boutiques et vitrines' in h and 'value="serenis"' in h and 'value="tonya
 assert 'name="projects" value="ancien"' in h, 'code inconnu gardé'
 assert pid not in ids('serenis')
 
-form = {'name': 'Lampe de sel', 'price': '29.90', 'stock': '20', 'category_id': cid, 'projects': ['serenis', 'digita', 'ancien'], 'is_active': 'on'}
+form = {'name': 'Lampe de sel', 'price': '29.90', 'stock': '20', 'compare_price': '', 'weight': '', 'category_id': cid,  # champs vides : comme le navigateur
+        'projects': ['serenis', 'digita', 'ancien'], 'is_active': 'on'}
 r = cl.post(f'/admin/products/edit/{pid}', data=form, follow_redirects=True); t = r.get_data(as_text=True)
 assert 'En ligne sur : multiproshop.com, ' in t and 'Sérénis' in t and 'DIGITA' in t, t[-2000:]
 with app.app_context(): assert db.session.get(Product, pid).projects == 'ancien,digita,serenis'
