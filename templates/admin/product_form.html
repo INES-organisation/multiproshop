@@ -42,11 +42,25 @@
                                 <input type="text" class="admin-form-control" id="brand" name="brand" value="{{ product.brand if product else '' }}" placeholder="Ex: Samsung">
                             </div>
                             <div class="admin-form-group">
-                                <label class="admin-form-label" for="projects">
-                                    <i class="fas fa-store"></i> Vitrines (projets)
-                                </label>
-                                <input type="text" class="admin-form-control" id="projects" name="projects" value="{{ (product.projects or '') if product else '' }}" placeholder="Ex: tonyalpha, digita">
-                                <small>Sites qui affichent aussi ce produit, séparés par des virgules (API /api/partner/catalogue?project=&lt;projet&gt;).</small>
+                                <span class="admin-form-label">
+                                    <i class="fas fa-store"></i> Boutiques et vitrines
+                                </span>
+                                {% if storefronts and storefronts.rows %}
+                                <div style="display: flex; flex-direction: column; gap: 0.4rem;" role="group" aria-label="Boutiques et vitrines">
+                                    {% for row in storefronts.rows %}{% set sf = row.sf %}
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" name="projects" value="{{ sf.slug }}" {% if row.checked %}checked{% endif %}>
+                                        <span style="width: 10px; height: 10px; border-radius: 50%; background: {{ sf.color or '#999' }};"></span>
+                                        <span>{{ sf.name }} <small class="text-muted">({{ sf.kind_label|lower }}{% if sf.status != 'en_ligne' %}, {{ sf.status_label|lower }}{% endif %})</small></span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                {% if storefronts.other %}<input type="hidden" name="projects" value="{{ storefronts.other }}">{% endif %}
+                                <small>Le produit reste toujours sur multiproshop.com. Cochez les sites qui l'affichent aussi ; il y apparaît une fois publié (sous 5 minutes pour une boutique).</small>
+                                {% else %}
+                                <input type="text" class="admin-form-control" id="projects" name="projects" value="{{ (product.projects or '') if product else '' }}" placeholder="Ex: tonyalpha, digita" aria-label="Codes des vitrines">
+                                <small>Codes des sites qui affichent aussi ce produit, séparés par des virgules.</small>
+                                {% endif %}
                             </div>
                             <div class="admin-form-group">
                                 <label class="admin-form-label" for="provider">
@@ -207,6 +221,22 @@
                     {% if m.writing %}<span class="admin-badge admin-badge-info">Rédaction en cours</span>{% endif %}
                     <span class="admin-badge" style="background:#eef;">{{ product.category.name_fr or product.category.name if product.category else 'Sans catégorie' }}</span>
                 </div>
+                {% if storefronts and storefronts.rows %}
+                <div style="font-size: 0.85rem; margin-bottom: 1rem;">
+                    <div style="font-weight: 700; margin-bottom: 0.3rem;">Visible sur</div>
+                    {% if not product.is_active %}
+                    <div style="color:#888;">Aucun site tant que le produit n'est pas publié.</div>
+                    {% else %}
+                    <div><a href="{{ url_for('products.product_detail', product_id=product.id) }}" target="_blank">multiproshop.com</a></div>
+                    {% for row in storefronts.rows if row.checked %}{% set sf = row.sf %}
+                    <div>
+                        {% if sf.url %}<a href="{{ sf.url }}" target="_blank" rel="noopener">{{ sf.name }}</a>{% else %}{{ sf.name }}{% endif %}
+                        {% if sf.status == 'pause' %}<span style="color:#dc2626;"> : vitrine en pause, produit masqué</span>{% endif %}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                {% endif %}
                 <table style="width: 100%; font-size: 0.9rem; margin-bottom: 1rem;">
                     <tr><td style="color:#666;">Prix de vente</td><td style="text-align:right; font-weight:700;">{{ "%.2f"|format(product.price or 0) }} €</td></tr>
                     {% if m.margin %}
