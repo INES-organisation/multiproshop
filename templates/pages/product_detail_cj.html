@@ -2,7 +2,7 @@
 
 {% block title %}{{ product.meta_title or product.name[:65] }} | MultiProShop{% endblock %}
 
-{% block meta_description %}{{ (product.meta_description or product.short_description or product.description or product.name)|striptags|replace('\n', ' ')|truncate(155, True, '…', 0) }}{% endblock %}
+{% block meta_description %}{{ (product.meta_description or product.short_description or product.description or product.name)|plain_intro(155) }}{% endblock %}
 
 {% block social_meta %}
     <meta property="og:type" content="product">
@@ -82,9 +82,12 @@
 }
 
 .product-detail-image img {
+    display: block;
     width: 100%;
+    aspect-ratio: 1 / 1;
     height: auto;
-    object-fit: cover;
+    object-fit: contain;  /* produit entier, jamais recadré */
+    background: #fff;
 }
 
 .product-thumbnails {
@@ -110,8 +113,29 @@
 .thumbnail img {
     width: 100%;
     height: 100px;
-    object-fit: cover;
+    object-fit: contain;
+    background: #fff;
 }
+.product-description-text img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+    border-radius: 8px;
+}
+.product-description-text table {
+    width: 100%;
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+.product-description-text td, .product-description-text th {
+    border: 1px solid #e5e7eb;
+    padding: 0.4rem 0.6rem;
+    white-space: nowrap;
+}
+.admin-ref { font-size: 0.8rem; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 0.15rem 0.5rem; }
 
 .product-detail-info {
     position: sticky;
@@ -355,7 +379,7 @@
             {# Photos du produit puis celles des variantes absentes de la galerie : chaque variante a sa miniature #}
             {% set base_images = ([product.image_url] + product.get_images_list()) if product.image_url else product.get_images_list() %}
             {% set variant_images = (variant_ui.variants|map(attribute='image')|select|list) if variant_ui else [] %}
-            {% set all_images = (base_images[:8] + (variant_images|reject('in', base_images[:8])|list))|unique|list %}
+            {% set all_images = (base_images[:12] + (variant_images|reject('in', base_images[:12])|list))|unique|list %}
             {% if all_images|length > 1 %}
             <div class="product-thumbnails">
                 {% for image in all_images[:24] %}
@@ -416,13 +440,10 @@
                 
                 <!-- Short Description -->
                 {% if product.description %}
+                {% set intro = product.description|plain_intro(300) %}
                 <div class="product-short-description">
-                    {% if product.description|length > 300 %}
-                        {{ product.description[:300]|striptags }}...
-                        <a href="#tab-0" onclick="switchTab(0)" class="link-see-more">Voir plus</a>
-                    {% else %}
-                        {{ product.description|striptags }}
-                    {% endif %}
+                    {{ intro }}
+                    {% if intro.endswith('…') %}<a href="#tab-0" onclick="switchTab(0)" class="link-see-more">Voir plus</a>{% endif %}
                 </div>
                 {% else %}
                 <p class="product-short-description">
@@ -713,7 +734,7 @@
                 
                 {% if product.description %}
                 <div class="product-description-text">
-                    {{ product.description|safe }}
+                    {{ product.description|clean_description|safe }}
                 </div>
                 {% else %}
                 <p class="product-description-text">
@@ -721,7 +742,7 @@
                 </p>
                 {% endif %}
                 
-                {% if product.material %}
+                {% if product.material and not (product.get_specifications() or {}).get('Matière') %}
                 <div class="mt-4">
                     <h4 class="subsection-title">Matériau</h4>
                     <p class="product-material-text">{{ product.material }}</p>
@@ -744,22 +765,32 @@
                 <h3 class="section-title">Caractéristiques techniques</h3>
                 <table class="table-modern">
                     <tbody>
+                        {% if current_user.is_authenticated and current_user.is_admin %}
                         <tr>
-                            <td class="spec-label">Référence</td>
-                            <td>{{ product.sku if product.sku else product.id }}</td>
+                            <td class="spec-label">Référence <span class="admin-ref">visible par l'admin seulement</span></td>
+                            <td>{{ product.sku if product.sku else product.id }}{% if product.cj_pid %} · CJ {{ product.cj_pid }}{% endif %}
+                                · <a href="{{ url_for('admin.edit_product', product_id=product.id) }}">Modifier dans l'admin</a></td>
                         </tr>
+                        {% endif %}
                         <tr>
                             <td class="spec-label">Catégorie</td>
-                            <td>{{ product.category.name if product.category else "Non spécifié" }}</td>
+                            <td>{{ (product.category.name_fr or product.category.name) if product.category else "Non spécifié" }}</td>
                         </tr>
                         <tr>
                             <td class="spec-label">Disponibilité</td>
-                            <td>{{ product.stock }} en stock</td>
+                            <td>{{ 'En stock' if product.stock > 0 else 'Rupture de stock' }}</td>
                         </tr>
-                        {% if product.product_weight %}
+                        {% if variant_ui %}{% for dim in variant_ui.dims %}{% if dim['values']|length > 1 or dim.key != 'option' %}
+                        <tr>
+                            <td class="spec-label">{{ dim.label }}{{ 's' if dim['values']|length > 1 and dim.key != 'option' else '' }} disponible{{ 's' if dim['values']|length > 1 else '' }}</td>
+                            <td>{{ dim['values']|map(attribute='label')|join(', ') }}</td>
+                        </tr>
+                        {% endif %}{% endfor %}{% endif %}
+                        {% set wl = (product.product_weight or '')|weight_label %}
+                        {% if wl %}
                         <tr>
                             <td class="spec-label">Poids</td>
-                            <td>{{ product.product_weight }}</td>
+                            <td>{{ wl }}</td>
                         </tr>
                         {% endif %}
                         {% if product.length and product.width and product.height %}
@@ -768,7 +799,7 @@
                             <td>{{ product.length }} × {{ product.width }} × {{ product.height }} cm</td>
                         </tr>
                         {% endif %}
-                        {% if product.material %}
+                        {% if product.material and not (product.get_specifications() or {}).get('Matière') %}
                         <tr>
                             <td class="spec-label">Matériau</td>
                             <td>{{ product.material }}</td>

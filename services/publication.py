@@ -104,10 +104,15 @@ def enrich(product, api):
     if details.get('description') and not (product.description or '').strip():
         product.description = details['description']
     images = _clean_images(details.get('images'))
-    if images and not product.get_images_list():
-        product.set_images_list(images)
     if images and not product.image_url:
         product.image_url = images[0]
+    if images:
+        # Photos CJ ajoutées à la galerie sans retirer ni réordonner celles déjà choisies
+        current = _clean_images(product.get_images_list())
+        known = set(current) | {product.image_url}
+        added = [i for i in images if i not in known]
+        if added or len(current) != len(product.get_images_list()):
+            product.set_images_list((current + added)[:30])
     if details.get('weight') and not product.weight:
         try:
             product.weight = float(details['weight'])

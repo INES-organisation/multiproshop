@@ -90,7 +90,7 @@ pub._queue = lambda product_id: queued.append(product_id)
 r = cl.post(f'/admin/api/cj/product/{rid}/publish', json={'active': True}); assert r.json['success'] and r.json['queued'], r.json
 with app.app_context():
     r = Product.query.get(rid)
-    assert not r.is_active and r.weight == 500 and len(r.get_images_list()) == 2 and 'Product information' in r.description
+    assert not r.is_active and r.weight == 500 and r.image_url == 'http://x/1.jpg' and r.get_images_list() == ['http://x/2.jpg'] and 'Product information' in r.description  # photo principale hors galerie (pas de doublon)
     v1 = ProductVariant.query.filter_by(cj_vid='P1').first(); v2 = ProductVariant.query.filter_by(cj_vid='P2').first()
     assert (v1.color, v1.size) == ('Khaki', '4XL'), (v1.color, v1.size)
     assert v2 is not None and not v2.active and (v2.color, v2.size) == ('Black', 'M'), 'nouvelle variante CJ inactive'
