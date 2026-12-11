@@ -322,3 +322,70 @@ def write_and_publish(product_id, attempt=0):
     notify('publication', f'En ligne : {product.name[:80]}', 'Fiche rédigée en français par Claude, à relire si besoin.',
            url=url, level='info')
     return {'published': product.id}
+
+
+WRITING_KEY = 'copy_only:%d'
+
+
+def writing(product_id):
+    """Rédaction seule (sans mise en ligne) en cours pour ce produit ?"""
+    from extensions import cache
+    try:
+        return bool(cache.get(WRITING_KEY % product_id))
+    except Exception:
+        return False
+
+
+def queue_copy(product):
+    """Lance la rédaction par Claude sans publier (bouton « Rédiger avec Claude » de la fiche admin).
+    Renvoie un motif d'impossibilité, ou None si la rédaction est lancée."""
+    from services import ai_copy
+    from extensions import cache
+    if not ai_copy.enabled():
+        return "clé INES absente : la rédaction par Claude n'est pas disponible (admin, Connexion INES)."
+    if writing(product.id) or copy_pending(product.id):
+        return 'une rédaction est déjà en cours pour ce produit.'
+    from tasks.publication_tasks import write_copy as task
+    cache.set(WRITING_KEY % product.id, 1, timeout=600)
+    try:
+        task.delay(product.id)
+    except Exception as e:
+        cache.delete(WRITING_KEY % product.id)
+        logger.error(f'[Publication] File de tâches indisponible : {e}')
+        return 'file de tâches indisponible, réessayez dans un instant.'
+    return None
+
+
+def write_copy(product_id):
+    """Tâche de fond : fiche rédigée en français par Claude (titre, description, points forts, SEO,
+    libellés d'options), sans changer la mise en ligne. Notification à la fin, réussite ou échec."""
+    from extensions import db, cache
+    from models.product import Product
+    from services import ai_copy
+    from services.notifications import notify
+    product = db.session.get(Product, product_id)
+    if product is None:
+        cache.delete(WRITING_KEY % product_id)
+        return {'error': 'produit introuvable'}
+    url = f'/admin/products/edit/{product.id}'
+    try:
+        from services.translate import translate_options
+        options_done = translate_options(product) is not None
+        data = ai_copy.generate(product, with_options=not options_done)
+        ai_copy.apply(product, data)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        cache.delete(WRITING_KEY % product_id)
+        notify('publication', f'Rédaction impossible : {product.name[:80]}',
+               f'Claude n\'a pas pu rédiger la fiche ({e}). Réessayez plus tard ou rédigez-la à la main.',
+               url=url, level='warning', dedupe=f'copy-only:{product.id}')
+        return {'error': str(e)}
+    cache.delete(WRITING_KEY % product_id)
+    try:
+        cache.delete(f'view//products/{product.id}')
+    except Exception:
+        pass
+    notify('publication', f'Fiche rédigée : {product.name[:80]}',
+           'Claude a rédigé la fiche en français. Relisez-la puis publiez le produit.', url=url, level='info')
+    return {'written': product.id}
