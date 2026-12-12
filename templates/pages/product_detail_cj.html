@@ -945,7 +945,7 @@
                     </a>
                 </div>
                 <div class="product-info">
-                    <div class="product-category">{{ related.category.name if related.category else 'Produit' }}</div>
+                    <div class="product-category">{{ (related.category.name_fr or related.category.name) if related.category else 'Produit' }}</div>
                     <h3 class="product-name-modern">
                         <a href="{{ url_for('products.product_detail', product_id=related.id) }}" class="related-product-link">
                             {{ related.name[:50] }}{% if related.name|length > 50 %}...{% endif %}

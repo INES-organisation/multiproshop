@@ -41,7 +41,7 @@
                     {% else %}
                         <i class="fas fa-folder"></i>
                     {% endif %}
-                    <span>{{ category.name }}</span>
+                    <span>{{ category.name_fr or category.name }}</span>
                     {% if active_children|length > 0 %}
                         <i class="fas fa-chevron-down toggle-icon"></i>
                     {% endif %}
@@ -55,7 +55,7 @@
                     <div class="subcategory-item">
                         <a href="{{ url_for('products.category_products', category_id=subcategory.id) }}" class="subcategory-link">
                             <i class="fas fa-angle-right"></i>
-                            <span>{{ subcategory.name }}</span>
+                            <span>{{ subcategory.name_fr or subcategory.name }}</span>
                             {% if active_subchildren|length > 0 %}
                                 <span class="badge">{{ active_subchildren|length }}</span>
                             {% endif %}
