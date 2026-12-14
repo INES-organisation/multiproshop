@@ -168,14 +168,13 @@ def guide(name, category='', sizes=()):
     nums = [n for _, n in parsed]
     if _RING.search(text) and not _NOT_RING.search(name or '') and all(3 <= n <= 15 for n in nums):
         return _with_canonical(_ring(parsed), parsed)
-    if _SHOE.search(text):
-        return _with_canonical(_shoes(parsed), parsed)
-    if _PANTS.search(name or ''):
-        return _with_canonical(_pants(parsed), parsed)
-    if _GLOVE.search(text):
-        return _with_canonical(_gloves(parsed), parsed)
-    if _HAIR.search(text):
-        return _with_canonical(_hair(parsed), parsed)
+    # Le nom d'abord : un pantalon rangé dans « Chaussures et vêtements de travail » reste un pantalon
+    for pattern, make in ((_PANTS, _pants), (_SHOE, _shoes), (_GLOVE, _gloves), (_HAIR, _hair)):
+        if pattern.search(name or ''):
+            return _with_canonical(make(parsed), parsed)
+    for pattern, make in ((_SHOE, _shoes), (_GLOVE, _gloves), (_HAIR, _hair)):
+        if pattern.search(category or ''):
+            return _with_canonical(make(parsed), parsed)
     return None
 
 
