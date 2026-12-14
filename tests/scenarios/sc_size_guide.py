@@ -1,0 +1,62 @@
+"""Guide des tailles : bague connectée en tailles US 7 à 12 -> tailles françaises dans le sélecteur et tableau
+de conversion, sur multiproshop.com, dans l'API partenaire (ALIAS) et sur la boutique Sérénis ; un ring light
+n'a pas de guide ; pointures EU avec correspondances"""
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, ROOT); os.chdir(ROOT)
+os.environ.pop('INES_API_KEY', None)
+TOKEN = 's' * 32
+os.environ.update(PARTNER_TOKEN_SERENIS=TOKEN, VITRINE_TOKEN=TOKEN, VITRINE_TESTING='1', MPS_API='http://mps/api/partner')
+import app as appmod
+from extensions import db, cache
+mps = appmod.create_app('testing'); appmod.app = mps
+from models.category import Category
+from models.product import Product
+from models.product_variant import ProductVariant
+from utils.size_guide import guide
+
+with mps.app_context():
+    db.drop_all(); db.create_all(); cache.clear()
+    c = Category(name='Montres connectées', slug='mc', level=1, is_active=True, visible=True); db.session.add(c); db.session.flush()
+    ring = Product(name='Bague connectée santé', slug='bague', sku='B1', price=59.9, cost_price=20, stock=50, category_id=c.id,
+                   is_active=True, published=True, cj_pid='B1', projects='serenis', image_url='https://cdn.example/r.png')
+    light = Product(name='Ring light 10 pouces', slug='rl', sku='L1', price=19.9, cost_price=6, stock=50, category_id=c.id,
+                    is_active=True, published=True, cj_pid='L1', image_url='https://cdn.example/l.png')
+    db.session.add_all([ring, light]); db.session.flush()
+    for size in ('12', '7', '8', '9', '10', '11'):
+        for col in ('Black', 'Silver'):
+            db.session.add(ProductVariant(product_id=ring.id, cj_vid=col + size, color=col, size=size, price=59.9, stock=5, active=True))
+    for size in ('10', '12'):
+        db.session.add(ProductVariant(product_id=light.id, cj_vid='L' + size, size=size, price=19.9, stock=5, active=True))
+    db.session.commit(); rid, lid = ring.id, light.id
+
+cl = mps.test_client()
+page = cl.get(f'/products/{rid}').get_data(as_text=True)
+assert '54 (US 7)' in page and '67 (US 12)' in page and 'Taille (FR)' in page, 'tailles françaises dans le sélecteur'
+assert page.index('54 (US 7)') < page.index('57 (US 8)') < page.index('67 (US 12)'), 'ordre croissant'
+assert 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page and '17,3' in page and 'guide-des-tailles' in page
+page = cl.get(f'/products/{lid}').get_data(as_text=True)
+assert 'Guide des tailles' not in page and 'US 10' not in page, 'un ring light n est pas une bague'
+print('multiproshop.com OK')
+
+data = cl.get(f'/api/partner/products/{rid}?project=serenis', headers={'Authorization': f'Bearer {TOKEN}'}).get_json()
+assert data['size_labels']['7'] == '54 (US 7)' and data['size_guide']['columns'][0] == 'Taille FR', data.get('size_guide')
+print('API partenaire OK')
+
+import requests
+class Resp:
+    def __init__(self, r): self.status_code, self._json = r.status_code, r.get_json()
+    def json(self): return self._json
+requests.request = lambda method, url, headers=None, params=None, json=None, timeout=None: Resp(
+    cl.open(url.replace('http://mps', ''), method=method, headers=headers, query_string=params, json=json))
+from vitrine.app import app as vitrine
+page = vitrine.test_client().get(f'/produit/{rid}').get_data(as_text=True)
+assert '54 (US 7)' in page and 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page
+print('Sérénis OK')
+
+g = guide('Baskets de running', 'Chaussures', ['39', '40', '41'])
+assert g['rows'][1] == ['40', '7', '9', '6,5', '25,5'] and g['labels'] == {}
+g = guide('Sneakers homme', '', ['7', '8', '9.5'])
+assert g['labels']['9.5'] == '43 (US 9,5)'
+assert guide('T-shirt oversize', 'Vêtements', ['S', 'M']) is None
+assert guide('Porte-clés ring', '', ['7', '8']) is None and guide('Boucles d oreilles ring', '', ['7', '8']) is None
+print('TOUT OK guide des tailles')
