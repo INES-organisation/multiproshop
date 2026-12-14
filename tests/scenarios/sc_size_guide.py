@@ -69,5 +69,7 @@ assert g['labels']['8'] == '8 (M)' and g['rows'][0] == ['7', 'S', '17,8']
 assert guide('Perruque lace front', '', ['10', '26'])['labels']['26'] == '66 cm (26")'
 g = guide('Pantalon cargo homme', '', ['29', '30', '44'])
 assert g['labels']['30'] == '40 (W30)' and g['rows'][0] == ['39', 'W29', '74']
+assert guide('Pantalon cargo de travail', 'Chaussures et vêtements de travail', ['29', '30'])['kind'] == 'pantalon'
+assert guide('Chaussures de sécurité S3', 'Chaussures et vêtements de travail', ['39', '40'])['kind'] == 'chaussure'
 assert guide('Pantalon de yoga', '', ['S', 'M']) is None
 print('TOUT OK guide des tailles')
