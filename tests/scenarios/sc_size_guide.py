@@ -22,7 +22,7 @@ with mps.app_context():
     light = Product(name='Ring light 10 pouces', slug='rl', sku='L1', price=19.9, cost_price=6, stock=50, category_id=c.id,
                     is_active=True, published=True, cj_pid='L1', image_url='https://cdn.example/l.png')
     db.session.add_all([ring, light]); db.session.flush()
-    for size in ('12', '7', '8', '9', '10', '11'):
+    for size in ('12', '7', '8', '9', '10', '11', 'Size10', 'Size7'):
         for col in ('Black', 'Silver'):
             db.session.add(ProductVariant(product_id=ring.id, cj_vid=col + size, color=col, size=size, price=59.9, stock=5, active=True))
     for size in ('10', '12'):
@@ -34,11 +34,13 @@ page = cl.get(f'/products/{rid}').get_data(as_text=True)
 assert '54 (US 7)' in page and '67 (US 12)' in page and 'Taille (FR)' in page, 'tailles françaises dans le sélecteur'
 assert page.index('54 (US 7)') < page.index('57 (US 8)') < page.index('67 (US 12)'), 'ordre croissant'
 assert 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page and '17,3' in page and 'guide-des-tailles' in page
+assert page.count('data-label="62 (US 10)"') == 1 and 'Size10' not in page, 'doublon Size10 fusionné'
 page = cl.get(f'/products/{lid}').get_data(as_text=True)
 assert 'Guide des tailles' not in page and 'US 10' not in page, 'un ring light n est pas une bague'
 print('multiproshop.com OK')
 
 data = cl.get(f'/api/partner/products/{rid}?project=serenis', headers={'Authorization': f'Bearer {TOKEN}'}).get_json()
+assert {v['size'] for v in data['variants']} == {'7', '8', '9', '10', '11', '12'}
 assert data['size_labels']['7'] == '54 (US 7)' and data['size_guide']['columns'][0] == 'Taille FR', data.get('size_guide')
 print('API partenaire OK')
 
@@ -51,6 +53,7 @@ requests.request = lambda method, url, headers=None, params=None, json=None, tim
 from vitrine.app import app as vitrine
 page = vitrine.test_client().get(f'/produit/{rid}').get_data(as_text=True)
 assert '54 (US 7)' in page and 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page
+assert page.count('data-label="62 (US 10)"') == 1 and 'Size10' not in page
 print('Sérénis OK')
 
 g = guide('Baskets de running', 'Chaussures', ['39', '40', '41'])
@@ -59,4 +62,12 @@ g = guide('Sneakers homme', '', ['7', '8', '9.5'])
 assert g['labels']['9.5'] == '43 (US 9,5)'
 assert guide('T-shirt oversize', 'Vêtements', ['S', 'M']) is None
 assert guide('Porte-clés ring', '', ['7', '8']) is None and guide('Boucles d oreilles ring', '', ['7', '8']) is None
+g = guide('Chaussures de football enfant', '', [str(x) for x in range(28, 40)])
+assert g['rows'][0] == ['28', '—', '—', '—', '17'] and g['rows'][-1][0] == '39'
+g = guide('Gants de manutention', '', ['7', '8', '9', '10'])
+assert g['labels']['8'] == '8 (M)' and g['rows'][0] == ['7', 'S', '17,8']
+assert guide('Perruque lace front', '', ['10', '26'])['labels']['26'] == '66 cm (26")'
+g = guide('Pantalon cargo homme', '', ['29', '30', '44'])
+assert g['labels']['30'] == '40 (W30)' and g['rows'][0] == ['39', 'W29', '74']
+assert guide('Pantalon de yoga', '', ['S', 'M']) is None
 print('TOUT OK guide des tailles')

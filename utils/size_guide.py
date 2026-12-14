@@ -4,7 +4,11 @@ en repères que le client comprend.
 
 - Bagues (« Size 7 » à « 12 » chez CJ = tailles US) : taille française (tour de doigt en mm), diamètre
   intérieur, et la taille US à côté. Le bouton « 7 » devient « 54 (US 7) ».
-- Chaussures : pointures EU ou US avec la correspondance EU / US homme / US femme / UK et la longueur du pied.
+- Chaussures : pointures EU (adulte et enfant) ou US avec la correspondance EU / US homme / US femme / UK et
+  la longueur du pied.
+- Pantalons en tailles W (29 à 44, en pouces) : taille française (W + 10) et tour de taille en cm.
+- Gants (EN 420, tailles 6 à 12) : lettre et tour de main. Perruques et extensions : pouces convertis en cm.
+- Une même taille écrite deux fois par le fournisseur (« 10 » et « Size10 ») ne fait qu'un choix.
 
 Le guide n'apparaît que si le produit est bien une bague ou une chaussure (nom ou catégorie) et si ses
 tailles sont des nombres plausibles pour ce type : un « ring light » ou un porte-clés ne sont pas des bagues.
@@ -19,6 +23,9 @@ _NOT_RING = re.compile(r'\b(ring ?lights?|anneau lumineux|key ?rings?|porte-cl[�
                        r'nose|nez|piercing|anneau de (?:yoga|pilates)|pilates ring|ring fit)\b', re.I)
 _SHOE = re.compile(r'\b(chaussures?|baskets?|sneakers?|shoes?|bottes?|bottines?|boots?|sandales?|sandals?|'
                    r'escarpins?|mocassins?|loafers?|chaussons?|slippers?|tongs?|claquettes?|mules?)\b', re.I)
+_PANTS = re.compile(r'\b(pantalons?|jeans?|pants|trousers|shorts?|bermudas?|chinos?|joggings?)\b', re.I)
+_GLOVE = re.compile(r'\b(gants?|gloves?)\b', re.I)
+_HAIR = re.compile(r'\b(perruques?|wigs?|extensions?|m[èe]ches?|tissages?|hair|cheveux)\b', re.I)
 _NUM = re.compile(r'^\D{0,8}?(\d{1,2}(?:[.,]5)?)\s*(?:#|号|码)?\s*$')
 
 # Pointures : EU -> (US homme, US femme, UK, longueur du pied en cm), tableau usuel des fabricants
@@ -63,7 +70,7 @@ def _ring(sizes):
 
 def _shoes(sizes):
     nums = [n for _, n in sizes]
-    eu = all(33 <= n <= 49 for n in nums)
+    eu = all(16 <= n <= 49 for n in nums) and max(nums) >= 17
     if not eu and not all(3 <= n <= 14 for n in nums):
         return None
     table = {row[0]: row for row in _SHOES}
@@ -71,7 +78,9 @@ def _shoes(sizes):
     if eu:
         for raw, n in sizes:
             row = table.get(int(n)) if n == int(n) else None
-            rows.append([_fmt(n)] + (list(row[1:]) if row else ['—'] * 4))
+            # Pointure hors tableau (enfant) : longueur du pied seule, d'après la règle EU = 1,5 x (pied + 1,5 cm)
+            foot = _fmt(round((n / 1.5 - 1.5) * 2) / 2)
+            rows.append([_fmt(n)] + (list(row[1:]) if row else ['—', '—', '—', foot]))
         intro = 'Pointures européennes (EU), comme en France. Correspondances à titre indicatif.'
     else:
         by_us = {row[1]: row for row in _SHOES}
@@ -92,18 +101,98 @@ def _shoes(sizes):
             'dim_label': 'Pointure (EU)' if labels or eu else 'Pointure', 'labels': labels}
 
 
+_GLOVES = {6: ('XS', 15.2), 7: ('S', 17.8), 8: ('M', 20.3), 9: ('L', 22.9), 10: ('XL', 25.4), 11: ('XXL', 27.9),
+           12: ('3XL', 30.5)}
+
+
+def _gloves(sizes):
+    if not all(n in _GLOVES for _, n in sizes):
+        return None
+    rows, labels = [], {}
+    for raw, n in sizes:
+        letter, cm = _GLOVES[int(n)]
+        labels[raw] = f'{_fmt(n)} ({letter})'
+        rows.append([_fmt(n), letter, f'{cm:.1f}'.replace('.', ',')])
+    return {'kind': 'gant', 'title': 'Guide des tailles de gants',
+            'intro': 'La taille de gant (norme EN 420) correspond au tour de main, mesuré au niveau des jointures, '
+                     'sans le pouce.',
+            'columns': ['Taille', 'Lettre', 'Tour de main (cm)'],
+            'rows': rows,
+            'tip': 'Pour mesurer : entourez la paume avec un mètre ruban, sous les doigts et sans le pouce, main à '
+                   'plat. Entre deux tailles, prenez la plus grande.',
+            'dim_label': 'Taille', 'labels': labels}
+
+
+def _hair(sizes):
+    if not all(6 <= n <= 40 for _, n in sizes):
+        return None
+    rows, labels = [], {}
+    for raw, n in sizes:
+        cm = round(n * 2.54)
+        labels[raw] = f'{cm} cm ({_fmt(n)}")'
+        rows.append([f'{cm} cm', f'{_fmt(n)} pouces'])
+    return {'kind': 'longueur', 'title': 'Longueurs en centimètres',
+            'intro': 'Le fabricant indique la longueur des cheveux en pouces (1 pouce = 2,54 cm), mesurée cheveux '
+                     'tendus : bouclés ou ondulés, ils paraissent plus courts.',
+            'columns': ['Longueur', 'Pouces'], 'rows': rows,
+            'tip': 'Repères sur une personne de taille moyenne : 30 cm aux épaules, 40 cm sous les omoplates, '
+                   '50 cm au milieu du dos, 60 cm à la taille.',
+            'dim_label': 'Longueur', 'labels': labels}
+
+
+def _pants(sizes):
+    if not all(24 <= n <= 46 and n == int(n) for _, n in sizes):
+        return None
+    rows, labels = [], {}
+    for raw, n in sizes:
+        fr = int(n) + 10
+        labels[raw] = f'{fr} (W{int(n)})'
+        rows.append([str(fr), f'W{int(n)}', f'{round(n * 2.54)}'])
+    return {'kind': 'pantalon', 'title': 'Guide des tailles de pantalon',
+            'intro': 'Le fabricant indique le tour de taille en pouces (W, comme pour les jeans). La taille '
+                     'française correspondante est à côté, à titre indicatif.',
+            'columns': ['Taille FR', 'Taille US (W)', 'Tour de taille (cm)'], 'rows': rows,
+            'tip': "Pour choisir : mesurez votre tour de taille à l'endroit où vous portez le pantalon, ou "
+                   "comparez avec un pantalon qui vous va. Coupe asiatique : entre deux tailles, prenez la plus "
+                   'grande.',
+            'dim_label': 'Taille (FR)', 'labels': labels}
+
+
 def guide(name, category='', sizes=()):
     """Guide des tailles du produit, ou None. sizes : valeurs de taille des variantes, telles quelles."""
     parsed = [(s, _number(s)) for s in dict.fromkeys(x for x in sizes if x and x != '—')]
     if len(parsed) < 2 or any(n is None for _, n in parsed):
         return None
+    parsed.sort(key=lambda x: x[1])
     text = f'{name or ""} {category or ""}'
     nums = [n for _, n in parsed]
     if _RING.search(text) and not _NOT_RING.search(name or '') and all(3 <= n <= 15 for n in nums):
-        return _ring(parsed)
+        return _with_canonical(_ring(parsed), parsed)
     if _SHOE.search(text):
-        return _shoes(parsed)
+        return _with_canonical(_shoes(parsed), parsed)
+    if _PANTS.search(name or ''):
+        return _with_canonical(_pants(parsed), parsed)
+    if _GLOVE.search(text):
+        return _with_canonical(_gloves(parsed), parsed)
+    if _HAIR.search(text):
+        return _with_canonical(_hair(parsed), parsed)
     return None
+
+
+def _with_canonical(g, parsed):
+    """Une taille écrite de deux façons chez le fournisseur (« 10 » et « Size10 ») : un seul choix pour le client.
+    canonical : valeur brute -> première valeur brute de même nombre ; une ligne et un libellé par nombre."""
+    if not g:
+        return g
+    first = {}
+    for raw, n in parsed:
+        first.setdefault(n, raw)
+    g['canonical'] = {raw: first[n] for raw, n in parsed}
+    keep = {first[n] for n in first}
+    order = [raw for raw, _ in parsed]
+    g['rows'] = [r for raw, r in zip(order, g['rows']) if raw in keep]
+    g['labels'] = {raw: g['labels'][first[n]] for raw, n in parsed if first[n] in g['labels']}
+    return g
 
 
 def apply(ui, name, category=''):
@@ -114,9 +203,24 @@ def apply(ui, name, category=''):
     g = guide(name, category, [v['value'] for v in dim['values']]) if dim else None
     if not g:
         return ui
+    canonical = g['canonical']
+    for item in ui['variants']:
+        item['size'] = canonical.get(item['size'], item['size'])
+    merged = {}
+    for v in dim['values']:
+        key = canonical.get(v['value'], v['value'])
+        if key in merged:
+            merged[key]['available'] = merged[key]['available'] or v['available']
+            merged[key]['image'] = merged[key]['image'] or v['image']
+            merged[key]['price'] = merged[key]['price'] if merged[key]['price'] == v['price'] else ''
+        else:
+            merged[key] = dict(v, value=key)
+    dim['values'] = list(merged.values())
     for v in dim['values']:
         v['label'] = g['labels'].get(v['value'], v['label'])
     dim['label'] = g['dim_label']
+    from utils.variant_ui import _mode
+    dim['mode'] = _mode(dim['values'])
     dim['values'].sort(key=lambda v: _number(v['value']) or 0)
     ui['size_guide'] = {k: g[k] for k in ('kind', 'title', 'intro', 'columns', 'rows', 'tip')}
     return ui
