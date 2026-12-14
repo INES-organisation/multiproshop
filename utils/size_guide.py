@@ -6,6 +6,7 @@ en repères que le client comprend.
   intérieur, et la taille US à côté. Le bouton « 7 » devient « 54 (US 7) ».
 - Chaussures : pointures EU (adulte et enfant) ou US avec la correspondance EU / US homme / US femme / UK et
   la longueur du pied.
+- Pantalons en tailles W (29 à 44, en pouces) : taille française (W + 10) et tour de taille en cm.
 - Gants (EN 420, tailles 6 à 12) : lettre et tour de main. Perruques et extensions : pouces convertis en cm.
 - Une même taille écrite deux fois par le fournisseur (« 10 » et « Size10 ») ne fait qu'un choix.
 
@@ -22,6 +23,7 @@ _NOT_RING = re.compile(r'\b(ring ?lights?|anneau lumineux|key ?rings?|porte-cl[�
                        r'nose|nez|piercing|anneau de (?:yoga|pilates)|pilates ring|ring fit)\b', re.I)
 _SHOE = re.compile(r'\b(chaussures?|baskets?|sneakers?|shoes?|bottes?|bottines?|boots?|sandales?|sandals?|'
                    r'escarpins?|mocassins?|loafers?|chaussons?|slippers?|tongs?|claquettes?|mules?)\b', re.I)
+_PANTS = re.compile(r'\b(pantalons?|jeans?|pants|trousers|shorts?|bermudas?|chinos?|joggings?)\b', re.I)
 _GLOVE = re.compile(r'\b(gants?|gloves?)\b', re.I)
 _HAIR = re.compile(r'\b(perruques?|wigs?|extensions?|m[èe]ches?|tissages?|hair|cheveux)\b', re.I)
 _NUM = re.compile(r'^\D{0,8}?(\d{1,2}(?:[.,]5)?)\s*(?:#|号|码)?\s*$')
@@ -138,6 +140,24 @@ def _hair(sizes):
             'dim_label': 'Longueur', 'labels': labels}
 
 
+def _pants(sizes):
+    if not all(24 <= n <= 46 and n == int(n) for _, n in sizes):
+        return None
+    rows, labels = [], {}
+    for raw, n in sizes:
+        fr = int(n) + 10
+        labels[raw] = f'{fr} (W{int(n)})'
+        rows.append([str(fr), f'W{int(n)}', f'{round(n * 2.54)}'])
+    return {'kind': 'pantalon', 'title': 'Guide des tailles de pantalon',
+            'intro': 'Le fabricant indique le tour de taille en pouces (W, comme pour les jeans). La taille '
+                     'française correspondante est à côté, à titre indicatif.',
+            'columns': ['Taille FR', 'Taille US (W)', 'Tour de taille (cm)'], 'rows': rows,
+            'tip': "Pour choisir : mesurez votre tour de taille à l'endroit où vous portez le pantalon, ou "
+                   "comparez avec un pantalon qui vous va. Coupe asiatique : entre deux tailles, prenez la plus "
+                   'grande.',
+            'dim_label': 'Taille (FR)', 'labels': labels}
+
+
 def guide(name, category='', sizes=()):
     """Guide des tailles du produit, ou None. sizes : valeurs de taille des variantes, telles quelles."""
     parsed = [(s, _number(s)) for s in dict.fromkeys(x for x in sizes if x and x != '—')]
@@ -150,6 +170,8 @@ def guide(name, category='', sizes=()):
         return _with_canonical(_ring(parsed), parsed)
     if _SHOE.search(text):
         return _with_canonical(_shoes(parsed), parsed)
+    if _PANTS.search(name or ''):
+        return _with_canonical(_pants(parsed), parsed)
     if _GLOVE.search(text):
         return _with_canonical(_gloves(parsed), parsed)
     if _HAIR.search(text):
