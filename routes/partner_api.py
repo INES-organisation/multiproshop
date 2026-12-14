@@ -121,7 +121,7 @@ def _product_json(p, full=False):
         # photos et caractéristiques que la fiche multiproshop.com : tous les sites affichent la même fiche
         data.update(description=clean_description(p.description), images=p.get_images_list(),
                     variants=[_variant_json(v) for v in variants], specifications=specs,
-                    meta_title=p.meta_title, meta_description=p.meta_description)
+                    meta_title=p.meta_title, meta_description=p.meta_description, size_chart=p.size_chart_url)
         # Tailles converties (bagues US -> FR, pointures) : size_guide pour le tableau, size_labels pour
         # les boutons du sélecteur ({"7": "54 (US 7)"})
         from utils.size_guide import guide

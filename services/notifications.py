@@ -13,8 +13,10 @@ KINDS = {
 }
 
 
-def notify(kind, title, message=None, url=None, level='info', dedupe=None, commit=True):
-    """Ajoute une notification. dedupe : clé qui évite un doublon tant que la précédente n'est pas lue."""
+def notify(kind, title, message=None, url=None, level='info', dedupe=None, commit=True, site=None):
+    """Ajoute une notification. dedupe : clé qui évite un doublon tant que la précédente n'est pas lue.
+    Une commande payée (tous les sites) et une alerte « danger » partent aussi vers INES, qui les relaie
+    sur Telegram et dans ses notifications. site : où la commande a été passée (Sérénis, ALIAS…)."""
     from extensions import db
     from models.admin_notification import AdminNotification
     try:
@@ -26,6 +28,8 @@ def notify(kind, title, message=None, url=None, level='info', dedupe=None, commi
             db.session.commit()
         if level == 'danger':
             _email_admins(n)
+        if kind == 'order' or level == 'danger':
+            _ines_alert(n, site)
         return n
     except Exception as e:  # noqa: BLE001
         logger.error("Notification non enregistrée (%s) : %s", title, e)
@@ -54,6 +58,36 @@ def _email_admins(n):
                        html=f'<p><strong>{escape(n.title)}</strong></p><p>{escape(n.message or "")}</p>{link}')
     except Exception as e:  # noqa: BLE001
         logger.error("Alerte e-mail non envoyée (%s) : %s", n.title, e)
+
+
+def _ines_alert(n, site=None):
+    """Alerte vers INES (POST /api/v1/external/alerts) : Telegram + notifications INES. Envoyée dans un
+    fil à part, pour ne jamais retarder un paiement ; INES injoignable = journalisé, rien d'autre."""
+    try:
+        from flask import current_app
+        if current_app.testing and not current_app.config.get('INES_ALERTS_IN_TESTS'):
+            return
+        import os
+        import threading
+        import requests
+        from utils import ines_key
+        if not ines_key.get():
+            return
+        url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/external/alerts'
+        base = current_app.config.get('SITE_URL', 'https://multiproshop.com')
+        body = {'site': (site or 'multiproshop.com')[:80], 'kind': n.kind, 'level': n.level, 'title': n.title,
+                'message': (n.message or '')[:2000] or None, 'url': f'{base}{n.url}' if n.url else None}
+        headers = ines_key.headers()
+
+        def send():
+            try:
+                requests.post(url, json=body, headers=headers, timeout=10).raise_for_status()
+            except Exception as e:  # noqa: BLE001
+                logger.error("Alerte INES non envoyée (%s) : %s", body['title'], e)
+        threading.Thread(target=send, daemon=True).start()
+        return body
+    except Exception as e:  # noqa: BLE001
+        logger.error("Alerte INES non préparée (%s) : %s", n.title, e)
 
 
 def unread_count():

@@ -868,6 +868,9 @@ def edit_product(product_id):
                 taken = Product.query.filter(Product.slug == base, Product.id != product.id).first()
                 product.slug = f'{base}-{product.id}' if taken else base
             product.name = new_name
+            if 'size_chart_url' in request.form:
+                chart = request.form.get('size_chart_url', '').strip()
+                product.size_chart_url = chart if chart.startswith('https://') else None
             if 'meta_title' in request.form:
                 product.meta_title = request.form.get('meta_title', '').strip()[:70] or None
                 product.meta_description = request.form.get('meta_description', '').strip()[:160] or None

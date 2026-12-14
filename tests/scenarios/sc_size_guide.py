@@ -19,15 +19,20 @@ with mps.app_context():
     c = Category(name='Montres connectées', slug='mc', level=1, is_active=True, visible=True); db.session.add(c); db.session.flush()
     ring = Product(name='Bague connectée santé', slug='bague', sku='B1', price=59.9, cost_price=20, stock=50, category_id=c.id,
                    is_active=True, published=True, cj_pid='B1', projects='serenis', image_url='https://cdn.example/r.png')
+    tee = Product(name='T-shirt oversize', slug='tee', sku='T1', price=19.9, cost_price=6, stock=50, category_id=c.id,
+                  is_active=True, published=True, cj_pid='T1', projects='serenis', image_url='https://cdn.example/t.png',
+                  size_chart_url='https://cdn.example/chart-tee.jpg')
     light = Product(name='Ring light 10 pouces', slug='rl', sku='L1', price=19.9, cost_price=6, stock=50, category_id=c.id,
                     is_active=True, published=True, cj_pid='L1', image_url='https://cdn.example/l.png')
-    db.session.add_all([ring, light]); db.session.flush()
+    db.session.add_all([ring, light, tee]); db.session.flush()
+    for size in ('S', 'M', 'L'):
+        db.session.add(ProductVariant(product_id=tee.id, cj_vid='T' + size, size=size, price=19.9, stock=5, active=True))
     for size in ('12', '7', '8', '9', '10', '11', 'Size10', 'Size7'):
         for col in ('Black', 'Silver'):
             db.session.add(ProductVariant(product_id=ring.id, cj_vid=col + size, color=col, size=size, price=59.9, stock=5, active=True))
     for size in ('10', '12'):
         db.session.add(ProductVariant(product_id=light.id, cj_vid='L' + size, size=size, price=19.9, stock=5, active=True))
-    db.session.commit(); rid, lid = ring.id, light.id
+    db.session.commit(); rid, lid, tid = ring.id, light.id, tee.id
 
 cl = mps.test_client()
 page = cl.get(f'/products/{rid}').get_data(as_text=True)
@@ -37,9 +42,12 @@ assert 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page and
 assert page.count('data-label="62 (US 10)"') == 1 and 'Size10' not in page, 'doublon Size10 fusionné'
 page = cl.get(f'/products/{lid}').get_data(as_text=True)
 assert 'Guide des tailles' not in page and 'US 10' not in page, 'un ring light n est pas une bague'
+page = cl.get(f'/products/{tid}').get_data(as_text=True)
+assert page.count('src="https://cdn.example/chart-tee.jpg"') == 2 and 'Guide des tailles : quelle taille choisir' in page
 print('multiproshop.com OK')
 
 data = cl.get(f'/api/partner/products/{rid}?project=serenis', headers={'Authorization': f'Bearer {TOKEN}'}).get_json()
+assert cl.get(f'/api/partner/products/{tid}?project=serenis', headers={'Authorization': f'Bearer {TOKEN}'}).get_json()['size_chart'] == 'https://cdn.example/chart-tee.jpg'
 assert {v['size'] for v in data['variants']} == {'7', '8', '9', '10', '11', '12'}
 assert data['size_labels']['7'] == '54 (US 7)' and data['size_guide']['columns'][0] == 'Taille FR', data.get('size_guide')
 print('API partenaire OK')
@@ -54,6 +62,8 @@ from vitrine.app import app as vitrine
 page = vitrine.test_client().get(f'/produit/{rid}').get_data(as_text=True)
 assert '54 (US 7)' in page and 'Guide des tailles de bague' in page and 'Tour de doigt (mm)' in page
 assert page.count('data-label="62 (US 10)"') == 1 and 'Size10' not in page
+page = vitrine.test_client().get(f'/produit/{tid}').get_data(as_text=True)
+assert page.count('https://cdn.example/chart-tee.jpg') == 1 and 'Guide des tailles : quelle taille' in page
 print('Sérénis OK')
 
 g = guide('Baskets de running', 'Chaussures', ['39', '40', '41'])
