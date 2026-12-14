@@ -48,7 +48,9 @@ def build(product):
                       'name': v.display_name or v.variant_key or '',
                       'price': round((v.price or product.price or 0) * discount, 2), 'stock': stock,
                       'image': v.image_url or ''})
-    return build_items(items)
+    from utils.size_guide import apply
+    category = (product.category.name_fr or product.category.name) if getattr(product, 'category', None) else ''
+    return apply(build_items(items), product.name, category)
 
 
 def from_api(product):
@@ -60,7 +62,12 @@ def from_api(product):
                       'name': ' / '.join(x for x in (color, size) if x) or 'Modèle %d' % (len(items) + 1),
                       'price': round(v.get('price') or product.get('price') or 0, 2),
                       'stock': v.get('stock') or 0, 'image': v.get('image_url') or ''})
-    return build_items(items) if items else None
+    if not items:
+        return None
+    from utils.size_guide import apply
+    category = product.get('category')
+    category = category.get('name') if isinstance(category, dict) else (category or '')
+    return apply(build_items(items), product.get('name') or '', category)
 
 
 def build_items(items):

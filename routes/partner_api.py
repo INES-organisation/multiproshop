@@ -122,6 +122,13 @@ def _product_json(p, full=False):
         data.update(description=clean_description(p.description), images=p.get_images_list(),
                     variants=[_variant_json(v) for v in variants], specifications=specs,
                     meta_title=p.meta_title, meta_description=p.meta_description)
+        # Tailles converties (bagues US -> FR, pointures) : size_guide pour le tableau, size_labels pour
+        # les boutons du sélecteur ({"7": "54 (US 7)"})
+        from utils.size_guide import guide
+        g = guide(p.name, data['category'] or '', [v.size for v in variants])
+        if g:
+            data['size_guide'] = {k: g[k] for k in ('kind', 'title', 'intro', 'columns', 'rows', 'tip')}
+            data['size_labels'] = g['labels']
     return data
 
 

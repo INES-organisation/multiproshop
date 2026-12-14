@@ -1,4 +1,8 @@
 {% extends 'layout.html' %}
+{% macro size_table(g) %}<p class="size-guide-intro">{{ g.intro }}</p>
+<div class="size-guide-scroll"><table class="table-modern size-guide-table"><thead><tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in g.rows %}<tr>{% for x in r %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="size-guide-tip"><i class="fas fa-ruler"></i> {{ g.tip }}</p>{% endmacro %}
 
 {% block title %}{{ product.meta_title or product.name[:65] }} | MultiProShop{% endblock %}
 
@@ -141,6 +145,14 @@
     padding: 0.4rem 0.6rem;
     white-space: nowrap;
 }
+.size-guide summary { cursor: pointer; color: #2563eb; font-size: .92rem; font-weight: 600; }
+.size-guide[open] summary { margin-bottom: .5rem; }
+.size-guide-intro, .size-guide-tip { font-size: .88rem; color: #475569; margin: .4rem 0; }
+.size-guide-scroll { overflow-x: auto; }
+.size-guide-table { font-size: .88rem; text-align: center; }
+.size-guide-table th { background: #f1f5f9; white-space: nowrap; padding: .4rem .6rem; }
+.size-guide-table td { padding: .35rem .6rem; }
+.size-guide-table td:first-child { font-weight: 700; }
 .admin-ref { font-size: 0.8rem; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 0.15rem 0.5rem; }
 
 .product-detail-info {
@@ -485,6 +497,12 @@
                             {% endfor %}
                         </div>
                         {% endif %}
+                        {% if dim.key == 'size' and variant_ui.size_guide %}
+                        <details class="size-guide mt-2">
+                            <summary><i class="fas fa-ruler-horizontal"></i> {{ variant_ui.size_guide.title }} : quelle taille choisir ?</summary>
+                            {{ size_table(variant_ui.size_guide) }}
+                        </details>
+                        {% endif %}
                     </div>
                     {% endfor %}
 
@@ -821,6 +839,13 @@
                     </tbody>
                 </table>
                 
+                {% if variant_ui and variant_ui.size_guide %}
+                <div class="mt-4" id="guide-des-tailles">
+                    <h4 class="subsection-title">{{ variant_ui.size_guide.title }}</h4>
+                    {{ size_table(variant_ui.size_guide) }}
+                </div>
+                {% endif %}
+
                 {% if product.specifications %}
                 <div class="mt-4">
                     <h4 class="subsection-title">Spécifications détaillées</h4>
