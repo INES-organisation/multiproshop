@@ -153,6 +153,7 @@
 .size-guide-table th { background: #f1f5f9; white-space: nowrap; padding: .4rem .6rem; }
 .size-guide-table td { padding: .35rem .6rem; }
 .size-guide-table td:first-child { font-weight: 700; }
+.size-chart-img { display: block; max-width: 100%; height: auto; margin: .5rem 0; border: 1px solid #e2e8f0; border-radius: 8px; }
 .admin-ref { font-size: 0.8rem; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 0.15rem 0.5rem; }
 
 .product-detail-info {
@@ -497,10 +498,11 @@
                             {% endfor %}
                         </div>
                         {% endif %}
-                        {% if dim.key == 'size' and variant_ui.size_guide %}
+                        {% if dim.key == 'size' and (variant_ui.size_guide or product.size_chart_url) %}
                         <details class="size-guide mt-2">
-                            <summary><i class="fas fa-ruler-horizontal"></i> {{ variant_ui.size_guide.title }} : quelle taille choisir ?</summary>
-                            {{ size_table(variant_ui.size_guide) }}
+                            <summary><i class="fas fa-ruler-horizontal"></i> {{ variant_ui.size_guide.title if variant_ui.size_guide else 'Guide des tailles' }} : quelle taille choisir ?</summary>
+                            {% if variant_ui.size_guide %}{{ size_table(variant_ui.size_guide) }}{% endif %}
+                            {% if product.size_chart_url %}<img class="size-chart-img" src="{{ product.size_chart_url }}" alt="Tableau des tailles : {{ product.name }}" loading="lazy">{% endif %}
                         </details>
                         {% endif %}
                     </div>
@@ -839,10 +841,12 @@
                     </tbody>
                 </table>
                 
-                {% if variant_ui and variant_ui.size_guide %}
+                {% if (variant_ui and variant_ui.size_guide) or product.size_chart_url %}
                 <div class="mt-4" id="guide-des-tailles">
-                    <h4 class="subsection-title">{{ variant_ui.size_guide.title }}</h4>
-                    {{ size_table(variant_ui.size_guide) }}
+                    <h4 class="subsection-title">{{ variant_ui.size_guide.title if variant_ui and variant_ui.size_guide else 'Guide des tailles' }}</h4>
+                    {% if variant_ui and variant_ui.size_guide %}{{ size_table(variant_ui.size_guide) }}{% endif %}
+                    {% if product.size_chart_url %}<img class="size-chart-img" src="{{ product.size_chart_url }}" alt="Tableau des tailles : {{ product.name }}" loading="lazy">
+                    <p class="size-guide-tip">Mesures du fabricant, en centimètres. Entre deux tailles, prenez la plus grande.</p>{% endif %}
                 </div>
                 {% endif %}
 

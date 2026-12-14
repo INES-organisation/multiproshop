@@ -66,6 +66,7 @@ class Product(db.Model):
     cj_last_sync = db.Column(db.DateTime, nullable=True)  # Dernière sync complète CJ
     stock_checked = db.Column(db.Boolean, default=False)  # True si stock vérifié par API CJ
     # Vitrines (projets) qui affichent ce produit, ex. « tonyalpha,digita » : /api/partner/catalogue?project=<projet>
+    size_chart_url = db.Column(db.Text, nullable=True)  # tableau des tailles du fournisseur (image), affiché dans le guide des tailles
     projects = db.Column(db.String(200), nullable=True)
     # Fournisseur qui expédie ce produit (services/providers.py) ; vide = CJ
     provider = db.Column(db.String(30), nullable=True)

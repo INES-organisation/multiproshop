@@ -142,6 +142,12 @@
                         <small class="text-muted">HTML accepté (p, ul, li, h3, strong). « Rédiger avec Claude » la remplit en français.</small>
                     </div>
                     {% if product %}
+                    <div class="admin-form-group">
+                        <label class="admin-form-label" for="size_chart_url"><i class="fas fa-ruler-horizontal"></i> Tableau des tailles (image)</label>
+                        <input type="url" class="admin-form-control" id="size_chart_url" name="size_chart_url" value="{{ product.size_chart_url or '' }}" placeholder="https://… (image du tableau des mesures du fournisseur)">
+                        <small class="text-muted">Affiché sous le choix de la taille (« Guide des tailles ») et dans Caractéristiques, sur tous les sites.</small>
+                        {% if product.size_chart_url %}<div class="mt-2"><img src="{{ product.size_chart_url }}" alt="Tableau des tailles" style="max-width:320px;max-height:220px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;"></div>{% endif %}
+                    </div>
                     <div class="row g-3">
                         <div class="col-md-6">
                             <div class="admin-form-group">

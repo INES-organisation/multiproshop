@@ -150,10 +150,14 @@ def fulfill(order_id, session):
     db.session.commit()
     logger.info("Commande %s payée (%s)", order.order_number, session.get('id'))
     from services.notifications import notify
+    import re
+    where = re.search(r'Commande passée sur (.+)', order.admin_notes or '')
+    site = where.group(1).strip() if where else 'multiproshop.com'
+    lines = ', '.join(f"{i.quantity} × {(i.product.name if i.product else 'article')[:40]}" for i in order.order_items)
     notify('order', f'Commande payée {order.order_number}',
            f"{order.total_price:.2f} € — {order.shipping_first_name} {order.shipping_last_name} ({order.shipping_country})"
-           + (f" — code {order.coupon_code}" if order.coupon_code else ''),
-           url=f'/admin/orders/{order.id}', level='success')
+           + (f" — code {order.coupon_code}" if order.coupon_code else '') + (f"\n{lines}" if lines else ''),
+           url=f'/admin/orders/{order.id}', level='success', site=site)
 
     try:
         from utils.email import send_order_confirmation_email

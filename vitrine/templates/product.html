@@ -35,7 +35,7 @@
 .verified{color:var(--ok);font-size:.8rem;font-weight:600}
 .vsel{margin:8px 0 4px}.vdim{margin-bottom:12px}.vlabel{font-weight:600;margin:0 0 6px}.vlabel span{font-weight:400}
 .vopts{display:flex;flex-wrap:wrap;gap:8px}.vopt{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
-.size-guide{margin-top:10px}.size-guide summary{cursor:pointer;font-weight:600;color:var(--accent,#b45309);font-size:.92rem}.sg-scroll{overflow-x:auto}.sg{border-collapse:collapse;width:100%;font-size:.88rem;text-align:center;margin:6px 0}.sg th{background:#f5f1ea;padding:6px 8px;white-space:nowrap}.sg td{border-top:1px solid var(--line);padding:5px 8px}.sg td:first-child{font-weight:700}
+.size-guide{margin-top:10px}.size-guide summary{cursor:pointer;font-weight:600;color:var(--accent,#b45309);font-size:.92rem}.sg-scroll{overflow-x:auto}.sg{border-collapse:collapse;width:100%;font-size:.88rem;text-align:center;margin:6px 0}.sg th{background:#f5f1ea;padding:6px 8px;white-space:nowrap}.sg td{border-top:1px solid var(--line);padding:5px 8px}.sg td:first-child{font-weight:700}.sg-img{display:block;max-width:100%;height:auto;margin:6px 0;border-radius:8px}
 .vopt img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff}.vopt.on{border-color:var(--dawn);box-shadow:0 0 0 2px var(--dawn) inset}
 .vopt:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
 .desc img{max-width:100%;height:auto;display:block;margin:12px auto;border-radius:10px}.desc table{display:block;overflow-x:auto}
@@ -88,13 +88,14 @@
               {% endfor %}
             </div>
             {% endif %}
-            {% if dim.key == 'size' and vui.size_guide %}{% set g = vui.size_guide %}
+            {% if dim.key == 'size' and (vui.size_guide or p.size_chart) %}{% set g = vui.size_guide %}
             <details class="size-guide">
-              <summary>{{ g.title }} : quelle taille choisir ?</summary>
-              <p class="note">{{ g.intro }}</p>
+              <summary>{{ g.title if g else 'Guide des tailles' }} : quelle taille choisir ?</summary>
+              {% if g %}<p class="note">{{ g.intro }}</p>
               <div class="sg-scroll"><table class="sg"><thead><tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
               <tbody>{% for r in g.rows %}<tr>{% for x in r %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-              <p class="note">{{ g.tip }}</p>
+              <p class="note">{{ g.tip }}</p>{% endif %}
+              {% if p.size_chart %}<img class="sg-img" src="{{ p.size_chart }}" alt="Tableau des tailles : {{ p.name }}" loading="lazy">{% endif %}
             </details>
             {% endif %}
           </div>
