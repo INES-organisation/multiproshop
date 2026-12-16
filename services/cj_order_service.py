@@ -45,7 +45,7 @@ class CjOrderService:
                 }
             
             # Vérifier que la commande est payée
-            if order.payment_status != 'paid':
+            if order.payment_status not in ('paid', 'admin_cj'):  # admin_cj : commande admin, payée sur CJ
                 return {
                     'success': False,
                     'message': 'Commande non payée'

@@ -87,9 +87,13 @@
                     <i class="fas fa-chart-line admin-nav-icon"></i>
                     <span class="admin-nav-text">Dashboard CJ</span>
                 </a>
-                <a href="{{ url_for('admin_cj_orders.list_orders') }}" class="admin-nav-item {% if 'cj_orders' in request.endpoint %}active{% endif %}">
+                <a href="{{ url_for('admin_cj_orders.list_orders') }}" class="admin-nav-item {% if 'cj_orders' in request.endpoint and '.buy' not in request.endpoint %}active{% endif %}">
                     <i class="fas fa-shopping-cart admin-nav-icon"></i>
                     <span class="admin-nav-text">Commandes CJ</span>
+                </a>
+                <a href="{{ url_for('admin_cj_orders.buy') }}" class="admin-nav-item {% if request.endpoint and request.endpoint.startswith('admin_cj_orders.buy') %}active{% endif %}">
+                    <i class="fas fa-cart-arrow-down admin-nav-icon"></i>
+                    <span class="admin-nav-text">Commander au prix CJ</span>
                 </a>
                 <a href="{{ url_for('admin.disputes') }}" class="admin-nav-item {% if 'dispute' in request.endpoint %}active{% endif %}">
                     <i class="fas fa-exclamation-triangle admin-nav-icon"></i>
