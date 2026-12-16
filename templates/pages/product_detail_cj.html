@@ -632,7 +632,7 @@
                         <span class="price-old">{{ "%.2f"|format(product.price) }}€</span>
                         <span class="badge-modern badge-danger ms-2">-{{ product.promotion.discount_percentage }}%</span>
                         {% else %}
-                        {% if product.has_price_range %}<small class="price-from" id="price-from">à partir de</small> {% endif %}<span class="price-current" id="product-price">{{ "%.2f"|format(product.price) }}€</span>
+                        {% if product.has_price_range %}<small class="price-from" id="price-from">à partir de</small> {% endif %}<span class="price-current" id="product-price">{{ "%.2f"|format(product.price_from) }}€</span>
                         {% endif %}
                     </div>
                     
@@ -996,7 +996,7 @@
                     </div>
                     {% endif %}
                     <div class="product-price-modern">
-                        <span class="price-current">{{ "%.2f"|format(related.price) }}€</span>
+                        {% if related.has_price_range %}<small class="price-from">à partir de</small> {% endif %}<span class="price-current">{{ "%.2f"|format(related.price_from) }}€</span>
                     </div>
                     <div class="product-actions">
                         <a href="{{ url_for('products.product_detail', product_id=related.id) }}" class="btn-add-cart-modern">
@@ -1012,7 +1012,7 @@
 </div>
 {% if product.stock > 0 %}
 <div class="mobile-buy-bar" id="mobile-buy-bar">
-    <div class="mobile-buy-price">{{ "%.2f"|format(product.price) }} €</div>
+    <div class="mobile-buy-price" id="mobile-buy-price">{% if product.has_price_range and not product.promotion %}<small>dès </small>{{ "%.2f"|format(product.price_from) }}{% else %}{{ "%.2f"|format(product.price) }}{% endif %} €</div>
     <button class="btn-modern btn-modern-primary flex-fill" onclick="addToCartDetail({{ product.id }})">
         <i class="fas fa-shopping-cart"></i> Ajouter au panier
     </button>

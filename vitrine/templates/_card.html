@@ -7,6 +7,6 @@
   </div>
   <div class="body">
     <span class="name">{{ p.name }}</span>
-    <span class="price">{% if p.price_from < p.price %}dès {% endif %}{{ p.price_from|eur }}{% if p.compare_price and p.compare_price > p.price %}<span class="was">{{ p.compare_price|eur }}</span>{% endif %}</span>
+    <span class="price">{% if p.price_from < p.price or (p.price_max or 0) > p.price_from %}dès {% endif %}{{ p.price_from|eur }}{% if p.compare_price and p.compare_price > p.price %}<span class="was">{{ p.compare_price|eur }}</span>{% endif %}</span>
   </div>
 </a>

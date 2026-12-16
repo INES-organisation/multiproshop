@@ -21,7 +21,7 @@
                 </a>
                 <div class="card-body text-center">
                     <h3 class="card-title h6">{{ product.name }}</h3>
-                    <p class="card-text fw-bold">{{ '%.2f'|format(product.price)|replace('.', ',') }} €</p>
+                    <p class="card-text fw-bold">{% if product.has_price_range %}<small class="fw-normal">à partir de </small>{% endif %}{{ '%.2f'|format(product.price_from)|replace('.', ',') }} €</p>
                     <a href="{{ url_for('products.product_detail', product_id=product.id) }}" class="btn btn-warning premium-btn btn-sm">Voir le produit</a>
                 </div>
             </div>
