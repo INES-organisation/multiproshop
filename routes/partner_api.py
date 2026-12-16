@@ -104,7 +104,7 @@ def _product_json(p, full=False):
     prices = [v.price for v in variants if v.price] or [p.price]
     data = {
         'id': p.id, 'slug': p.slug, 'name': p.name, 'short_description': p.short_description,
-        'price': p.price, 'price_from': min(prices), 'compare_price': p.compare_price,
+        'price': p.price, 'price_from': min(prices), 'price_max': max(prices), 'compare_price': p.compare_price,
         'image_url': p.image_url, 'category': p.category.name_fr or p.category.name if p.category else None,
         'category_id': p.category_id, 'stock': p.stock or 0, 'has_variants': bool(variants),
         'rating_average': p.rating_average or 0, 'rating_count': p.rating_count or 0,

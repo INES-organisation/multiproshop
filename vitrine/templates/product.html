@@ -61,7 +61,7 @@
       {% if p.reviews and p.reviews.count %}
       <a class="rating" href="#avis"><span class="stars" aria-hidden="true">{{ '★' * (p.reviews.average|round|int) }}{{ '☆' * (5 - p.reviews.average|round|int) }}</span>{{ p.reviews.average|string|replace('.', ',') }}/5 · {{ p.reviews.count }} avis vérifié{{ 's' if p.reviews.count > 1 }}</a>
       {% endif %}
-      <p class="bigprice"><span id="price">{{ p.price_from|eur }}</span>{% if p.compare_price and p.compare_price > p.price %}<span class="was">{{ p.compare_price|eur }}</span>{% endif %}</p>
+      <p class="bigprice">{% if (p.price_max or 0) > p.price_from %}<small id="price-from" style="font-size:.55em;font-weight:500">À partir de </small>{% endif %}<span id="price">{{ p.price_from|eur }}</span>{% if p.compare_price and p.compare_price > p.price %}<span class="was">{{ p.compare_price|eur }}</span>{% endif %}</p>
       {% if p.short_description %}<p class="lead">{{ p.short_description }}</p>{% endif %}
 
       <form method="post" action="{{ url_for('cart_add') }}" id="buy-form">
@@ -166,7 +166,7 @@
 </div></section>
 {% endif %}
 
-<div class="sticky-buy"><div><div class="note" style="max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div><strong class="price">{{ p.price_from|eur }}</strong></div><button class="btn" type="submit" form="buy-form">Ajouter</button></div>
+<div class="sticky-buy"><div><div class="note" style="max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</div><strong class="price">{% if (p.price_max or 0) > p.price_from %}dès {% endif %}{{ p.price_from|eur }}</strong></div><button class="btn" type="submit" form="buy-form">Ajouter</button></div>
 
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Product", "name": p.name, "image": images[:5], "description": p.short_description or '', "offers": {"@type": "Offer", "price": "%.2f"|format(p.price_from), "priceCurrency": "EUR", "availability": "https://schema.org/InStock" if p.stock > 0 else "https://schema.org/OutOfStock", "url": site.url ~ url_for('product', product_id=p.id)}}|tojson }}</script>
 {% endblock %}
@@ -197,7 +197,7 @@
     });
     var match=dims.every(function(d){return chosen[d];})?variants.find(function(v){return fits(v);}):null;
     input.value=match?match.id:'';
-    if(match)document.getElementById('price').textContent=eur(match.price);
+    if(match){document.getElementById('price').textContent=eur(match.price);var pf=document.getElementById('price-from');if(pf)pf.hidden=true;}
     if(dims.some(function(d){return chosen[d];})){var s=match&&match.image?match:variants.find(function(v){return v.image&&fits(v);});if(s)show(s.image);}
     if(match&&hint)hint.hidden=true;
   }

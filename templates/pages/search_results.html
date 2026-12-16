@@ -361,7 +361,7 @@
                                  onerror="this.src='/static/images/no-image.png'" loading="lazy" decoding="async">
                             <div class="product-info">
                                 <div class="product-name">{{ product.name }}</div>
-                                <div class="product-price">${{ "%.2f"|format(product.price) }}</div>
+                                <div class="product-price">{% if product.has_price_range %}à partir de {% endif %}{{ "%.2f"|format(product.price_from) }} €</div>
                                 <div class="product-stock">
                                     {% if product.stock > 10 %}
                                         <span class="stock-available">✓ En stock</span>

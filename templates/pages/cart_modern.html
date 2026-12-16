@@ -157,7 +157,7 @@
                 </a>
                 <div class="cart-suggestion-body">
                     <a class="cart-suggestion-name" href="{{ url_for('products.product_detail', product_id=product.id) }}">{{ product.name }}</a>
-                    <div class="cart-suggestion-price">{{ "%.2f"|format(product.price) }}€</div>
+                    <div class="cart-suggestion-price">{% if product.has_price_range %}à partir de {% endif %}{{ "%.2f"|format(product.price_from) }}€</div>
                     <button class="btn-modern btn-modern-primary btn-modern-sm w-100"
                             onclick="addToCart({{ product.id }}, 1, null, {name: {{ product.name|tojson|forceescape }}, price: {{ product.price }}}).then(ok => ok && location.reload())">
                         <i class="fas fa-plus"></i> Ajouter

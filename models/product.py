@@ -170,13 +170,25 @@ class Product(db.Model):
         self.stock += quantity
     
     @property
+    def price_range(self):
+        """(prix mini, prix maxi) des variantes actives, ou (prix, prix) sans variante.
+        ponytail: une requête par produit et par appel ; suffit pour une page de 24 à 60 cartes."""
+        from models.product_variant import ProductVariant
+        lo, hi = db.session.query(db.func.min(ProductVariant.price), db.func.max(ProductVariant.price)).filter(
+            ProductVariant.product_id == self.id, ProductVariant.active == True,  # noqa: E712
+            ProductVariant.price > 0).one()
+        return (lo, hi) if lo else (self.price, self.price)
+
+    @property
     def has_price_range(self):
         """Variantes à des prix différents : le prix affiché est un « à partir de »"""
-        from models.product_variant import ProductVariant
-        prices = {p for (p,) in db.session.query(ProductVariant.price).filter(
-            ProductVariant.product_id == self.id, ProductVariant.active == True,  # noqa: E712
-            ProductVariant.price.isnot(None)).distinct().limit(2)}
-        return len(prices) > 1
+        lo, hi = self.price_range
+        return hi > lo
+
+    @property
+    def price_from(self):
+        """Prix « à partir de » : celui de la variante la moins chère"""
+        return self.price_range[0]
 
     def calculate_total_stock_from_variants(self):
         """Calcule le stock total depuis les variantes"""

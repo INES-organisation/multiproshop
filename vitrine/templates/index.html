@@ -67,7 +67,7 @@
     {% if hero %}
     <a class="hero-visual" href="{{ url_for('product', product_id=hero.id) }}">
       <img src="{{ hero.image_url }}" alt="{{ hero.name }}">
-      <div class="tag"><strong>{{ hero.name }}</strong>{{ hero.price_from|eur }}{% if delivery %} · livré {{ delivery }}{% endif %}</div>
+      <div class="tag"><strong>{{ hero.name }}</strong>{% if (hero.price_max or 0) > hero.price_from %}dès {% endif %}{{ hero.price_from|eur }}{% if delivery %} · livré {{ delivery }}{% endif %}</div>
     </a>
     {% endif %}
   </div>
