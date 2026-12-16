@@ -24,7 +24,7 @@ with mps.app_context():
                   size_chart_url='https://cdn.example/chart-tee.jpg')
     light = Product(name='Ring light 10 pouces', slug='rl', sku='L1', price=19.9, cost_price=6, stock=50, category_id=c.id,
                     is_active=True, published=True, cj_pid='L1', image_url='https://cdn.example/l.png')
-    lamp = Product(name='Lampe chargeur sans fil', slug='lampe', sku='P1', price=39.9, cost_price=12, stock=50, category_id=c.id,
+    lamp = Product(name='Lampe chargeur sans fil', slug='lampe', sku='P1', price=39.9, cost_price=12, stock=0, category_id=c.id,
                    is_active=True, published=True, cj_pid='P1', projects='serenis', image_url='https://cdn.example/p.png')
     db.session.add_all([ring, light, tee, lamp]); db.session.flush()
     for plug, price, stock in (('EU', 39.9, 5), ('UK', 44.9, 5), ('USB', 39.9, 5), ('AU', 9.9, 0)):
@@ -97,4 +97,9 @@ assert g['kind'] == 'prise' and g['dim_label'] == 'Type de prise' and g['order']
 assert g['labels']['USB'] == 'USB – câble USB, sans prise' and g['labels']['EU'] == 'EU – France, Europe'
 assert guide('Chargeur', '', ['EU Plug', 'US plug'])['labels']['US plug'].startswith('US – ')
 assert guide('Chargeur', '', ['EU', 'S']) is None
+with mps.app_context():
+    lamp = db.session.get(Product, pid)
+    assert lamp.price_range == (39.9, 44.9), 'produit sans stock : variante AU épuisée ignorée'
+    lamp.stock = 50; db.session.commit()  # stock du produit : la variante AU s'achète (règle du panier), donc « dès 9,90 »
+    assert lamp.price_range == (9.9, 44.9) and lamp.has_price_range
 print('TOUT OK guide des tailles')
