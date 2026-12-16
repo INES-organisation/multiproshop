@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ p.name }} · {{ site.name }}{% endblock %}
 {% block description %}{{ p.short_description or site.tagline }}{% endblock %}
+{% block pixel_events %}[["ViewContent", {{ {'content_ids': [p.id|string], 'content_type': 'product', 'value': p.price_from or p.price, 'currency': 'EUR'}|tojson }}]]{% endblock %}
 {% block og_image %}<meta property="og:image" content="{{ p.image_url }}">{% endblock %}
 {% block style %}
 .crumbs{font-size:.85rem;color:var(--muted);padding:22px 0 0}.crumbs a{text-decoration:none}

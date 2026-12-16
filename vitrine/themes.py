@@ -8,8 +8,9 @@ Une nouvelle boutique = une entrée de THEMES. Ce qui n'y figure pas reprend BAS
 Les textes peuvent contenir {name} : il est remplacé par le nom de la boutique.
 """
 
-FONTS_SERENIS = ('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;'
-                 '9..144,600&family=Inter:wght@400;500;600&display=swap')
+# Polices servies par Bunny Fonts (UE, aucune adresse IP conservée) : Google Fonts transmettait l'IP du
+# visiteur à Google sans consentement (RGPD). Même API css2 ; l'axe opsz n'y existe pas, d'où wght seul.
+FONTS_SERENIS = ('https://fonts.bunny.net/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600&display=swap')
 
 BASE = {
     # Identité visuelle (celle de Sérénis, qui sert de modèle)
@@ -68,6 +69,8 @@ BASE = {
     'gift_note': '',
     'faq_extra': [],
     'product_extra': [],        # rubriques ajoutées à chaque fiche produit : [(titre, texte), …]
+    # Nom affiché d'une catégorie MPS, par id : les catégories CJ (« Électroménager »…) ne parlent pas à la niche
+    'category_names': {},
 }
 
 THEMES = {
@@ -120,14 +123,16 @@ THEMES = {
         },
         'newsletter_text': 'Recevez nos idées de rituels, nos nouveautés et nos offres, une à deux fois par mois. Désinscription en un clic.',
         'footer_text': 'Des objets choisis pour ralentir le soir, mieux dormir et se réveiller en douceur.',
-        'gift_note': 'Pour un cadeau de Noël, commandez avant la fin novembre.',
+        'gift_note': '',  # saisonnier : « commandez avant le … » seulement quand la date tient encore
+        'category_names': {2464: 'Veilleuses', 1324: 'Lampes de chevet', 2343: 'Humidificateurs et brumes',
+                           2786: 'Réveils lumière', 2356: 'Lumières d\'ambiance'},
     },
 
     'horane': {
         'name': 'Horane',
         'tagline': 'La belle montre au prix honnête',
         'color': '#b8925a',
-        'fonts_href': ('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700'
+        'fonts_href': ('https://fonts.bunny.net/css2?family=Cormorant+Garamond:wght@500;600;700'
                        '&family=Inter:wght@400;500;600&display=swap'),
         'serif': '"Cormorant Garamond",Georgia,"Times New Roman",serif',
         'palette': {
@@ -205,7 +210,7 @@ THEMES = {
         'name': 'Recovia',
         'tagline': 'Récupération, posture et mobilité à la maison',
         'color': '#2bb38a',
-        'fonts_href': 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap',
         'serif': '"Manrope",system-ui,sans-serif',
         'palette': {
             'night': '#1e2a33', 'night-2': '#2c3b47', 'dawn-soft': '#d4f1e6', 'sand': '#f5f8f7', 'sand-2': '#e8efed',
@@ -276,7 +281,7 @@ THEMES = {
         'name': 'Nuvoa',
         'tagline': 'Le confort, en grand',
         'color': '#7a8450',
-        'fonts_href': 'https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap',
         'serif': '"DM Serif Display",Georgia,serif',
         'palette': {
             'night': '#2e2b26', 'night-2': '#3d3a33', 'dawn-soft': '#e5e6d2', 'sand': '#f6f2ea', 'sand-2': '#ebe4d6',
@@ -348,7 +353,7 @@ THEMES = {
         'name': 'Patto',
         'tagline': 'Des accessoires malins pour chats heureux',
         'color': '#c8643b',
-        'fonts_href': 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
         'serif': '"Fredoka",system-ui,sans-serif',
         'palette': {
             'night': '#3b3a35', 'night-2': '#4b4a44', 'dawn-soft': '#f6dccd', 'sand': '#fbf6ee', 'sand-2': '#f1e9dc',
@@ -416,7 +421,7 @@ THEMES = {
         'name': 'Odysa',
         'tagline': 'Voyager en cabine, malin',
         'color': '#c96b4b',
-        'fonts_href': 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap',
         'palette': {
             'night': '#1c2b44', 'night-2': '#273a5a', 'dawn-soft': '#f4d6c8', 'sand': '#f7f1e6', 'sand-2': '#ede3d2',
             'ink': '#1d2433', 'muted': '#5f6878', 'card': '#fff', 'line': '#e5dac7', 'ok': '#3f7d5a',
