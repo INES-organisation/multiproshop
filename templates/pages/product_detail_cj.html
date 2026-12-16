@@ -500,7 +500,7 @@
                         {% endif %}
                         {% if dim.key == 'size' and (variant_ui.size_guide or product.size_chart_url) %}
                         <details class="size-guide mt-2">
-                            <summary><i class="fas fa-ruler-horizontal"></i> {{ variant_ui.size_guide.title if variant_ui.size_guide else 'Guide des tailles' }} : quelle taille choisir ?</summary>
+                            <summary><i class="fas fa-ruler-horizontal"></i> {{ variant_ui.size_guide.title if variant_ui.size_guide else 'Guide des tailles' }} : {{ variant_ui.size_guide.question or 'quelle taille choisir ?' if variant_ui.size_guide else 'quelle taille choisir ?' }}</summary>
                             {% if variant_ui.size_guide %}{{ size_table(variant_ui.size_guide) }}{% endif %}
                             {% if product.size_chart_url %}<img class="size-chart-img" src="{{ product.size_chart_url }}" alt="Tableau des tailles : {{ product.name }}" loading="lazy">{% endif %}
                         </details>
