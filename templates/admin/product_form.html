@@ -276,6 +276,7 @@
                     <form method="POST" action="{{ url_for('admin.product_refresh_cj', product_id=product.id) }}">
                         <button type="submit" class="admin-btn admin-btn-sm admin-btn-info w-100"><i class="fas fa-sync"></i> Recharger depuis CJ (photos, variantes, stock)</button>
                     </form>
+                    <a class="admin-btn admin-btn-sm w-100" style="background:#0f766e; color:#fff;" href="{{ url_for('admin_cj_orders.buy', choisir=product.id) }}"><i class="fas fa-cart-arrow-down"></i> Commander pour moi au prix CJ</a>
                     {% endif %}
                     <form method="POST" action="{{ url_for('admin.product_write_copy', product_id=product.id) }}">
                         <button type="submit" class="admin-btn admin-btn-sm w-100" style="background:#7c3aed; color:#fff;" {% if not m.ai or m.writing %}disabled title="{{ 'Rédaction en cours' if m.writing else 'Clé INES absente' }}"{% endif %}><i class="fas fa-magic"></i> Rédiger avec Claude (sans publier)</button>

@@ -1,0 +1,103 @@
+{% extends 'admin/layout_admin_modern.html' %}
+
+{% block title %}Commander au prix CJ{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('admin_cj_orders.list_orders') }}" style="color:#999;">← Commandes CJ</a>
+    <h1 style="font-weight: 800; margin: 0.5rem 0;">Commander au prix CJ</h1>
+    <p style="color:#999;margin:0;">Panier réservé à l'admin : coût CJ sans marge. La commande part chez CJ, vous la réglez sur
+        <a href="https://cjdropshipping.com/" target="_blank" rel="noopener">cjdropshipping.com</a> › My Orders. Elle ne compte pas dans le chiffre d'affaires.
+        Montants en euros estimés : CJ facture en dollars. À La Réunion, octroi de mer et TVA à l'import possibles à la livraison.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}
+<div class="alert alert-{{ 'danger' if cat == 'error' else cat }}">{{ msg }}</div>
+{% endfor %}{% endwith %}
+
+<div class="row g-4">
+<div class="col-lg-7">
+<div class="admin-card"><div class="admin-card-body">
+    <h2 style="font-size:1.1rem;font-weight:700;">Ajouter un produit</h2>
+    {% if choose %}
+    <form method="POST" action="{{ url_for('admin_cj_orders.buy_add') }}" class="row g-2 align-items-end">
+        <input type="hidden" name="ref" value="{{ choose.id }}">
+        <div class="col-md-8"><label class="form-label" for="variant_id">{{ choose.name }} : variante</label>
+            <select class="admin-form-control" id="variant_id" name="variant_id" required>
+                {% for v in choose.variants if v.active %}<option value="{{ v.id }}">{{ v.display_name or v.variant_key or ([v.color, v.size]|select|join(' / ')) or v.cj_vid }}</option>{% endfor %}
+            </select></div>
+        <div class="col-md-2"><label class="form-label" for="quantity">Quantité</label>
+            <input type="number" class="admin-form-control" id="quantity" name="quantity" value="1" min="1" max="99"></div>
+        <div class="col-md-2"><button class="admin-btn admin-btn-primary w-100" type="submit">Ajouter</button></div>
+    </form>
+    {% else %}
+    <form method="POST" action="{{ url_for('admin_cj_orders.buy_add') }}" class="row g-2 align-items-end">
+        <div class="col-md-8"><label class="form-label" for="ref">Id ou lien du produit MPS, ou PID CJ</label>
+            <input class="admin-form-control" id="ref" name="ref" required placeholder="21582 ou https://multiproshop.com/products/21582"></div>
+        <div class="col-md-2"><label class="form-label" for="quantity">Quantité</label>
+            <input type="number" class="admin-form-control" id="quantity" name="quantity" value="1" min="1" max="99"></div>
+        <div class="col-md-2"><button class="admin-btn admin-btn-primary w-100" type="submit">Ajouter</button></div>
+    </form>
+    <p style="color:#999;font-size:0.85rem;margin:8px 0 0;">Produit pas encore dans MPS : importez-le d'abord en brouillon depuis « Rechercher sur CJ ».</p>
+    {% endif %}
+
+    <h2 style="font-size:1.1rem;font-weight:700;margin-top:1.5rem;">Panier</h2>
+    {% if lines %}
+    <table class="table">
+        <thead><tr><th>Produit</th><th>Qté</th><th>Coût CJ</th><th>Total</th><th></th></tr></thead>
+        <tbody>
+        {% for l in lines %}
+        <tr>
+            <td><a href="{{ url_for('admin.edit_product', product_id=l.product.id) }}">{{ l.product.name }}</a>
+                {% if l.variant %}<br><small style="color:#999;">{{ l.variant.display_name or l.variant.variant_key or ([l.variant.color, l.variant.size]|select|join(' / ')) }}</small>{% endif %}</td>
+            <td>{{ l.quantity }}</td>
+            <td>{{ "%.2f"|format(l.cost) }} €<br><small style="color:#999;">{{ "%.2f"|format(l.cost_usd) }} $</small></td>
+            <td>{{ "%.2f"|format(l.total) }} €</td>
+            <td><form method="POST" action="{{ url_for('admin_cj_orders.buy_remove', index=l.index) }}"><button class="admin-btn admin-btn-sm" type="submit" aria-label="Retirer"><i class="fas fa-times"></i></button></form></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Articles : {{ "%.2f"|format(subtotal) }} €</strong> (hors port)</p>
+    {% else %}
+    <p style="color:#999;">Panier vide.</p>
+    {% endif %}
+</div></div>
+</div>
+
+<div class="col-lg-5">
+<div class="admin-card"><div class="admin-card-body">
+    <h2 style="font-size:1.1rem;font-weight:700;">Livraison</h2>
+    <form method="GET" action="{{ url_for('admin_cj_orders.buy') }}" class="row g-2 align-items-end mb-3">
+        <div class="col-8"><label class="form-label" for="pays">Pays (code à 2 lettres : RE, FR…)</label>
+            <input class="admin-form-control" id="pays" name="shipping_country" maxlength="2" value="{{ address.shipping_country }}"></div>
+        <div class="col-4"><button class="admin-btn admin-btn-sm w-100" type="submit">Calculer le port</button></div>
+    </form>
+    <form method="POST" action="{{ url_for('admin_cj_orders.buy_order') }}">
+        <input type="hidden" name="shipping_country" value="{{ address.shipping_country }}">
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" for="fn">Prénom</label><input class="admin-form-control" id="fn" name="shipping_first_name" maxlength="50" required value="{{ address.shipping_first_name }}"></div>
+            <div class="col-6"><label class="form-label" for="ln">Nom</label><input class="admin-form-control" id="ln" name="shipping_last_name" maxlength="50" required value="{{ address.shipping_last_name }}"></div>
+            <div class="col-12"><label class="form-label" for="ad">Adresse</label><input class="admin-form-control" id="ad" name="shipping_address" maxlength="200" required value="{{ address.shipping_address }}"></div>
+            <div class="col-4"><label class="form-label" for="cp">Code postal</label><input class="admin-form-control" id="cp" name="shipping_postal_code" maxlength="20" required value="{{ address.shipping_postal_code }}"></div>
+            <div class="col-8"><label class="form-label" for="ci">Ville</label><input class="admin-form-control" id="ci" name="shipping_city" maxlength="100" required value="{{ address.shipping_city }}"></div>
+            <div class="col-12"><label class="form-label" for="ph">Téléphone (pour le transporteur)</label><input class="admin-form-control" id="ph" name="customer_phone" maxlength="20" value="{{ address.customer_phone }}"></div>
+        </div>
+        <h3 style="font-size:1rem;font-weight:700;margin-top:1rem;">Transporteur CJ</h3>
+        {% if methods %}
+        {% for m in methods %}
+        <label style="display:block;margin:4px 0;"><input type="radio" name="shipping_method" value="{{ m.code }}" required {% if loop.first %}checked{% endif %}>
+            {{ m.name }} : {{ "%.2f"|format(m.price) }} € ({{ "%.2f"|format(m.price_usd) }} $), {{ m.delivery_time }} j{% if m['from'] != 'CN' %}, depuis {{ m['from'] }}{% endif %}
+            · total {{ "%.2f"|format(subtotal + m.price) }} €</label>
+        {% endfor %}
+        <button class="admin-btn admin-btn-primary w-100 mt-3" type="submit"><i class="fas fa-paper-plane"></i> Envoyer la commande à CJ</button>
+        {% elif methods is none %}
+        <p style="color:#999;">{{ 'Ajoutez un produit pour voir les tarifs.' if not lines else 'Tarifs CJ indisponibles pour le moment, réessayez.' }}</p>
+        {% else %}
+        <p style="color:#b91c1c;">CJ ne livre pas ce panier vers ce pays.</p>
+        {% endif %}
+    </form>
+</div></div>
+</div>
+</div>
+{% endblock %}
