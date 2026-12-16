@@ -26,7 +26,7 @@ DEFAULTS = [
     {'slug': 'serenis', 'name': 'Sérénis', 'kind': 'boutique', 'status': 'en_ligne',
      'url': 'https://serenis.multiproshop.com', 'order_label': 'serenis.multiproshop.com',
      'tagline': 'Le rituel du soir : sommeil, détente et cocooning', 'color': '#e0975a',
-     'hero_product_id': 20987, 'delivery_days': '12-20', 'ines_prefix': 'SERENIS_'},
+     'hero_product_id': 21582, 'delivery_days': '12-20', 'ines_prefix': 'SERENIS_'},
     {'slug': 'tonyalpha', 'name': 'ALIAS · Tony Alpha 8.0', 'kind': 'vitrine', 'status': 'preparation',
      'url': 'https://tonyalpha80.com/magasin', 'order_label': 'tonyalpha80.com (ALIAS)',
      'tagline': "Le Magasin « Avec quoi ? » : s'équiper pour lancer et faire tourner son activité",

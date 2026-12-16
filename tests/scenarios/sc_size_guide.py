@@ -27,8 +27,8 @@ with mps.app_context():
     lamp = Product(name='Lampe chargeur sans fil', slug='lampe', sku='P1', price=39.9, cost_price=12, stock=50, category_id=c.id,
                    is_active=True, published=True, cj_pid='P1', projects='serenis', image_url='https://cdn.example/p.png')
     db.session.add_all([ring, light, tee, lamp]); db.session.flush()
-    for plug, price in (('EU', 39.9), ('UK', 44.9), ('USB', 39.9)):
-        db.session.add(ProductVariant(product_id=lamp.id, cj_vid='P' + plug, size=plug, price=price, stock=5, active=True))
+    for plug, price, stock in (('EU', 39.9, 5), ('UK', 44.9, 5), ('USB', 39.9, 5), ('AU', 9.9, 0)):
+        db.session.add(ProductVariant(product_id=lamp.id, cj_vid='P' + plug, size=plug, price=price, stock=stock, active=True))
     for size in ('S', 'M', 'L'):
         db.session.add(ProductVariant(product_id=tee.id, cj_vid='T' + size, size=size, price=19.9, stock=5, active=True))
     for size in ('12', '7', '8', '9', '10', '11', 'Size10', 'Size7'):
@@ -49,7 +49,7 @@ assert 'Guide des tailles' not in page and 'US 10' not in page, 'un ring light n
 page = cl.get(f'/products/{tid}').get_data(as_text=True)
 assert page.count('src="https://cdn.example/chart-tee.jpg"') == 2 and 'Guide des tailles : quelle taille choisir' in page
 page = cl.get(f'/products/{pid}').get_data(as_text=True)
-assert 'Type de prise' in page and 'quelle prise choisir' in page and 'à partir de' in page and '39.90€' in page
+assert 'Type de prise' in page and 'quelle prise choisir' in page and 'à partir de' in page and '>39.90€' in page and '>9.90€' not in page
 print('multiproshop.com OK')
 
 data = cl.get(f'/api/partner/products/{rid}?project=serenis', headers={'Authorization': f'Bearer {TOKEN}'}).get_json()
@@ -72,6 +72,7 @@ page = vitrine.test_client().get(f'/produit/{tid}').get_data(as_text=True)
 assert page.count('https://cdn.example/chart-tee.jpg') == 1 and 'Guide des tailles : quelle taille' in page
 page = vitrine.test_client().get(f'/produit/{pid}').get_data(as_text=True)
 assert 'À partir de' in page and 'EU – France, Europe' in page, 'variante plus chère : à partir de'
+assert '<span id="price">39,90 €' in page and '>9,90 €' not in page, 'variante épuisée à 9,90 ignorée'
 assert 'À partir de' not in vitrine.test_client().get(f'/produit/{tid}').get_data(as_text=True)
 print('Sérénis OK')
 
