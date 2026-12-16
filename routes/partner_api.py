@@ -127,7 +127,7 @@ def _product_json(p, full=False):
         from utils.size_guide import guide
         g = guide(p.name, data['category'] or '', [v.size for v in variants])
         if g:
-            data['size_guide'] = {k: g[k] for k in ('kind', 'title', 'intro', 'columns', 'rows', 'tip', 'dim_label')}
+            data['size_guide'] = {k: g.get(k) for k in ('kind', 'title', 'question', 'intro', 'columns', 'rows', 'tip', 'dim_label')}
             data['size_labels'] = g['labels']
             for v in data['variants']:  # « Size10 » et « 10 » : une seule taille sur les vitrines aussi
                 v['size'] = g['canonical'].get(v.get('size'), v.get('size'))

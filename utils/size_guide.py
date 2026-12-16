@@ -158,8 +158,43 @@ def _pants(sizes):
             'dim_label': 'Taille (FR)', 'labels': labels}
 
 
+# Variantes « taille » qui sont en fait des types de prise (chargeurs, appareils électriques chez CJ)
+_PLUGS = {
+    'EU': ('Europe (France, La Réunion, Belgique…)', '2 broches rondes (types C, E, F)'),
+    'UK': ('Royaume-Uni, Irlande, Maurice', '3 broches rectangulaires (type G)'),
+    'US': ('États-Unis, Canada, Japon', '2 broches plates (types A, B)'),
+    'AU': ('Australie, Nouvelle-Zélande, Chine', '2 broches plates en V (type I)'),
+    'USB': ('Partout', 'Sans prise murale : câble USB à brancher sur un chargeur, un ordinateur ou une batterie'),
+}
+_PLUG_SHORT = {'EU': 'France, Europe', 'UK': 'Royaume-Uni', 'US': 'États-Unis, Canada', 'AU': 'Australie',
+               'USB': 'câble USB, sans prise'}
+_PLUG_WORD = re.compile(r'[\s_-]*(plug|prise)[\s_-]*', re.I)
+
+
+def _plug(raw):
+    return _PLUG_WORD.sub('', raw or '').strip().upper()
+
+
+def _plugs(sizes):
+    codes = {raw: _plug(raw) for raw in sizes}
+    order = list(_PLUGS)
+    raws = sorted(codes, key=lambda r: order.index(codes[r]))
+    return {'kind': 'prise', 'title': 'Guide des prises', 'question': 'quelle prise choisir ?',
+            'intro': "Ce ne sont pas des tailles : choisissez la prise du pays où vous utiliserez l'appareil. "
+                     'En France et à La Réunion, prenez EU.',
+            'columns': ['Prise', 'Pays', 'Forme'],
+            'rows': [[codes[r], *_PLUGS[codes[r]]] for r in raws],
+            'tip': "Avec une autre prise que EU, il vous faudra un adaptateur de voyage.",
+            'dim_label': 'Type de prise',
+            'labels': {r: codes[r] + ' – ' + _PLUG_SHORT[codes[r]] for r in raws},
+            'canonical': {r: r for r in raws}, 'order': raws}
+
+
 def guide(name, category='', sizes=()):
     """Guide des tailles du produit, ou None. sizes : valeurs de taille des variantes, telles quelles."""
+    plugs = [x for x in dict.fromkeys(sizes) if x and x != '—']
+    if len(plugs) >= 2 and all(_plug(x) in _PLUGS for x in plugs):
+        return _plugs(plugs)
     parsed = [(s, _number(s)) for s in dict.fromkeys(x for x in sizes if x and x != '—')]
     if len(parsed) < 2 or any(n is None for _, n in parsed):
         return None
@@ -220,6 +255,7 @@ def apply(ui, name, category=''):
     dim['label'] = g['dim_label']
     from utils.variant_ui import _mode
     dim['mode'] = _mode(dim['values'])
-    dim['values'].sort(key=lambda v: _number(v['value']) or 0)
-    ui['size_guide'] = {k: g[k] for k in ('kind', 'title', 'intro', 'columns', 'rows', 'tip')}
+    order = g.get('order')
+    dim['values'].sort(key=lambda v: order.index(v['value']) if order and v['value'] in order else _number(v['value']) or 0)
+    ui['size_guide'] = {k: g.get(k) for k in ('kind', 'title', 'question', 'intro', 'columns', 'rows', 'tip')}
     return ui

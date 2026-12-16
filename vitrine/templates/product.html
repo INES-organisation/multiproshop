@@ -90,7 +90,7 @@
             {% endif %}
             {% if dim.key == 'size' and (vui.size_guide or p.size_chart) %}{% set g = vui.size_guide %}
             <details class="size-guide">
-              <summary>{{ g.title if g else 'Guide des tailles' }} : quelle taille choisir ?</summary>
+              <summary>{{ g.title if g else 'Guide des tailles' }} : {{ (g.question if g else '') or 'quelle taille choisir ?' }}</summary>
               {% if g %}<p class="note">{{ g.intro }}</p>
               <div class="sg-scroll"><table class="sg"><thead><tr>{% for c in g.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
               <tbody>{% for r in g.rows %}<tr>{% for x in r %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>

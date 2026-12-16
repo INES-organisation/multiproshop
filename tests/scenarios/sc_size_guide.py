@@ -82,4 +82,9 @@ assert g['labels']['30'] == '40 (W30)' and g['rows'][0] == ['39', 'W29', '74']
 assert guide('Pantalon cargo de travail', 'Chaussures et vêtements de travail', ['29', '30'])['kind'] == 'pantalon'
 assert guide('Chaussures de sécurité S3', 'Chaussures et vêtements de travail', ['39', '40'])['kind'] == 'chaussure'
 assert guide('Pantalon de yoga', '', ['S', 'M']) is None
+g = guide('Mini ventilateur', '', ['US', 'EU', 'USB', 'UK', 'AU'])
+assert g['kind'] == 'prise' and g['dim_label'] == 'Type de prise' and g['order'][0] == 'EU'
+assert g['labels']['USB'] == 'USB – câble USB, sans prise' and g['labels']['EU'] == 'EU – France, Europe'
+assert guide('Chargeur', '', ['EU Plug', 'US plug'])['labels']['US plug'].startswith('US – ')
+assert guide('Chargeur', '', ['EU', 'S']) is None
 print('TOUT OK guide des tailles')
