@@ -101,7 +101,8 @@ def _variant_json(v):
 
 def _product_json(p, full=False):
     variants = [v for v in p.variants if v.active] if hasattr(p, 'variants') else []
-    prices = [v.price for v in variants if v.price] or [p.price]
+    # Prix « dès » : variantes en stock d'abord (une variante épuisée moins chère ne compte pas)
+    prices = [v.price for v in variants if v.price and (v.stock or 0) > 0] or [v.price for v in variants if v.price] or [p.price]
     data = {
         'id': p.id, 'slug': p.slug, 'name': p.name, 'short_description': p.short_description,
         'price': p.price, 'price_from': min(prices), 'price_max': max(prices), 'compare_price': p.compare_price,

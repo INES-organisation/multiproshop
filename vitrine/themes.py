@@ -74,7 +74,7 @@ THEMES = {
     'serenis': {
         'name': 'Sérénis',
         'tagline': 'Le rituel du soir : sommeil, détente et cocooning',
-        'hero': '20987',
+        'hero': '21582',
         'stars': True,
         'lots': [
             {'name': 'Rituel du soir', 'text': 'Une lumière douce pour se lever, une brume légère et une lueur ambrée pour se coucher.',
@@ -99,7 +99,7 @@ THEMES = {
         'hero_title': 'Des soirs plus calmes, des matins plus doux.',
         'hero_lead': ('Une lumière qui monte comme un lever de soleil, un ciel étoilé au plafond, un plaid qui sent le '
                       'dimanche. {name} réunit les objets qui aident à ralentir.'),
-        'hero_cta': 'Découvrir le réveil lumière',
+        'hero_cta': 'Découvrir notre coup de cœur',  # le produit vedette se change dans l'admin
         'moments_title': 'Trouvez votre façon de ralentir',
         'lots_eyebrow': 'Les rituels',
         'lot_eyebrow': 'Rituel',

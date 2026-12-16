@@ -171,12 +171,16 @@ class Product(db.Model):
     
     @property
     def price_range(self):
-        """(prix mini, prix maxi) des variantes actives, ou (prix, prix) sans variante.
-        ponytail: une requête par produit et par appel ; suffit pour une page de 24 à 60 cartes."""
+        """(prix mini, prix maxi) des variantes actives en stock (toutes si aucune n'est en stock),
+        ou (prix, prix) sans variante : une variante épuisée à 9,90 € ne fait pas afficher « dès 9,90 € ».
+        ponytail: une à deux requêtes par produit et par appel ; suffit pour une page de 24 à 60 cartes."""
         from models.product_variant import ProductVariant
-        lo, hi = db.session.query(db.func.min(ProductVariant.price), db.func.max(ProductVariant.price)).filter(
+        base = db.session.query(db.func.min(ProductVariant.price), db.func.max(ProductVariant.price)).filter(
             ProductVariant.product_id == self.id, ProductVariant.active == True,  # noqa: E712
-            ProductVariant.price > 0).one()
+            ProductVariant.price > 0)
+        lo, hi = base.filter(ProductVariant.stock > 0).one()
+        if not lo:
+            lo, hi = base.one()
         return (lo, hi) if lo else (self.price, self.price)
 
     @property
