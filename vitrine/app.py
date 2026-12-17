@@ -128,10 +128,10 @@ def rituals(products):
     return result
 
 
-def delivery_window(today=None):
-    """« entre le 21 nov. et le 29 nov. » d'après VITRINE_DELIVERY"""
+def delivery_window(today=None, days=None):
+    """« entre le 21 nov. et le 29 nov. » d'après le délai du produit (days) ou VITRINE_DELIVERY"""
     try:
-        low, high = (int(x) for x in SITE['delivery'].split('-'))
+        low, high = (int(x) for x in (days or SITE['delivery']).split('-'))
     except ValueError:
         return None
     today = today or date.today()
@@ -234,7 +234,7 @@ def product(product_id):
     # Photos du produit puis celles des variantes absentes : chaque variante a sa miniature
     base = list(dict.fromkeys(x for x in [p.get('image_url')] + list(p.get('images') or []) if x))[:12]
     images = base + [x for x in dict.fromkeys(v['image'] for v in (vui or {}).get('variants', [])) if x and x not in base]
-    return render_template('product.html', p=p, ritual=ritual, related=related[:4], delivery=delivery_window(),
+    return render_template('product.html', p=p, ritual=ritual, related=related[:4], delivery=delivery_window(days=p.get('delivery_days')),
                            vui=vui, images=images[:24])
 
 

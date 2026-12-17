@@ -127,7 +127,7 @@
       <div style="margin-top:24px">
         <details open><summary>Description</summary><div class="desc">{{ p.description|safe if p.description else (p.short_description or '') }}</div></details>
         {% if p.specifications %}<details><summary>Caractéristiques</summary><div><table class="specs"><tbody>{% for k, v in p.specifications.items() %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
-        <details><summary>Livraison et retours</summary><div>Expédié depuis l'entrepôt de notre fournisseur, hors de l'Union européenne, en {{ site.delivery|replace('-', ' à ') }} jours. Le numéro de suivi vous est envoyé par e-mail. Vous avez 14 jours après réception pour nous retourner le produit.</div></details>
+        <details><summary>Livraison et retours</summary><div>Expédié depuis l'entrepôt de notre fournisseur, hors de l'Union européenne, en {{ (p.delivery_days or site.delivery)|replace('-', ' à ') }} jours, préparation comprise. Le numéro de suivi vous est envoyé par e-mail. Vous avez 14 jours après réception pour nous retourner le produit.</div></details>
         {% for title, text in theme.product_extra %}<details><summary>{{ title }}</summary><div>{{ text|fill }}</div></details>
         {% endfor %}
         <details><summary>Questions fréquentes</summary><div>{% include '_faq.html' %}</div></details>

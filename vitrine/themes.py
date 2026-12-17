@@ -82,8 +82,8 @@ THEMES = {
         'lots': [
             {'name': 'Rituel du soir', 'text': 'Une lumière douce pour se lever, une brume légère et une lueur ambrée pour se coucher.',
              'ids': [20987, 20986, 21135]},
-            {'name': 'Nuit étoilée', 'text': "Un ciel étoilé au plafond et une petite flamme pour s'endormir sans le noir complet.",
-             'ids': [21093, 20955]},
+            {'name': 'Nuit étoilée', 'text': "Un ciel étoilé au plafond et une petite veilleuse pour s'endormir sans le noir complet.",
+             'ids': [21093, 21143]},
             {'name': 'Cocon du dimanche', 'text': 'Plaid, coussin et couverture de sieste : tout pour ne plus quitter le canapé.',
              'ids': [20913, 20910, 20911]},
         ],

@@ -253,7 +253,21 @@ def product(product_id):
     p = query.filter(Product.id == product_id).first() if query is not None else None
     if not p:
         return jsonify({'error': 'Produit introuvable'}), 404
-    return jsonify({**_product_json(p, full=True), 'reviews': _reviews_json(p)})
+    return jsonify({**_product_json(p, full=True), 'reviews': _reviews_json(p), 'delivery_days': _delivery_days(p)})
+
+
+def _delivery_days(p):
+    """Délai annoncé de ce produit vers la France (« 8-15 »), d'après ses tarifs CJ enregistrés ; None = inconnu"""
+    from services.shipping_service import ShippingService, announced_days
+    try:
+        svc = ShippingService()
+        methods = svc._stored_rate(p.id, 'FR')
+        if methods is None:
+            methods = svc._cart_freight([{'product': p, 'quantity': 1}], 'FR', timeout=7 * 24 * 3600)
+        return announced_days(methods or [])
+    except Exception:
+        db.session.rollback()
+        return None
 
 
 def _items(raw):
@@ -296,7 +310,8 @@ def _shipping_methods(items, country, subtotal, coupon_shipping=False):
         'cj_vid': i['variant'].cj_vid if i['variant'] is not None else None,
         'quantity': i['quantity'], 'product': i['product'],
     } for i in items], country)
-    return _with_free_shipping(result.get('methods', []), subtotal, country, items, coupon_shipping,
+    from services.shipping_service import fast_methods
+    return _with_free_shipping(fast_methods(result.get('methods', [])), subtotal, country, items, coupon_shipping,
                                _free_shipping_threshold(g.partner_site))
 
 
