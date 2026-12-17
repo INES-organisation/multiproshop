@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Commande · {{ site.name }}{% endblock %}
+{% block pixel_events %}[["InitiateCheckout", {{ {'num_items': lines|sum(attribute='quantity'), 'currency': 'EUR'}|tojson }}]]{% endblock %}
 {% block style %}
 .checkout{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;padding:32px 0;align-items:start}
 @media (max-width:900px){.checkout{grid-template-columns:1fr}.checkout aside{order:-1}}

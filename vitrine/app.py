@@ -20,6 +20,7 @@ Lancement : gunicorn vitrine.app:app (voir deploy/docker-compose.yml).
 """
 import json
 import os
+import re
 import time
 from datetime import date, timedelta
 
@@ -44,6 +45,8 @@ SITE = {
     'color': os.environ.get('VITRINE_COLOR', THEME['color']),
     'hero': os.environ.get('VITRINE_HERO', THEME['hero']),
     'delivery': os.environ.get('VITRINE_DELIVERY', THEME['delivery']),
+    # Pixel Meta : chargé seulement après accord du visiteur (bannière de base.html), jamais sans id
+    'meta_pixel': os.environ.get('VITRINE_META_PIXEL', ''),
 }
 # Lots de l'accueil (rituels, coffrets…) : produits existants, vendus ensemble au prix de chacun (MPS recalcule tout)
 DEFAULT_RITUALS = THEME['lots']
@@ -100,7 +103,7 @@ def load_settings():
     except ApiError:
         return
     for key, field in (('name', 'name'), ('tagline', 'tagline'), ('color', 'color'), ('url', 'url'),
-                       ('hero', 'hero_product_id'), ('delivery', 'delivery_days')):
+                       ('hero', 'hero_product_id'), ('delivery', 'delivery_days'), ('meta_pixel', 'meta_pixel_id')):
         if data.get(field):
             SITE[key] = str(data[field]).rstrip('/') if key == 'url' else str(data[field])
     if data.get('lots'):
@@ -148,9 +151,33 @@ def eur(value):
     return ('%.2f' % (value or 0)).replace('.', ',') + ' €'
 
 
+def pixel_id():
+    """Id du pixel Meta s'il est valide (des chiffres seulement : il est inséré dans un script)"""
+    return SITE['meta_pixel'] if re.fullmatch(r'\d{6,20}', SITE['meta_pixel'] or '') else ''
+
+
+def category_name(category_id, name):
+    return THEME['category_names'].get(category_id) or name
+
+
+# Prises électriques : la boutique livre la France et l'Europe ; une prise US, UK ou AU y est inutilisable.
+PLUG_EU = re.compile(r'^(eu|eu plug|europe|fr)$', re.I)
+PLUG_OTHER = re.compile(r'^(us|uk|au|jp|cn|us plug|uk plug|au plug)$', re.I)
+
+
+def eu_plugs_only(product):
+    """Retire les variantes à prise non européenne quand une variante à prise UE existe"""
+    variants = product.get('variants') or []
+    fields = lambda v: [v.get('color') or '', v.get('size') or '']
+    if not any(PLUG_EU.match(x.strip()) for v in variants for x in fields(v)):
+        return product
+    kept = [v for v in variants if not any(PLUG_OTHER.match(x.strip()) for x in fields(v))]
+    return {**product, 'variants': kept}
+
+
 @app.context_processor
 def globals_():
-    return {'site': SITE, 'theme': THEME, 'cart_count': sum(line['quantity'] for line in session.get('cart', [])),
+    return {'meta_pixel': pixel_id(), 'site': SITE, 'theme': THEME, 'cart_count': sum(line['quantity'] for line in session.get('cart', [])),
             'free_shipping': free_shipping()}
 
 
@@ -181,6 +208,7 @@ def index():
     if max_price:
         products = [p for p in products if p['price_from'] <= max_price]
     all_products = everything.get('products', [])
+    categories = [{**c, 'name': category_name(c.get('id'), c.get('name'))} for c in everything.get('categories', [])]
     hero = next((p for p in all_products if str(p['id']) == SITE['hero']), all_products[0] if all_products else None)
     # une photo par collection pour les portes d'entrée
     covers = {}
@@ -188,13 +216,13 @@ def index():
         covers.setdefault(p.get('category_id'), p.get('image_url'))
     return render_template('index.html', data=data, products=products, args=request.args, hero=hero,
                            rituals=rituals(all_products), covers=covers, filtered=filtered,
-                           categories=everything.get('categories', []), delivery=delivery_window())
+                           categories=categories, delivery=delivery_window())
 
 
 @app.route('/produit/<int:product_id>')
 def product(product_id):
     try:
-        p = api('GET', f'/products/{product_id}', params={'project': PROJECT})
+        p = eu_plugs_only(api('GET', f'/products/{product_id}', params={'project': PROJECT}))
     except ApiError:
         abort(404)
     all_products = shop().get('products', [])
@@ -219,7 +247,7 @@ def ritual(index):
     details = []
     for p in found['products']:
         try:
-            details.append(api('GET', f"/products/{p['id']}", params={'project': PROJECT}))
+            details.append(eu_plugs_only(api('GET', f"/products/{p['id']}", params={'project': PROJECT})))
         except ApiError:
             continue
     return render_template('ritual.html', ritual=found, details=details, delivery=delivery_window())
@@ -383,6 +411,32 @@ def newsletter():
         flash(f"Bienvenue ! Votre code -{r['discount']} % ({r['code']}) vient de vous être envoyé par e-mail. "
               "Il est déjà enregistré pour votre première commande.")
     return redirect(url_for('index') + '#newsletter')
+
+
+@app.route('/livraison-retours')
+def shipping_returns():
+    return render_template('shipping.html', delivery=delivery_window())
+
+
+@app.route('/robots.txt')
+def robots():
+    body = f"User-agent: *\nDisallow: /panier\nDisallow: /commande\nDisallow: /merci\nSitemap: {SITE['url']}/sitemap.xml\n"
+    return app.response_class(body, mimetype='text/plain')
+
+
+@app.route('/sitemap.xml')
+def sitemap():
+    try:
+        products = shop().get('products', [])
+        lots = rituals(products)
+    except ApiError:
+        products, lots = [], []
+    urls = [SITE['url'] + '/', SITE['url'] + '/livraison-retours']
+    urls += [f"{SITE['url']}/produit/{p['id']}" for p in products]
+    urls += [f"{SITE['url']}/{THEME['lot_slug']}/{r['index']}" for r in lots]
+    body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    body += ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n'
+    return app.response_class(body, mimetype='application/xml')
 
 
 @app.route('/health')

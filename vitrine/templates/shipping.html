@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Livraison et retours · {{ site.name }}{% endblock %}
+{% block description %}Délais, frais de livraison, suivi, droit de rétractation de 14 jours et remboursement.{% endblock %}
+{% block content %}
+<div class="wrap" style="max-width:760px;padding:56px 20px">
+  <p class="eyebrow">Aide</p>
+  <h1>Livraison et retours</h1>
+
+  <h2>Délais</h2>
+  <p>Nos produits partent de l'entrepôt de notre fournisseur, hors de l'Union européenne. Comptez {{ site.delivery|replace('-', ' à ') }} jours{% if delivery %}, soit une livraison {{ delivery }} pour une commande passée aujourd'hui{% endif %}. Le délai exact du mode de livraison choisi s'affiche avant le paiement.</p>
+  <p>Si le colis a plus de 7 jours de retard sur ce délai, vous pouvez demander l'annulation de la commande et son remboursement (article L216-6 du Code de la consommation).</p>
+
+  <h2>Frais et suivi</h2>
+  <p>{% if free_shipping %}La livraison est offerte en France métropolitaine dès {{ free_shipping|eur }} d'achat, pour les paniers éligibles (indiqué au choix de la livraison). {% endif %}Sinon, son prix dépend du mode choisi, du poids et du pays, et s'affiche avant le paiement. Vous recevez un numéro de suivi par e-mail dès l'expédition.</p>
+  <p>Pour une livraison hors de l'Union européenne, des droits de douane ou taxes locales peuvent être demandés par le pays de destination ; ils restent à votre charge.</p>
+
+  <h2>Changer d'avis : 14 jours</h2>
+  <p>Vous avez 14 jours après la réception pour vous rétracter, sans avoir à vous justifier.</p>
+  <ol>
+    <li>Écrivez à <a href="mailto:contact@multiproshop.com">contact@multiproshop.com</a> avec votre numéro de commande.</li>
+    <li>Nous vous indiquons l'adresse de retour.</li>
+    <li>Renvoyez le produit dans les 14 jours suivant votre message, non utilisé et dans son emballage d'origine.</li>
+  </ol>
+  <p>Les frais de retour sont à votre charge, sauf si le produit est défectueux ou ne correspond pas à la commande. Les produits descellés qui ne peuvent pas être renvoyés pour des raisons d'hygiène sont exclus.</p>
+
+  <h2>Remboursement</h2>
+  <p>Nous remboursons le prix des produits et les frais de livraison initiaux (sur la base du mode le moins cher) dans les 14 jours suivant votre rétractation, sur le moyen de paiement utilisé. Nous pouvons attendre la réception du produit, ou la preuve de son envoi, avant de rembourser.</p>
+
+  <h2>Qui s'en occupe</h2>
+  <p>{{ site.name }} est une boutique MultiProShop : la vente, le paiement, la livraison et le service client sont assurés par MultiProShop. Le détail figure dans les <a href="https://multiproshop.com/terms">conditions générales de vente</a>.</p>
+</div>
+{% endblock %}

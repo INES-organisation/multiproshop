@@ -79,6 +79,15 @@ Deux règles à connaître :
    - **vitrine** : le site appelle `/api/partner/catalogue?project=<code>` et envoie le jeton pour le port et les commandes. Le jeton se range dans INES › `/admin/integrations` sous `<PREFIXE>MPS_PARTNER_TOKEN`.
 5. **Passer l'état à « En ligne »**.
 
+## Mesure, conformité et pages d'aide (16/12/2026)
+
+- **Pixel Meta** : `VITRINE_META_PIXEL` (Sérénis : `META_PIXEL_SERENIS` dans `deploy/.env`), des chiffres seulement. Vide = aucun script Meta et aucune bannière. Renseigné = bannière « Refuser / Accepter » ; le pixel ne se charge qu'après « Accepter » (choix gardé dans le navigateur, lien « Cookies » du pied de page pour revenir dessus). Événements : PageView, ViewContent (fiche), InitiateCheckout (commande), Purchase (merci, si payé).
+- **Polices** : servies par Bunny Fonts (UE, sans journal d'IP) au lieu de Google Fonts, qui transmettait l'IP des visiteurs sans consentement.
+- **Pages** : `/livraison-retours` (délais, frais, rétractation 14 jours, remboursement, reprend les CGV MPS), `/robots.txt`, `/sitemap.xml` (accueil, produits, lots).
+- **Prises électriques** : quand un produit a une variante à prise UE, les variantes US, UK, AU… ne sont plus proposées (fiche et lots).
+- **Catégories** : `category_names` du thème renomme à l'affichage les catégories CJ qui ne parlent pas à la niche (id MPS → nom), sans toucher la base.
+- **Textes saisonniers** : `gift_note` du thème (« commandez avant le… ») à vider dès que la date ne tient plus.
+
 ## Connexion à INES (comme Sérénis)
 
 | Ce qu'apporte INES | Branchement | Pour un nouveau site |
