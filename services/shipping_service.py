@@ -15,6 +15,33 @@ CACHE_MAX_AGE_DAYS = 7
 # Taux de conversion USD → EUR (approximatif, à ajuster)
 USD_TO_EUR = 0.92
 
+# Boutiques (API partenaire) : les lignes lentes (« 12-20 j », « 12-50 j ») coûtent souvent quelques
+# centimes de moins qu'une ligne en 7-12 j. On ne les propose plus dès qu'une ligne plus rapide existe.
+SLOW_MAX_DAYS = 15
+# Préparation de la commande chez le fournisseur, ajoutée au transport dans le délai annoncé
+PROCESSING_DAYS = (1, 3)
+
+
+def method_days(m: Dict):
+    """(min, max) jours d'une méthode d'après « 7-12 », ou None"""
+    nums = [int(n) for n in str(m.get('delivery_time', '')).replace('–', '-').split('-') if n.strip().isdigit()]
+    return (min(nums), max(nums)) if nums else None
+
+
+def fast_methods(methods: List[Dict]) -> List[Dict]:
+    """Retire les lignes de plus de SLOW_MAX_DAYS jours quand une ligne plus rapide existe (ordre conservé)"""
+    fast = [m for m in methods if method_days(m) and method_days(m)[1] <= SLOW_MAX_DAYS]
+    return [m for m in methods if not method_days(m) or method_days(m)[1] <= SLOW_MAX_DAYS] if fast else methods
+
+
+def announced_days(methods: List[Dict]) -> Optional[str]:
+    """Délai à annoncer pour un produit : la ligne la moins chère parmi les rapides, préparation comprise"""
+    timed = [m for m in fast_methods(methods) if method_days(m)]
+    if not timed:
+        return None
+    lo, hi = method_days(min(timed, key=lambda m: float(m.get('price') or 0)))
+    return f'{lo + PROCESSING_DAYS[0]}-{hi + PROCESSING_DAYS[1]}'
+
 
 class ShippingService:
     """
