@@ -1,0 +1,164 @@
+{
+ "project": "soia",
+ "nom": "Soïa (soia.multiproshop.com)",
+ "angle": "Le soin à la maison, sans rendez-vous : outils et accessoires (visage, cheveux), jamais de cosmétiques (crème, sérum, patch). Aucun appareil à promesse médicale ou anti-âge (LED, microcourant, dermaroller).",
+ "autorises": [],
+ "groups": [
+  {
+   "name": "Visage",
+   "queries": [
+    {
+     "q": "rose quartz gua sha jade roller set",
+     "fr": "Gua sha et rouleau en quartz rose",
+     "db": [
+      "gua sha",
+      "rouleau de jade"
+     ],
+     "must": [
+      "gua sha|roller",
+      "quartz|jade|stone"
+     ]
+    },
+    {
+     "q": "ice roller face",
+     "fr": "Rouleau glacé pour le visage",
+     "db": [
+      "rouleau glacé"
+     ],
+     "must": [
+      "ice",
+      "roller"
+     ]
+    },
+    {
+     "q": "silicone facial cleansing brush manual",
+     "fr": "Brosse nettoyante en silicone",
+     "db": [
+      "brosse nettoyante"
+     ],
+     "must": [
+      "silicone",
+      "brush|cleans"
+     ]
+    },
+    {
+     "q": "makeup brush set vegan",
+     "fr": "Pinceaux de maquillage",
+     "db": [
+      "pinceaux%maquillage"
+     ],
+     "must": [
+      "makeup|cosmetic",
+      "brush"
+     ]
+    },
+    {
+     "q": "reusable makeup remover pads bamboo",
+     "fr": "Cotons démaquillants lavables",
+     "db": [
+      "démaquillant"
+     ],
+     "must": [
+      "makeup remover|remover pad"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cheveux",
+   "queries": [
+    {
+     "q": "satin scrunchies set",
+     "fr": "Chouchous en satin (lot)",
+     "db": [
+      "chouchou"
+     ],
+     "must": [
+      "scrunch"
+     ]
+    },
+    {
+     "q": "satin pillowcase",
+     "fr": "Taie d'oreiller en satin",
+     "db": [
+      "taie%satin"
+     ],
+     "must": [
+      "satin|silk",
+      "pillowcase|pillow case"
+     ]
+    },
+    {
+     "q": "detangling brush wet hair",
+     "fr": "Brosse démêlante",
+     "db": [
+      "brosse démêlante"
+     ],
+     "must": [
+      "detangl",
+      "brush"
+     ]
+    },
+    {
+     "q": "microfiber hair towel wrap",
+     "fr": "Serviette microfibre pour cheveux",
+     "db": [
+      "serviette%cheveux"
+     ],
+     "must": [
+      "hair",
+      "towel|wrap"
+     ]
+    },
+    {
+     "q": "wooden wide tooth comb",
+     "fr": "Peigne en bois",
+     "db": [
+      "peigne"
+     ],
+     "must": [
+      "comb"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Accessoires",
+   "queries": [
+    {
+     "q": "led makeup mirror rechargeable",
+     "fr": "Miroir maquillage LED rechargeable",
+     "db": [
+      "miroir%led",
+      "miroir grossissant"
+     ],
+     "must": [
+      "mirror",
+      "led|light"
+     ]
+    },
+    {
+     "q": "spa headband terry",
+     "fr": "Bandeau de soin",
+     "db": [
+      "bandeau"
+     ],
+     "must": [
+      "headband"
+     ]
+    },
+    {
+     "q": "toiletry bag travel organizer women",
+     "fr": "Trousse de toilette",
+     "db": [
+      "trousse de toilette"
+     ],
+     "must": [
+      "toiletry|cosmetic|makeup",
+      "bag|pouch"
+     ]
+    }
+   ]
+  }
+ ]
+}

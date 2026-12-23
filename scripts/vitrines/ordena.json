@@ -1,0 +1,190 @@
+{
+ "project": "ordena",
+ "nom": "Ordena (ordena.multiproshop.com)",
+ "angle": "Une maison rangée en un week-end : rangement pièce par pièce, souvent sans perçage, vendu par kits. Pas de meuble lourd ni encombrant (port vers La Réunion).",
+ "autorises": [
+  "food storage",
+  "food container"
+ ],
+ "groups": [
+  {
+   "name": "Tiroirs et placards",
+   "queries": [
+    {
+     "q": "adjustable drawer dividers",
+     "fr": "Séparateurs de tiroir ajustables",
+     "db": [
+      "séparateur%tiroir"
+     ],
+     "must": [
+      "drawer",
+      "divider|organizer"
+     ]
+    },
+    {
+     "q": "foldable under bed storage bag",
+     "fr": "Housses de rangement sous le lit",
+     "db": [
+      "sous le lit",
+      "sous-lit"
+     ],
+     "must": [
+      "under bed|underbed",
+      "storage"
+     ]
+    },
+    {
+     "q": "vacuum storage bags hand pump",
+     "fr": "Sacs sous vide avec pompe",
+     "db": [
+      "sous vide"
+     ],
+     "must": [
+      "vacuum",
+      "bag"
+     ]
+    },
+    {
+     "q": "closet organizer hanging shelves",
+     "fr": "Étagère suspendue de placard",
+     "db": [
+      "étagère suspendue",
+      "rangement%placard"
+     ],
+     "must": [
+      "closet|wardrobe",
+      "organizer|shelf"
+     ]
+    },
+    {
+     "q": "stackable shoe box clear",
+     "fr": "Boîtes à chaussures empilables",
+     "db": [
+      "boîte%chaussures"
+     ],
+     "must": [
+      "shoe",
+      "box|storage"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cuisine et frigo",
+   "queries": [
+    {
+     "q": "fridge organizer bins clear set",
+     "fr": "Bacs de frigo transparents (lot)",
+     "db": [
+      "frigo%organis",
+      "bac%frigo",
+      "réfrigérateur"
+     ],
+     "must": [
+      "fridge|refrigerator",
+      "organizer|bin|box"
+     ]
+    },
+    {
+     "q": "spice rack organizer cabinet",
+     "fr": "Range-épices",
+     "db": [
+      "range-épices",
+      "épices"
+     ],
+     "must": [
+      "spice",
+      "rack|organizer"
+     ]
+    },
+    {
+     "q": "under sink organizer two tier",
+     "fr": "Étagère sous évier",
+     "db": [
+      "sous évier"
+     ],
+     "must": [
+      "under sink"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Salle de bain",
+   "queries": [
+    {
+     "q": "shower caddy corner shelf no drilling",
+     "fr": "Étagère d'angle de douche sans perçage",
+     "db": [
+      "étagère%douche"
+     ],
+     "must": [
+      "shower|bathroom",
+      "shelf|caddy|rack"
+     ]
+    },
+    {
+     "q": "adhesive wall hooks heavy duty",
+     "fr": "Crochets adhésifs",
+     "db": [
+      "crochet%adhésif"
+     ],
+     "must": [
+      "hook",
+      "adhesive|sticky|self"
+     ]
+    },
+    {
+     "q": "makeup organizer acrylic",
+     "fr": "Organiseur de maquillage",
+     "db": [
+      "organiseur%maquillage"
+     ],
+     "must": [
+      "makeup|cosmetic",
+      "organizer"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bureau et câbles",
+   "queries": [
+    {
+     "q": "cable management box",
+     "fr": "Boîte cache-multiprise",
+     "db": [
+      "cache%câble",
+      "multiprise"
+     ],
+     "must": [
+      "cable",
+      "box|management"
+     ]
+    },
+    {
+     "q": "label maker machine portable",
+     "fr": "Étiqueteuse et étiquettes",
+     "db": [
+      "étiqueteuse"
+     ],
+     "must": [
+      "label",
+      "maker|printer"
+     ]
+    },
+    {
+     "q": "desk organizer drawer",
+     "fr": "Organiseur de bureau",
+     "db": [
+      "organiseur de bureau"
+     ],
+     "must": [
+      "desk",
+      "organizer"
+     ]
+    }
+   ]
+  }
+ ]
+}

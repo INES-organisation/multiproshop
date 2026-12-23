@@ -23,6 +23,26 @@ x-app: &app
       max-size: "10m"
       max-file: "3"
 
+x-boutique: &boutique
+  image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+  command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+  depends_on:
+    - multiproshop-web
+  networks:
+    - ines
+  restart: unless-stopped
+  mem_limit: 128m
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+
 services:
   multiproshop-web:
     <<: *app
@@ -88,41 +108,23 @@ services:
 
   # Boutiques de niche (thèmes dans vitrine/themes.py), prêtes mais arrêtées : chacune a son profil
   # Compose et ne démarre que lorsque son code est dans COMPOSE_PROFILES de deploy/.env (ex.
-  # COMPOSE_PROFILES=recovia,horane), avec PARTNER_TOKEN_<CODE> et <CODE>_SECRET_KEY.
-  # Étapes complètes : docs/LANCER_UNE_BOUTIQUE.md.
-  recovia-web:
-    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
-    container_name: recovia-web
-    profiles: ["recovia"]
-    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+  # COMPOSE_PROFILES=kinova,horane), avec PARTNER_TOKEN_<CODE> et <CODE>_SECRET_KEY.
+  # Réglages communs dans x-boutique (haut du fichier). Étapes complètes : docs/LANCER_UNE_BOUTIQUE.md.
+  kinova-web:
+    <<: *boutique
+    container_name: kinova-web
+    profiles: ["kinova"]
     environment:
-      - VITRINE_PROJECT=recovia
-      - VITRINE_NAME=Recovia
-      - VITRINE_URL=https://recovia.multiproshop.com
+      - VITRINE_PROJECT=kinova
+      - VITRINE_NAME=Kinova
+      - VITRINE_URL=https://kinova.multiproshop.com
       - MPS_API=http://multiproshop-web:8000/api/partner
-      - VITRINE_TOKEN=${PARTNER_TOKEN_RECOVIA:-}
-      - SECRET_KEY=${RECOVIA_SECRET_KEY:-}
-    depends_on:
-      - multiproshop-web
-    networks:
-      - ines
-    restart: unless-stopped
-    mem_limit: 128m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+      - VITRINE_TOKEN=${PARTNER_TOKEN_KINOVA:-}
+      - SECRET_KEY=${KINOVA_SECRET_KEY:-}
   horane-web:
-    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    <<: *boutique
     container_name: horane-web
     profiles: ["horane"]
-    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
     environment:
       - VITRINE_PROJECT=horane
       - VITRINE_NAME=Horane
@@ -130,83 +132,32 @@ services:
       - MPS_API=http://multiproshop-web:8000/api/partner
       - VITRINE_TOKEN=${PARTNER_TOKEN_HORANE:-}
       - SECRET_KEY=${HORANE_SECRET_KEY:-}
-    depends_on:
-      - multiproshop-web
-    networks:
-      - ines
-    restart: unless-stopped
-    mem_limit: 128m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-  nuvoa-web:
-    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
-    container_name: nuvoa-web
-    profiles: ["nuvoa"]
-    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+  palto-web:
+    <<: *boutique
+    container_name: palto-web
+    profiles: ["palto"]
     environment:
-      - VITRINE_PROJECT=nuvoa
-      - VITRINE_NAME=Nuvoa
-      - VITRINE_URL=https://nuvoa.multiproshop.com
+      - VITRINE_PROJECT=palto
+      - VITRINE_NAME=Palto
+      - VITRINE_URL=https://palto.multiproshop.com
       - MPS_API=http://multiproshop-web:8000/api/partner
-      - VITRINE_TOKEN=${PARTNER_TOKEN_NUVOA:-}
-      - SECRET_KEY=${NUVOA_SECRET_KEY:-}
-    depends_on:
-      - multiproshop-web
-    networks:
-      - ines
-    restart: unless-stopped
-    mem_limit: 128m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-  patto-web:
-    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
-    container_name: patto-web
-    profiles: ["patto"]
-    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
+      - VITRINE_TOKEN=${PARTNER_TOKEN_PALTO:-}
+      - SECRET_KEY=${PALTO_SECRET_KEY:-}
+  felyo-web:
+    <<: *boutique
+    container_name: felyo-web
+    profiles: ["felyo"]
     environment:
-      - VITRINE_PROJECT=patto
-      - VITRINE_NAME=Patto
-      - VITRINE_URL=https://patto.multiproshop.com
+      - VITRINE_PROJECT=felyo
+      - VITRINE_NAME=Félyo
+      - VITRINE_URL=https://felyo.multiproshop.com
       - MPS_API=http://multiproshop-web:8000/api/partner
-      - VITRINE_TOKEN=${PARTNER_TOKEN_PATTO:-}
-      - SECRET_KEY=${PATTO_SECRET_KEY:-}
-    depends_on:
-      - multiproshop-web
-    networks:
-      - ines
-    restart: unless-stopped
-    mem_limit: 128m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+      - VITRINE_TOKEN=${PARTNER_TOKEN_FELYO:-}
+      - SECRET_KEY=${FELYO_SECRET_KEY:-}
   odysa-web:
-    image: multiproshop-web:${MULTIPROSHOP_IMAGE_TAG:-latest}
+    <<: *boutique
     container_name: odysa-web
     profiles: ["odysa"]
-    command: gunicorn vitrine.app:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 60 --access-logfile -
     environment:
       - VITRINE_PROJECT=odysa
       - VITRINE_NAME=Odysa
@@ -214,22 +165,94 @@ services:
       - MPS_API=http://multiproshop-web:8000/api/partner
       - VITRINE_TOKEN=${PARTNER_TOKEN_ODYSA:-}
       - SECRET_KEY=${ODYSA_SECRET_KEY:-}
-    depends_on:
-      - multiproshop-web
-    networks:
-      - ines
-    restart: unless-stopped
-    mem_limit: 128m
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+  orvane-web:
+    <<: *boutique
+    container_name: orvane-web
+    profiles: ["orvane"]
+    environment:
+      - VITRINE_PROJECT=orvane
+      - VITRINE_NAME=Orvane
+      - VITRINE_URL=https://orvane.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_ORVANE:-}
+      - SECRET_KEY=${ORVANE_SECRET_KEY:-}
+  tablia-web:
+    <<: *boutique
+    container_name: tablia-web
+    profiles: ["tablia"]
+    environment:
+      - VITRINE_PROJECT=tablia
+      - VITRINE_NAME=Tablia
+      - VITRINE_URL=https://tablia.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_TABLIA:-}
+      - SECRET_KEY=${TABLIA_SECRET_KEY:-}
+  ordena-web:
+    <<: *boutique
+    container_name: ordena-web
+    profiles: ["ordena"]
+    environment:
+      - VITRINE_PROJECT=ordena
+      - VITRINE_NAME=Ordena
+      - VITRINE_URL=https://ordena.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_ORDENA:-}
+      - SECRET_KEY=${ORDENA_SECRET_KEY:-}
+  signea-web:
+    <<: *boutique
+    container_name: signea-web
+    profiles: ["signea"]
+    environment:
+      - VITRINE_PROJECT=signea
+      - VITRINE_NAME=Signéa
+      - VITRINE_URL=https://signea.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_SIGNEA:-}
+      - SECRET_KEY=${SIGNEA_SECRET_KEY:-}
+  soia-web:
+    <<: *boutique
+    container_name: soia-web
+    profiles: ["soia"]
+    environment:
+      - VITRINE_PROJECT=soia
+      - VITRINE_NAME=Soïa
+      - VITRINE_URL=https://soia.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_SOIA:-}
+      - SECRET_KEY=${SOIA_SECRET_KEY:-}
+  altika-web:
+    <<: *boutique
+    container_name: altika-web
+    profiles: ["altika"]
+    environment:
+      - VITRINE_PROJECT=altika
+      - VITRINE_NAME=Altika
+      - VITRINE_URL=https://altika.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_ALTIKA:-}
+      - SECRET_KEY=${ALTIKA_SECRET_KEY:-}
+  verdea-web:
+    <<: *boutique
+    container_name: verdea-web
+    profiles: ["verdea"]
+    environment:
+      - VITRINE_PROJECT=verdea
+      - VITRINE_NAME=Verdéa
+      - VITRINE_URL=https://verdea.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_VERDEA:-}
+      - SECRET_KEY=${VERDEA_SECRET_KEY:-}
+  arenza-web:
+    <<: *boutique
+    container_name: arenza-web
+    profiles: ["arenza"]
+    environment:
+      - VITRINE_PROJECT=arenza
+      - VITRINE_NAME=Arenza
+      - VITRINE_URL=https://arenza.multiproshop.com
+      - MPS_API=http://multiproshop-web:8000/api/partner
+      - VITRINE_TOKEN=${PARTNER_TOKEN_ARENZA:-}
+      - SECRET_KEY=${ARENZA_SECRET_KEY:-}
 
 volumes:
   multiproshop-uploads:

@@ -21,7 +21,8 @@ from routes.admin import admin_bp, admin_required
 SLUG = re.compile(r'^[a-z0-9-]{2,30}$')
 COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
 DELIVERY = re.compile(r'^\d{1,2}-\d{1,2}$')
-PREPARED = {'recovia', 'horane', 'nuvoa', 'patto', 'odysa'}  # service déjà dans docker-compose.yml
+PREPARED = {'kinova', 'horane', 'palto', 'felyo', 'odysa',  # service déjà dans docker-compose.yml
+            'orvane', 'tablia', 'ordena', 'signea', 'soia', 'altika', 'verdea', 'arenza'}
 RESERVED = {'ines', 'multiproshop', 'mps'}  # jetons et chiffres déjà pris par INES et MPS
 
 

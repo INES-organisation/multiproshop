@@ -1,0 +1,186 @@
+{
+ "project": "orvane",
+ "nom": "Orvane (orvane.multiproshop.com)",
+ "angle": "Le bijou de tous les jours qui ne noircit pas : acier inoxydable 316L doré à l'or fin (PVD), hypoallergénique, gamme femme d'abord. Bagues ajustables seulement (pas de taille), aucun design copié d'une marque, pas de bijou fantaisie en laiton.",
+ "autorises": [],
+ "groups": [
+  {
+   "name": "Colliers",
+   "queries": [
+    {
+     "q": "stainless steel initial letter necklace gold",
+     "fr": "Collier initiale en acier doré",
+     "db": [
+      "collier%initiale"
+     ],
+     "must": [
+      "necklace",
+      "initial|letter"
+     ]
+    },
+    {
+     "q": "stainless steel dainty chain necklace 18k gold plated",
+     "fr": "Chaîne fine en acier doré",
+     "db": [
+      "collier%chaîne",
+      "chaine fine"
+     ],
+     "must": [
+      "necklace",
+      "stainless|steel|titanium"
+     ]
+    },
+    {
+     "q": "freshwater pearl necklace stainless steel",
+     "fr": "Collier perles d'eau douce",
+     "db": [
+      "collier%perle"
+     ],
+     "must": [
+      "pearl",
+      "necklace"
+     ]
+    },
+    {
+     "q": "stainless steel layered necklace set",
+     "fr": "Colliers à superposer (lot)",
+     "db": [
+      "colliers%superpos"
+     ],
+     "must": [
+      "necklace",
+      "layer|set"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Oreilles",
+   "queries": [
+    {
+     "q": "chunky gold hoop earrings stainless steel",
+     "fr": "Créoles épaisses dorées",
+     "db": [
+      "créoles",
+      "creoles"
+     ],
+     "must": [
+      "hoop",
+      "earring"
+     ]
+    },
+    {
+     "q": "stainless steel stud earrings set",
+     "fr": "Puces d'oreilles (lot)",
+     "db": [
+      "puces d%oreilles"
+     ],
+     "must": [
+      "stud",
+      "earring"
+     ]
+    },
+    {
+     "q": "huggie earrings stainless steel gold",
+     "fr": "Petites créoles « huggie »",
+     "db": [
+      "huggie"
+     ],
+     "must": [
+      "huggie|hoop",
+      "earring"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bagues et bracelets",
+   "queries": [
+    {
+     "q": "adjustable open ring stainless steel gold",
+     "fr": "Bague ajustable dorée",
+     "db": [
+      "bague ajustable"
+     ],
+     "must": [
+      "ring",
+      "adjustable|open"
+     ]
+    },
+    {
+     "q": "stainless steel bangle bracelet gold",
+     "fr": "Bracelet jonc doré",
+     "db": [
+      "bracelet jonc",
+      "jonc"
+     ],
+     "must": [
+      "bangle|cuff"
+     ]
+    },
+    {
+     "q": "dainty chain bracelet stainless steel",
+     "fr": "Bracelet chaîne fine",
+     "db": [
+      "bracelet%chaîne"
+     ],
+     "must": [
+      "bracelet",
+      "chain"
+     ]
+    },
+    {
+     "q": "stainless steel anklet gold",
+     "fr": "Chaîne de cheville",
+     "db": [
+      "chaîne de cheville",
+      "chevillère"
+     ],
+     "must": [
+      "anklet"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Écrins et rangement",
+   "queries": [
+    {
+     "q": "jewelry gift box velvet",
+     "fr": "Écrin cadeau",
+     "db": [
+      "écrin",
+      "boîte à bijoux"
+     ],
+     "must": [
+      "jewelry|jewellery",
+      "box"
+     ]
+    },
+    {
+     "q": "travel jewelry case portable organizer",
+     "fr": "Pochette à bijoux de voyage",
+     "db": [
+      "pochette%bijoux",
+      "étui%bijoux"
+     ],
+     "must": [
+      "jewelry|jewellery",
+      "case|organizer|bag"
+     ]
+    },
+    {
+     "q": "jewelry polishing cloth",
+     "fr": "Chiffon d'entretien des bijoux",
+     "db": [
+      "chiffon%bijoux"
+     ],
+     "must": [
+      "polish",
+      "cloth"
+     ]
+    }
+   ]
+  }
+ ]
+}

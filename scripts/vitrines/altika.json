@@ -1,0 +1,161 @@
+{
+ "project": "altika",
+ "nom": "Altika (altika.multiproshop.com)",
+ "angle": "Partir léger : randonnée, bivouac et journées dehors. Matériel léger et compact, sans gaz ni lame, batteries de faible puissance seulement (livrable à La Réunion, où l'on randonne toute l'année).",
+ "autorises": [],
+ "groups": [
+  {
+   "name": "Lumière et eau",
+   "queries": [
+    {
+     "q": "rechargeable headlamp usb lightweight",
+     "fr": "Lampe frontale rechargeable",
+     "db": [
+      "lampe frontale"
+     ],
+     "must": [
+      "headlamp|head lamp|headlight"
+     ]
+    },
+    {
+     "q": "water filter bottle hiking",
+     "fr": "Gourde filtrante",
+     "db": [
+      "gourde filtrante"
+     ],
+     "must": [
+      "filter",
+      "bottle"
+     ]
+    },
+    {
+     "q": "collapsible water bottle silicone",
+     "fr": "Gourde pliable",
+     "db": [
+      "gourde pliable"
+     ],
+     "must": [
+      "collapsible|foldable",
+      "bottle"
+     ]
+    },
+    {
+     "q": "solar camping lantern collapsible",
+     "fr": "Lanterne solaire pliable",
+     "db": [
+      "lanterne"
+     ],
+     "must": [
+      "lantern"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Bivouac",
+   "queries": [
+    {
+     "q": "ultralight camping hammock with straps",
+     "fr": "Hamac ultraléger avec sangles",
+     "db": [
+      "hamac"
+     ],
+     "must": [
+      "hammock"
+     ]
+    },
+    {
+     "q": "inflatable sleeping pad ultralight",
+     "fr": "Matelas gonflable ultraléger",
+     "db": [
+      "matelas gonflable"
+     ],
+     "must": [
+      "sleeping pad|camping mat|air mat"
+     ]
+    },
+    {
+     "q": "emergency blanket survival",
+     "fr": "Couverture de survie",
+     "db": [
+      "couverture de survie"
+     ],
+     "must": [
+      "emergency|survival",
+      "blanket"
+     ]
+    },
+    {
+     "q": "inflatable camping pillow",
+     "fr": "Oreiller gonflable de camping",
+     "db": [
+      "oreiller gonflable"
+     ],
+     "must": [
+      "inflatable",
+      "pillow"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Sac et marche",
+   "queries": [
+    {
+     "q": "waterproof dry bag 10l 20l",
+     "fr": "Sac étanche",
+     "db": [
+      "sac étanche"
+     ],
+     "must": [
+      "dry bag|waterproof bag"
+     ]
+    },
+    {
+     "q": "foldable trekking poles aluminum pair",
+     "fr": "Bâtons de marche pliables",
+     "db": [
+      "bâtons de marche",
+      "batons de marche"
+     ],
+     "must": [
+      "trekking|hiking",
+      "pole"
+     ]
+    },
+    {
+     "q": "quick dry microfiber towel travel",
+     "fr": "Serviette microfibre séchage rapide",
+     "db": [
+      "serviette microfibre"
+     ],
+     "must": [
+      "microfiber|quick dry",
+      "towel"
+     ]
+    },
+    {
+     "q": "waterproof phone pouch lanyard",
+     "fr": "Pochette étanche pour téléphone",
+     "db": [
+      "pochette étanche"
+     ],
+     "must": [
+      "waterproof",
+      "phone"
+     ]
+    },
+    {
+     "q": "hiking first aid kit compact",
+     "fr": "Trousse de secours compacte",
+     "db": [
+      "trousse de secours"
+     ],
+     "must": [
+      "first aid"
+     ]
+    }
+   ]
+  }
+ ]
+}

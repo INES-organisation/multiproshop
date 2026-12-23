@@ -206,8 +206,8 @@ THEMES = {
         ],
     },
 
-    'recovia': {
-        'name': 'Recovia',
+    'kinova': {
+        'name': 'Kinova',
         'tagline': 'Récupération, posture et mobilité à la maison',
         'color': '#2bb38a',
         'fonts_href': 'https://fonts.bunny.net/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap',
@@ -277,8 +277,8 @@ THEMES = {
         ],
     },
 
-    'nuvoa': {
-        'name': 'Nuvoa',
+    'palto': {
+        'name': 'Palto',
         'tagline': 'Le confort, en grand',
         'color': '#7a8450',
         'fonts_href': 'https://fonts.bunny.net/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap',
@@ -349,9 +349,9 @@ THEMES = {
         ],
     },
 
-    'patto': {
-        'name': 'Patto',
-        'tagline': 'Des accessoires malins pour chats heureux',
+    'felyo': {
+        'name': 'Félyo',
+        'tagline': 'Pour vos petits félins, et tous vos animaux',
         'color': '#c8643b',
         'fonts_href': 'https://fonts.bunny.net/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
         'serif': '"Fredoka",system-ui,sans-serif',
@@ -366,7 +366,7 @@ THEMES = {
         },
         'radius': '22px',
         'hero_style': 'light',
-        'topbar_extra': 'Pensé pour les chats',
+        'topbar_extra': 'Pensé pour les chats et leurs amis',
         'product_extra': [
             ('Sécurité', "Surveillez votre animal quand il découvre un nouvel accessoire. Rangez les jouets à plumes ou à "
              "ficelle après le jeu et remplacez un jouet abîmé."),
@@ -383,7 +383,7 @@ THEMES = {
         'lots_anchor': 'kits',
         'lot_slug': 'kit',
         'lot_word': 'le kit',
-        'hero_eyebrow': 'Pour les chats (et leurs humains)',
+        'hero_eyebrow': 'Pour les petits félins (et tous les animaux de la maison)',
         'hero_title': 'Un chat heureux, un canapé intact.',
         'hero_lead': ('Une fontaine qui donne envie de boire, un griffoir plus tentant que le canapé, une brosse qui '
                       'retient les poils : {name} choisit des accessoires beaux et qui règlent de vrais petits problèmes.'),
@@ -480,6 +480,576 @@ THEMES = {
             ('Vos produits respectent-ils les dimensions cabine ?',
              "Les cubes et pochettes se glissent dans tous les bagages cabine. Les dimensions exactes sont sur chaque "
              "fiche : vérifiez celles autorisées par votre compagnie, elles changent de l'une à l'autre."),
+        ],
+    },
+    # Boutiques validées le 23/12/2026 (étude « Boutiques de niche potentielles ») : thème et service
+    # <code>-web prêts ; produits à sélectionner avec scripts/vitrines/<code>.json.
+    'orvane': {
+        'name': 'Orvane',
+        'tagline': 'Le bijou de tous les jours, qui ne noircit pas',
+        'color': '#a8813f',
+        'fonts_href': ('https://fonts.bunny.net/css2?family=Bodoni+Moda:wght@500;600'
+                       '&family=Inter:wght@400;500;600&display=swap'),
+        'serif': '"Bodoni Moda",Georgia,"Times New Roman",serif',
+        'palette': {
+            'night': '#2c352f', 'night-2': '#3b463f', 'dawn-soft': '#efe2c8', 'sand': '#faf6ef', 'sand-2': '#f0e9dc',
+            'ink': '#24292a', 'muted': '#676b66', 'card': '#fff', 'line': '#e8e0d0', 'ok': '#4f7a5a',
+            'dawn-hover': '#8f6d33', 'glow': 'rgba(168,129,63,.7)', 'glow-soft': 'rgba(168,129,63,.32)',
+            'header-bg': 'rgba(250,246,239,.92)', 'shadow-ink': 'rgba(44,53,47,.2)',
+            'on-dark': '#dcdfd8', 'on-dark-2': '#cfd3cb', 'on-dark-3': '#e6e8e2', 'footer-text': '#a9afa6',
+            'hero-bg': 'linear-gradient(160deg,#252d28 0%,#3b463f 60%,#8a7a55 100%)',
+            'hero-glow': 'rgba(239,226,200,.4)',
+        },
+        'radius': '3px',
+        'btn_radius': '2px',
+        'card_ratio': '4/5',
+        'hero_style': 'light',
+        'topbar_extra': 'Acier inoxydable, hypoallergénique',
+        'product_extra': [
+            ('Matière', "Acier inoxydable 316L, doré à l'or fin pour les modèles dorés : il ne noircit pas et ne "
+             "laisse pas de trace verte sur la peau. La composition exacte est dans la description."),
+            ('Entretien', "Retirez vos bijoux pour la piscine et la mer. Essuyez-les avec un chiffon doux et rangez-les "
+             "à part, dans leur pochette, pour éviter les rayures."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="8" '
+                 'fill="{night}"/><circle cx="32" cy="34" r="14" fill="none" stroke="{color}" stroke-width="3.5"/>'
+                 '<path d="M26 18l6-6 6 6-6 6z" fill="#faf6ef"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' "
+                    "fill='#2c352f'/><circle cx='32' cy='34' r='14' fill='none' stroke='#a8813f' stroke-width='4.5'/>"
+                    "<path d='M26 18l6-6 6 6-6 6z' fill='#faf6ef'/></svg>"),
+        'nav_lots': 'Écrins',
+        'lots_anchor': 'ecrins',
+        'lot_slug': 'ecrin',
+        'lot_word': "l'écrin",
+        'hero_eyebrow': 'Bijoux en acier · dorés à l\'or fin · prêts à offrir',
+        'hero_title': 'Le bijou que vous ne quittez plus.',
+        'hero_lead': ('Des créoles, des chaînes fines et des initiales qui se portent tous les jours, sous la douche '
+                      'comme au bureau. {name} choisit l\'acier inoxydable : il brille longtemps et ne noircit pas.'),
+        'hero_cta': 'Découvrir le bijou',
+        'moments_title': 'Trouvez votre style',
+        'lots_eyebrow': 'Les écrins',
+        'lots_title': 'Des bijoux qui vont ensemble',
+        'lots_text': 'Des pièces pensées pour se superposer. Vous choisissez les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Écrin',
+        'lot_button': "Ajouter l'écrin au panier",
+        'lot_added': "L'écrin est dans votre panier",
+        'lots_cta': 'Découvrir les écrins',
+        'related_title': 'À porter avec',
+        'story': {
+            'eyebrow': 'Pourquoi {name}',
+            'title': 'Briller longtemps, sans y penser',
+            'text': "Un bijou de tous les jours doit supporter la vraie vie : l'eau, le parfum, les journées longues.",
+            'steps': [
+                ("L'acier plutôt que le laiton", "L'acier inoxydable 316L ne s'oxyde pas et convient aux peaux sensibles."),
+                ('Un doré qui tient', "Le doré est déposé à l'or fin sous vide (PVD), bien plus résistant qu'un simple placage."),
+                ('Superposer sans se tromper', 'Nos pièces sont pensées pour se porter ensemble : deux chaînes, trois créoles, une initiale.'),
+            ],
+        },
+        'newsletter_text': 'Recevez nos nouveautés, nos idées cadeaux et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': "Des bijoux en acier inoxydable, dorés à l'or fin, à porter tous les jours.",
+        'gift_note': '',
+        'faq_extra': [
+            ('Mes bijoux vont-ils noircir ?',
+             "Non : l'acier inoxydable ne s'oxyde pas comme le laiton ou l'argent. Évitez seulement le chlore de la "
+             "piscine et les produits abrasifs, qui peuvent ternir le doré avec le temps."),
+            ('Puis-je les porter si ma peau est sensible ?',
+             "L'acier 316L est celui des bijoux de piercing : il convient à la plupart des peaux sensibles. Chaque "
+             "fiche indique la matière exacte."),
+            ('Quelle taille de bague choisir ?',
+             "Nos bagues sont ajustables : elles s'ouvrent légèrement pour s'adapter à votre doigt, sans outil."),
+        ],
+    },
+
+    'tablia': {
+        'name': 'Tablia',
+        'tagline': 'Le café du dimanche, tous les jours',
+        'color': '#8a5a3b',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Young+Serif&family=Inter:wght@400;500;600&display=swap',
+        'serif': '"Young Serif",Georgia,serif',
+        'palette': {
+            'night': '#2a201b', 'night-2': '#3a2d26', 'dawn-soft': '#ecd9c6', 'sand': '#f8f3ec', 'sand-2': '#eee5d8',
+            'ink': '#271f1a', 'muted': '#6d625a', 'card': '#fffdf9', 'line': '#e7dccd', 'ok': '#5d7a45',
+            'dawn-hover': '#744a30', 'glow': 'rgba(138,90,59,.65)', 'glow-soft': 'rgba(138,90,59,.3)',
+            'header-bg': 'rgba(248,243,236,.92)', 'shadow-ink': 'rgba(42,32,27,.22)',
+            'on-dark': '#e0d6cc', 'on-dark-2': '#d2c6ba', 'on-dark-3': '#e9e1d8', 'footer-text': '#b1a497',
+            'hero-bg': 'linear-gradient(160deg,#1f1814 0%,#3a2d26 55%,#8a5a3b 100%)',
+            'hero-glow': 'rgba(236,217,198,.35)',
+        },
+        'radius': '16px',
+        'btn_radius': '99px',
+        'topbar_extra': 'Café, thé et apéro maison',
+        'product_extra': [
+            ('Contact alimentaire', "Les pièces en contact avec les aliments ou les boissons sont prévues pour cet usage. "
+             "Lavez-les avant la première utilisation ; la description précise si elles passent au lave-vaisselle."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" '
+                 'fill="{night}"/><path d="M16 26h26v10a13 13 0 0 1-26 0z" fill="#f8f3ec"/><path d="M42 29h4a5 5 0 0 1 0 10h-4" '
+                 'fill="none" stroke="#f8f3ec" stroke-width="3.5"/><path d="M24 12c-3 4 3 6 0 10M33 12c-3 4 3 6 0 10" '
+                 'fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' "
+                    "fill='#2a201b'/><path d='M16 26h26v10a13 13 0 0 1-26 0z' fill='#f8f3ec'/><path d='M42 29h4a5 5 0 0 1 0 10h-4' "
+                    "fill='none' stroke='#f8f3ec' stroke-width='4'/></svg>"),
+        'nav_lots': 'Coffrets',
+        'lots_anchor': 'coffrets',
+        'lot_slug': 'coffret',
+        'lot_word': 'le coffret',
+        'hero_eyebrow': 'Café, thé et art de recevoir',
+        'hero_title': 'Un vrai bon café, à la maison.',
+        'hero_lead': ('Un moulin qui sent le grain frais, une mousse de lait en dix secondes, une planche pour '
+                      'l\'apéro : {name} réunit les objets qui donnent envie de prendre son temps, et de recevoir.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'Que voulez-vous préparer ?',
+        'lots_eyebrow': 'Les coffrets',
+        'lots_title': 'Tout pour bien commencer',
+        'lots_text': 'Des objets pensés pour aller ensemble. Vous choisissez les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Coffret',
+        'lot_button': 'Ajouter le coffret au panier',
+        'lot_added': 'Le coffret est dans votre panier',
+        'lots_cta': 'Découvrir les coffrets',
+        'related_title': 'Pour aller avec',
+        'story': {
+            'eyebrow': 'La méthode {name}',
+            'title': 'Trois gestes pour un meilleur café',
+            'text': "Pas besoin d'une machine à mille euros. Le goût se joue surtout sur la fraîcheur et la mesure.",
+            'steps': [
+                ('Moudre au dernier moment', 'Un café moulu juste avant garde ses arômes ; un moulin manuel suffit.'),
+                ('Peser plutôt que deviner', 'Environ 15 g de café pour 250 ml d\'eau : une balance avec minuteur rend chaque tasse régulière.'),
+                ("Soigner l'eau", "Une eau à 92-96 °C, versée lentement en cercles, fait toute la différence en filtre."),
+            ],
+        },
+        'newsletter_text': 'Recevez nos recettes, nos idées pour recevoir et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': "Des objets pour le café, le thé et l'apéro, choisis pour bien recevoir à la maison.",
+        'gift_note': 'Pour un cadeau de Noël, tenez compte de ce délai et commandez avant fin novembre.',
+        'faq_extra': [
+            ('Les produits passent-ils au lave-vaisselle ?',
+             "Cela dépend de la matière : verre et inox en général oui, bois et moulins non. Chaque fiche le précise."),
+            ('Quelle garantie ?',
+             "Comme tout achat en France, vous bénéficiez de la garantie légale de conformité de deux ans. "
+             "En cas de souci, écrivez-nous avec votre numéro de commande."),
+        ],
+    },
+
+    'ordena': {
+        'name': 'Ordena',
+        'tagline': 'Une maison rangée en un week-end',
+        'color': '#3f7f8c',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
+        'serif': '"Outfit",system-ui,sans-serif',
+        'palette': {
+            'night': '#263238', 'night-2': '#34434a', 'dawn-soft': '#d6eaee', 'sand': '#f7f6f3', 'sand-2': '#ecebe5',
+            'ink': '#222a2e', 'muted': '#5f6a6f', 'card': '#fff', 'line': '#e2e1da', 'ok': '#3f7d5a',
+            'dawn-hover': '#336a75', 'glow': 'rgba(63,127,140,.65)', 'glow-soft': 'rgba(63,127,140,.3)',
+            'header-bg': 'rgba(247,246,243,.92)', 'shadow-ink': 'rgba(38,50,56,.2)',
+            'on-dark': '#d3dcdf', 'on-dark-2': '#c5d0d4', 'on-dark-3': '#dfe6e8', 'footer-text': '#9fadb2',
+            'hero-bg': 'linear-gradient(160deg,#1d262b 0%,#34434a 60%,#c27a5a 100%)',
+            'hero-glow': 'rgba(214,234,238,.35)',
+        },
+        'radius': '10px',
+        'btn_radius': '8px',
+        'hero_style': 'light',
+        'topbar_extra': 'Sans perçage pour la plupart',
+        'product_extra': [
+            ('Dimensions', "Les dimensions exactes sont dans la description : mesurez votre tiroir, votre placard ou "
+             "votre étagère avant de commander."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" '
+                 'fill="{night}"/><rect x="14" y="14" width="16" height="16" rx="3" fill="#f7f6f3"/><rect x="34" y="14" '
+                 'width="16" height="16" rx="3" fill="{color}"/><rect x="14" y="34" width="36" height="16" rx="3" '
+                 'fill="#f7f6f3"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' "
+                    "fill='#263238'/><rect x='14' y='14' width='16' height='16' rx='3' fill='#f7f6f3'/><rect x='34' y='14' "
+                    "width='16' height='16' rx='3' fill='#3f7f8c'/><rect x='14' y='34' width='36' height='16' rx='3' "
+                    "fill='#f7f6f3'/></svg>"),
+        'nav_lots': 'Kits',
+        'lots_anchor': 'kits',
+        'lot_slug': 'kit',
+        'lot_word': 'le kit',
+        'hero_eyebrow': 'Tiroirs · placards · frigo · salle de bain',
+        'hero_title': 'Chaque chose à sa place.',
+        'hero_lead': ('Des séparateurs qui s\'ajustent, des boîtes qui s\'empilent, des étagères sans perçage : '
+                      '{name} réunit ce qu\'il faut pour ranger une pièce en un après-midi, et que ça tienne.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'Quelle pièce rangeons-nous ?',
+        'lots_eyebrow': 'Les kits',
+        'lots_title': 'Une pièce, un kit',
+        'lots_text': 'Des rangements pensés pour aller ensemble. Vous choisissez les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Kit',
+        'lot_button': 'Ajouter le kit au panier',
+        'lot_added': 'Le kit est dans votre panier',
+        'lots_cta': 'Découvrir les kits',
+        'related_title': 'Pour finir le rangement',
+        'story': {
+            'eyebrow': 'La méthode {name}',
+            'title': 'Ranger une pièce en trois étapes',
+            'text': "Le secret n'est pas d'acheter plus de boîtes, mais de donner une place à chaque chose.",
+            'steps': [
+                ('Tout sortir et trier', 'Gardez, donnez ou jetez : on ne range bien que ce qu\'on utilise.'),
+                ('Mesurer avant de choisir', 'Largeur, profondeur, hauteur : chaque fiche donne les dimensions exactes.'),
+                ('Une place pour chaque chose', 'Séparateurs et étiquettes : ce qui a sa place y revient tout seul.'),
+            ],
+        },
+        'newsletter_text': 'Recevez nos idées de rangement pièce par pièce, nos nouveautés et nos offres. Désinscription en un clic.',
+        'footer_text': 'Des rangements simples, souvent sans perçage, pour une maison où tout a sa place.',
+        'gift_note': '',
+        'faq_extra': [
+            ('Faut-il percer ?',
+             "La plupart de nos étagères et crochets tiennent sans perçage, par adhésif ou par pression. La fiche "
+             "indique le mode de fixation et le poids supporté."),
+            ('Quelle garantie ?',
+             "Comme tout achat en France, vous bénéficiez de la garantie légale de conformité de deux ans. "
+             "En cas de souci, écrivez-nous avec votre numéro de commande."),
+        ],
+    },
+
+    # Signéa vendra des produits personnalisés fabriqués à la commande (impression à la demande) : elle attend
+    # l'éditeur de personnalisation et le branchement d'un fournisseur comme Gelato avant toute mise en ligne.
+    'signea': {
+        'name': 'Signéa',
+        'tagline': "Offrez quelque chose qui n'existe qu'une fois",
+        'color': '#c2506e',
+        'fonts_href': ('https://fonts.bunny.net/css2?family=Playfair+Display:wght@500;600;700'
+                       '&family=Inter:wght@400;500;600&display=swap'),
+        'serif': '"Playfair Display",Georgia,serif',
+        'palette': {
+            'night': '#1d2541', 'night-2': '#2a3557', 'dawn-soft': '#f6d9e0', 'sand': '#fbf7f6', 'sand-2': '#f2eae8',
+            'ink': '#1f2437', 'muted': '#646a7c', 'card': '#fff', 'line': '#eadfdd', 'ok': '#3f7d5a',
+            'dawn-hover': '#a8405b', 'glow': 'rgba(194,80,110,.65)', 'glow-soft': 'rgba(194,80,110,.3)',
+            'header-bg': 'rgba(251,247,246,.92)', 'shadow-ink': 'rgba(29,37,65,.22)',
+            'on-dark': '#d6dae8', 'on-dark-2': '#c8cee0', 'on-dark-3': '#e0e4ef', 'footer-text': '#a6adc4',
+            'hero-bg': 'linear-gradient(160deg,#151b31 0%,#2a3557 60%,#b8667d 100%)',
+            'hero-glow': 'rgba(246,217,224,.4)',
+        },
+        'radius': '14px',
+        'btn_radius': '99px',
+        'topbar_extra': 'Fabriqué à la commande, à votre texte',
+        'product_extra': [
+            ('Personnalisation', "Votre texte ou votre photo est imprimé tel que vous le voyez dans l'aperçu. Relisez-le "
+             "bien : un produit personnalisé ne peut être ni échangé ni remboursé, sauf défaut de fabrication."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" '
+                 'fill="{night}"/><path d="M16 42c6-2 8-14 14-14s2 12 8 12 6-10 10-10" fill="none" stroke="#fbf7f6" '
+                 'stroke-width="3.5" stroke-linecap="round"/><circle cx="48" cy="20" r="4" fill="{color}"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' "
+                    "fill='#1d2541'/><path d='M16 42c6-2 8-14 14-14s2 12 8 12 6-10 10-10' fill='none' stroke='#fbf7f6' "
+                    "stroke-width='4.5' stroke-linecap='round'/><circle cx='48' cy='20' r='5' fill='#c2506e'/></svg>"),
+        'nav_lots': 'Occasions',
+        'lots_anchor': 'occasions',
+        'lot_slug': 'occasion',
+        'lot_word': "l'idée cadeau",
+        'hero_eyebrow': 'Prénom · photo · date qui compte',
+        'hero_title': 'Un cadeau à son nom.',
+        'hero_lead': ('Une carte du ciel le soir de votre rencontre, un mug à son prénom, un puzzle de vos vacances : '
+                      '{name} fabrique chaque cadeau à la commande, avec vos mots et vos photos.'),
+        'hero_cta': 'Créer mon cadeau',
+        'moments_title': 'Pour qui, pour quelle occasion ?',
+        'lots_eyebrow': 'Les idées cadeaux',
+        'lots_title': 'Pour chaque occasion',
+        'lots_text': 'Des cadeaux qui vont ensemble. Vous les personnalisez, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Idée cadeau',
+        'lot_button': "Ajouter l'idée cadeau au panier",
+        'lot_added': "L'idée cadeau est dans votre panier",
+        'lots_cta': 'Découvrir les idées cadeaux',
+        'related_title': 'À offrir avec',
+        'story': {
+            'eyebrow': 'Comment ça marche',
+            'title': 'Votre cadeau en trois étapes',
+            'text': 'Chaque cadeau est fabriqué pour vous, à partir de ce que vous saisissez.',
+            'steps': [
+                ('Choisissez le cadeau', 'Affiche, mug, coussin, puzzle ou carnet : chaque fiche montre ce qui se personnalise.'),
+                ('Ajoutez vos mots et vos photos', "L'aperçu montre le rendu exact avant la commande."),
+                ('Nous le fabriquons', 'Votre cadeau est imprimé à la commande, puis expédié avec un numéro de suivi.'),
+            ],
+        },
+        'newsletter_text': 'Recevez nos idées cadeaux par occasion et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': 'Des cadeaux personnalisés, fabriqués à la commande avec vos mots et vos photos.',
+        'gift_note': "Un cadeau personnalisé est fabriqué avant d'être expédié : pour Noël, commandez avant début décembre.",
+        'faq_extra': [
+            ('Puis-je retourner un produit personnalisé ?',
+             "Le droit de rétractation ne s'applique pas à un produit fabriqué selon vos indications. En cas de défaut "
+             "de fabrication ou de dommage, nous le refaisons ou vous remboursons : écrivez-nous avec une photo."),
+            ('Quelles photos puis-je envoyer ?',
+             "Des photos dont vous avez les droits, en bonne définition. Nous refusons les contenus choquants ou qui "
+             "reprennent une marque, un personnage ou l'œuvre de quelqu'un d'autre."),
+        ],
+    },
+
+    'soia': {
+        'name': 'Soïa',
+        'tagline': 'Le soin à la maison, sans rendez-vous',
+        'color': '#b0706a',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Gilda+Display&family=Inter:wght@400;500;600&display=swap',
+        'serif': '"Gilda Display",Georgia,serif',
+        'palette': {
+            'night': '#3a2a2c', 'night-2': '#4b393b', 'dawn-soft': '#f3dcd6', 'sand': '#fbf6f3', 'sand-2': '#f3e9e4',
+            'ink': '#2f2526', 'muted': '#6f6263', 'card': '#fff', 'line': '#ecdfd9', 'ok': '#5f7d5a',
+            'dawn-hover': '#985c57', 'glow': 'rgba(176,112,106,.65)', 'glow-soft': 'rgba(176,112,106,.3)',
+            'header-bg': 'rgba(251,246,243,.92)', 'shadow-ink': 'rgba(58,42,44,.2)',
+            'on-dark': '#e6dbdb', 'on-dark-2': '#dacdcd', 'on-dark-3': '#eee5e4', 'footer-text': '#b5a6a6',
+            'hero-bg': 'linear-gradient(160deg,#2c1f21 0%,#4b393b 55%,#c99a8e 100%)',
+            'hero-glow': 'rgba(243,220,214,.4)',
+        },
+        'radius': '20px',
+        'btn_radius': '99px',
+        'card_ratio': '4/5',
+        'hero_style': 'light',
+        'topbar_extra': 'Outils et accessoires, sans cosmétiques',
+        'product_extra': [
+            ("Précautions d'usage", "Accessoire de bien-être, pas un dispositif médical. Utilisez-le sur une peau propre "
+             "et sans lésion, sans appuyer fort. En cas de doute, demandez l'avis d'un professionnel de santé."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" '
+                 'fill="{night}"/><path d="M32 14c10 10 12 18 12 24a12 12 0 0 1-24 0c0-6 2-14 12-24z" fill="#fbf6f3"/>'
+                 '<path d="M28 40a5 5 0 0 0 6 4" fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='20' "
+                    "fill='#3a2a2c'/><path d='M32 14c10 10 12 18 12 24a12 12 0 0 1-24 0c0-6 2-14 12-24z' fill='#fbf6f3'/></svg>"),
+        'nav_lots': 'Routines',
+        'lots_anchor': 'routines',
+        'lot_slug': 'routine',
+        'lot_word': 'la routine',
+        'hero_eyebrow': 'Visage · cheveux · bien-être',
+        'hero_title': 'Prendre soin de soi, simplement.',
+        'hero_lead': ('Une pierre de gua sha fraîche le matin, des chouchous en satin pour la nuit, une brosse qui '
+                      'démêle sans tirer : {name} choisit les accessoires d\'une routine douce, à la maison.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'De quoi avez-vous envie ?',
+        'lots_eyebrow': 'Les routines',
+        'lots_title': 'Une routine, tout ce qu\'il faut',
+        'lots_text': 'Des accessoires pensés pour aller ensemble. Vous choisissez les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Routine',
+        'lot_button': 'Ajouter la routine au panier',
+        'lot_added': 'La routine est dans votre panier',
+        'lots_cta': 'Découvrir les routines',
+        'related_title': 'Pour compléter votre routine',
+        'story': {
+            'eyebrow': 'Les gestes {name}',
+            'title': 'Cinq minutes pour soi',
+            'text': 'Pas besoin de vingt produits. Quelques bons outils et des gestes doux suffisent.',
+            'steps': [
+                ('Le matin, de la fraîcheur', 'Une pierre ou un rouleau passé au frais, glissé doucement du centre du visage vers l\'extérieur.'),
+                ('La journée, des cheveux protégés', 'Une brosse qui démêle sans casser, des attaches qui ne marquent pas.'),
+                ('Le soir, de la douceur', 'Une taie et des chouchous en satin : moins de frottements pendant la nuit.'),
+            ],
+        },
+        'newsletter_text': 'Recevez nos gestes du moment, nos nouveautés et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': "Des outils et accessoires de soin, choisis pour une routine douce à la maison.",
+        'gift_note': '',
+        'faq_extra': [
+            ('Vendez-vous des crèmes ou des sérums ?',
+             "Non : {name} ne vend que des outils et des accessoires. Utilisez-les avec les soins que vous aimez déjà."),
+            ('Ces produits ont-ils un effet anti-âge ?',
+             "Nous ne promettons aucun effet sur la peau. Ce sont des accessoires de bien-être, à utiliser pour le "
+             "plaisir du geste."),
+        ],
+    },
+
+    'altika': {
+        'name': 'Altika',
+        'tagline': 'Partir léger',
+        'color': '#c75a1b',
+        'fonts_href': ('https://fonts.bunny.net/css2?family=Barlow+Condensed:wght@600;700'
+                       '&family=Inter:wght@400;500;600&display=swap'),
+        'serif': '"Barlow Condensed",system-ui,sans-serif',
+        'palette': {
+            'night': '#1f2e25', 'night-2': '#2c3f33', 'dawn-soft': '#f6dccb', 'sand': '#f5f2ea', 'sand-2': '#eae5d8',
+            'ink': '#1e2621', 'muted': '#5e6a62', 'card': '#fff', 'line': '#e0dccf', 'ok': '#3f7d5a',
+            'dawn-hover': '#a84b16', 'glow': 'rgba(199,90,27,.65)', 'glow-soft': 'rgba(199,90,27,.3)',
+            'header-bg': 'rgba(245,242,234,.92)', 'shadow-ink': 'rgba(31,46,37,.22)',
+            'on-dark': '#d3ddd6', 'on-dark-2': '#c5d1c9', 'on-dark-3': '#dfe7e1', 'footer-text': '#9fb0a5',
+            'hero-bg': 'linear-gradient(170deg,#16211b 0%,#2c3f33 55%,#6d7f5f 85%,#d9a46b 100%)',
+            'hero-glow': 'rgba(246,220,203,.35)',
+        },
+        'radius': '8px',
+        'btn_radius': '6px',
+        'topbar_extra': 'Léger, compact, prêt pour le sentier',
+        'product_extra': [
+            ('Sur le terrain', "Testez votre matériel avant une longue sortie. Vérifiez la météo, emportez de l'eau et "
+             "prévenez un proche de votre itinéraire."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="10" '
+                 'fill="{night}"/><path d="M10 48l16-24 8 12 6-8 14 20z" fill="#f5f2ea"/><path d="M26 24l4 6-4 0z" '
+                 'fill="{color}"/><circle cx="46" cy="18" r="4" fill="{color}"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' "
+                    "fill='#1f2e25'/><path d='M10 48l16-24 8 12 6-8 14 20z' fill='#f5f2ea'/><circle cx='46' cy='18' r='5' "
+                    "fill='#c75a1b'/></svg>"),
+        'nav_lots': 'Packs',
+        'lots_anchor': 'packs',
+        'lot_slug': 'pack',
+        'lot_word': 'le pack',
+        'hero_eyebrow': 'Randonnée · bivouac · nature',
+        'hero_title': 'Le sentier commence ici.',
+        'hero_lead': ('Une frontale qui tient toute la soirée, une gourde qui filtre l\'eau du ruisseau, un hamac de '
+                      '500 grammes : {name} choisit le matériel léger qui donne envie de partir, même pour une journée.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'Que prépares-tu ?',
+        'lots_eyebrow': 'Les packs',
+        'lots_title': 'Prêt à partir',
+        'lots_text': 'Du matériel pensé pour aller ensemble. Tu choisis les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Pack',
+        'lot_button': 'Ajouter le pack au panier',
+        'lot_added': 'Le pack est dans ton panier',
+        'lots_cta': 'Découvrir les packs',
+        'related_title': 'À glisser dans le sac',
+        'story': {
+            'eyebrow': 'Le sac {name}',
+            'title': "L'essentiel pour une journée dehors",
+            'text': "Un bon sac de rando, c'est moins d'objets, mais les bons.",
+            'steps': [
+                ("De l'eau, toujours", 'Une gourde filtrante permet de partir léger et de remplir en route.'),
+                ('De la lumière, au cas où', "Une frontale rechargeable, même pour une sortie à la journée : la nuit tombe vite en montagne."),
+                ('De quoi se protéger', 'Un sac étanche pour le téléphone, une couverture de survie qui ne pèse rien.'),
+            ],
+        },
+        'newsletter_text': 'Reçois nos idées de sorties, nos conseils matériel et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': 'Du matériel léger et compact pour la randonnée, le bivouac et les journées dehors.',
+        'gift_note': '',
+        'faq_extra': [
+            ('Le matériel convient-il à La Réunion ?',
+             "Oui : nos produits sont choisis légers et sans gaz, donc livrables partout, y compris à La Réunion, où "
+             "la randonnée se pratique toute l'année."),
+            ('Quelle garantie ?',
+             "Comme tout achat en France, tu bénéficies de la garantie légale de conformité de deux ans. "
+             "En cas de souci, écris-nous avec ton numéro de commande."),
+        ],
+    },
+
+    'verdea': {
+        'name': 'Verdéa',
+        'tagline': 'Un jardin, même sans jardin',
+        'color': '#4f8a3c',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
+        'serif': '"Lora",Georgia,serif',
+        'palette': {
+            'night': '#263325', 'night-2': '#344533', 'dawn-soft': '#dcebd2', 'sand': '#f7f5ee', 'sand-2': '#ece8dc',
+            'ink': '#222a21', 'muted': '#626b5f', 'card': '#fff', 'line': '#e2ded0', 'ok': '#3f7d5a',
+            'dawn-hover': '#417432', 'glow': 'rgba(79,138,60,.65)', 'glow-soft': 'rgba(79,138,60,.3)',
+            'header-bg': 'rgba(247,245,238,.92)', 'shadow-ink': 'rgba(38,51,37,.2)',
+            'on-dark': '#d7dfd3', 'on-dark-2': '#c9d3c4', 'on-dark-3': '#e2e8de', 'footer-text': '#a3b09e',
+            'hero-bg': 'linear-gradient(160deg,#1c261b 0%,#344533 55%,#b8764e 100%)',
+            'hero-glow': 'rgba(220,235,210,.35)',
+        },
+        'radius': '16px',
+        'btn_radius': '12px',
+        'hero_style': 'light',
+        'topbar_extra': 'Balcon, terrasse et petit jardin',
+        'product_extra': [
+            ('Plantes et graines', "Nous ne vendons ni plantes ni graines : achetez-les près de chez vous, adaptées à "
+             "votre climat. Nos produits servent à les cultiver."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" '
+                 'fill="{night}"/><path d="M32 50V28" stroke="#f7f5ee" stroke-width="3.5" stroke-linecap="round"/>'
+                 '<path d="M32 30c-12 0-16-8-16-14 10 0 16 4 16 14zM32 36c10 0 14-6 14-12-8 0-14 4-14 12z" fill="{color}"/>'
+                 '<path d="M22 50h20" stroke="#f7f5ee" stroke-width="3.5" stroke-linecap="round"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' "
+                    "fill='#263325'/><path d='M32 50V28' stroke='#f7f5ee' stroke-width='4' stroke-linecap='round'/>"
+                    "<path d='M32 30c-12 0-16-8-16-14 10 0 16 4 16 14zM32 36c10 0 14-6 14-12-8 0-14 4-14 12z' fill='#4f8a3c'/></svg>"),
+        'nav_lots': 'Kits',
+        'lots_anchor': 'kits',
+        'lot_slug': 'kit',
+        'lot_word': 'le kit',
+        'hero_eyebrow': 'Balcon · potager · lumière solaire',
+        'hero_title': 'Faites pousser la ville.',
+        'hero_lead': ('Une jardinière qui s\'arrose toute seule, un potager qui tient sur un mur, des lumières qui se '
+                      'rechargent au soleil : {name} transforme un balcon en petit jardin.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'Par où commencer ?',
+        'lots_eyebrow': 'Les kits',
+        'lots_title': 'Un balcon, un kit',
+        'lots_text': 'Des produits pensés pour aller ensemble. Vous choisissez les modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Kit',
+        'lot_button': 'Ajouter le kit au panier',
+        'lot_added': 'Le kit est dans votre panier',
+        'lots_cta': 'Découvrir les kits',
+        'related_title': 'Pour compléter votre coin vert',
+        'story': {
+            'eyebrow': 'Les conseils {name}',
+            'title': 'Un potager de balcon qui marche',
+            'text': 'Quelques règles simples suffisent pour récolter, même sur deux mètres carrés.',
+            'steps': [
+                ('Regarder le soleil', 'Six heures de soleil pour les tomates, moins pour les herbes et les salades.'),
+                ("Ne jamais manquer d'eau", "Une jardinière à réserve ou un goutte-à-goutte évite le stress des vacances."),
+                ('Gagner de la place en hauteur', 'Un potager vertical triple la surface cultivable d\'un petit balcon.'),
+            ],
+        },
+        'newsletter_text': 'Recevez le calendrier du balcon, nos nouveautés et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': 'Des jardinières, des potagers et des lumières solaires pour balcons, terrasses et petits jardins.',
+        'gift_note': '',
+        'faq_extra': [
+            ('Vendez-vous des plantes ou des graines ?',
+             "Non. Elles voyagent mal et les règles sanitaires les limitent, surtout vers les outre-mer. Achetez-les "
+             "localement : nos produits servent à les cultiver."),
+            ('Quelle garantie ?',
+             "Comme tout achat en France, vous bénéficiez de la garantie légale de conformité de deux ans. "
+             "En cas de souci, écrivez-nous avec votre numéro de commande."),
+        ],
+    },
+
+    'arenza': {
+        'name': 'Arenza',
+        'tagline': "L'arène des brillants athlètes",
+        'color': '#2251e0',
+        'fonts_href': 'https://fonts.bunny.net/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap',
+        'serif': '"Oswald",system-ui,sans-serif',
+        'palette': {
+            'night': '#0f1117', 'night-2': '#1c2030', 'dawn-soft': '#dbe4ff', 'sand': '#f5f6f8', 'sand-2': '#e9ebf0',
+            'ink': '#14161c', 'muted': '#5d6270', 'card': '#fff', 'line': '#dfe2e8', 'ok': '#2f7d5a',
+            'dawn-hover': '#1a41b8', 'glow': 'rgba(34,81,224,.6)', 'glow-soft': 'rgba(34,81,224,.28)',
+            'header-bg': 'rgba(245,246,248,.92)', 'shadow-ink': 'rgba(15,17,23,.25)',
+            'on-dark': '#d3d7e2', 'on-dark-2': '#c4c9d6', 'on-dark-3': '#dfe2ea', 'footer-text': '#9aa1b2',
+            'hero-bg': 'linear-gradient(160deg,#08090d 0%,#1c2030 55%,#2a3a80 85%,#c9a227 100%)',
+            'hero-glow': 'rgba(240,196,60,.35)',
+        },
+        'radius': '6px',
+        'btn_radius': '4px',
+        'topbar_extra': 'Boxe · foot · tennis · padel · fitness',
+        'product_extra': [
+            ('Taille et sécurité', "Vérifiez le guide des tailles de la fiche avant de commander. Pour les sports de "
+             "contact, portez toujours les protections adaptées et changez un équipement abîmé."),
+        ],
+        'logo': ('<svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="8" '
+                 'fill="{night}"/><path d="M14 48L32 14l18 34" fill="none" stroke="#f5f6f8" stroke-width="5" '
+                 'stroke-linejoin="round"/><path d="M22 36h20" stroke="{color}" stroke-width="5"/>'
+                 '<circle cx="32" cy="10" r="3" fill="#f0c43c"/></svg>'),
+        'favicon': ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='8' "
+                    "fill='#0f1117'/><path d='M14 48L32 14l18 34' fill='none' stroke='#f5f6f8' stroke-width='6' "
+                    "stroke-linejoin='round'/><path d='M22 36h20' stroke='#2251e0' stroke-width='6'/></svg>"),
+        'nav_lots': 'Packs',
+        'lots_anchor': 'packs',
+        'lot_slug': 'pack',
+        'lot_word': 'le pack',
+        'hero_eyebrow': 'Équipement de qualité pour tous les sports',
+        'hero_title': 'Entre dans l\'arène.',
+        'hero_lead': ('Des gants qui tiennent les rounds, des chaussettes qui accrochent au sol, des accessoires de '
+                      'raquette qui durent : {name} sélectionne un matériel solide pour s\'entraîner sérieusement.'),
+        'hero_cta': 'Découvrir le produit',
+        'moments_title': 'Quel est ton sport ?',
+        'lots_eyebrow': 'Les packs',
+        'lots_title': 'Équipé pour le match',
+        'lots_text': 'Du matériel pensé pour aller ensemble. Tu choisis tailles et modèles, on ajoute tout au panier en une fois.',
+        'lot_eyebrow': 'Pack',
+        'lot_button': 'Ajouter le pack au panier',
+        'lot_added': 'Le pack est dans ton panier',
+        'lots_cta': 'Découvrir les packs',
+        'related_title': 'Pour compléter ton sac de sport',
+        'story': {
+            'eyebrow': "L'esprit {name}",
+            'title': 'Bien équipé, mieux entraîné',
+            'text': 'Le bon matériel ne fait pas le champion, mais il évite de se blesser et de perdre du temps.',
+            'steps': [
+                ('Protéger avant tout', 'Bandes, protège-dents, gants à la bonne taille : la base de tout sport de contact.'),
+                ('Tenir au sol', 'Des chaussettes antidérapantes et un bon appui changent les appuis, du foot au padel.'),
+                ("Garder un matériel en forme", 'Surgrips, cordes, sacs aérés : un équipement entretenu dure des saisons.'),
+            ],
+        },
+        'newsletter_text': 'Reçois nos nouveautés, nos conseils matériel et nos offres, une à deux fois par mois. Désinscription en un clic.',
+        'footer_text': "Du matériel de sport solide, choisi pour s'entraîner sérieusement, de la boxe au padel.",
+        'gift_note': '',
+        'faq_extra': [
+            ('Vendez-vous des articles de grandes marques ?',
+             "Non : {name} sélectionne du matériel sans marque connue, au juste prix, et n'imite aucun modèle de "
+             "marque. Chaque fiche décrit honnêtement la matière et l'usage."),
+            ('Comment choisir la taille de mes gants de boxe ?',
+             "Le poids en onces dépend de votre poids et de l'usage : 10 oz pour le sac, 12 à 16 oz pour le sparring. "
+             "Le guide de chaque fiche détaille les correspondances."),
         ],
     },
 }
