@@ -1,0 +1,206 @@
+{
+ "project": "arenza",
+ "nom": "Arenza (arenza.multiproshop.com)",
+ "angle": "L'arène des brillants athlètes : équipement de sport solide (boxe, foot, tennis, padel, fitness). Sans marque connue ni modèle imité ; articles sans pointure en priorité (bandes, protections, accessoires), crampons plus tard.",
+ "autorises": [],
+ "groups": [
+  {
+   "name": "Boxe et combat",
+   "queries": [
+    {
+     "q": "boxing gloves pu leather training",
+     "fr": "Gants de boxe d'entraînement",
+     "db": [
+      "gants de boxe"
+     ],
+     "must": [
+      "boxing",
+      "glove"
+     ]
+    },
+    {
+     "q": "boxing hand wraps 4.5m",
+     "fr": "Bandes de boxe",
+     "db": [
+      "bandes de boxe",
+      "bande de boxe"
+     ],
+     "must": [
+      "hand wrap|boxing wrap"
+     ]
+    },
+    {
+     "q": "mouth guard sports boil and bite",
+     "fr": "Protège-dents",
+     "db": [
+      "protège-dents",
+      "protege dents"
+     ],
+     "must": [
+      "mouth guard|mouthguard|gum shield"
+     ]
+    },
+    {
+     "q": "focus pads boxing mitts",
+     "fr": "Pattes d'ours",
+     "db": [
+      "pattes d%ours"
+     ],
+     "must": [
+      "focus|punch",
+      "mitt|pad"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Foot",
+   "queries": [
+    {
+     "q": "grip socks football anti slip",
+     "fr": "Chaussettes antidérapantes",
+     "db": [
+      "chaussettes antidérapantes",
+      "chaussettes anti"
+     ],
+     "must": [
+      "grip|anti slip|non slip",
+      "sock"
+     ]
+    },
+    {
+     "q": "shin guards football adult",
+     "fr": "Protège-tibias",
+     "db": [
+      "protège-tibias",
+      "protege tibias"
+     ],
+     "must": [
+      "shin",
+      "guard|pad"
+     ]
+    },
+    {
+     "q": "football training cones agility",
+     "fr": "Plots d'entraînement",
+     "db": [
+      "plots"
+     ],
+     "must": [
+      "cone",
+      "training|agility|football|soccer"
+     ]
+    },
+    {
+     "q": "agility ladder training",
+     "fr": "Échelle de rythme",
+     "db": [
+      "échelle de rythme",
+      "echelle de rythme"
+     ],
+     "must": [
+      "agility",
+      "ladder"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tennis et padel",
+   "queries": [
+    {
+     "q": "tennis overgrip pack",
+     "fr": "Surgrips (lot)",
+     "db": [
+      "surgrip",
+      "grip de raquette"
+     ],
+     "must": [
+      "overgrip|over grip"
+     ]
+    },
+    {
+     "q": "tennis vibration dampener",
+     "fr": "Antivibrateurs",
+     "db": [
+      "antivibrateur"
+     ],
+     "must": [
+      "dampener|damper"
+     ]
+    },
+    {
+     "q": "padel racket bag",
+     "fr": "Sac de padel",
+     "db": [
+      "sac de padel",
+      "sac%raquette"
+     ],
+     "must": [
+      "padel|racket|racquet",
+      "bag"
+     ]
+    },
+    {
+     "q": "sweat wristband headband sport set",
+     "fr": "Poignets et bandeau éponge",
+     "db": [
+      "poignet éponge",
+      "bandeau%sport"
+     ],
+     "must": [
+      "wristband|sweatband"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fitness et sac",
+   "queries": [
+    {
+     "q": "weighted jump rope ball bearing",
+     "fr": "Corde à sauter lestée",
+     "db": [
+      "corde à sauter"
+     ],
+     "must": [
+      "jump rope|skipping rope"
+     ]
+    },
+    {
+     "q": "sports duffel bag shoe compartment",
+     "fr": "Sac de sport avec compartiment chaussures",
+     "db": [
+      "sac de sport"
+     ],
+     "must": [
+      "gym|sport|duffel",
+      "bag"
+     ]
+    },
+    {
+     "q": "ball pump needle sports",
+     "fr": "Pompe à ballon",
+     "db": [
+      "pompe à ballon"
+     ],
+     "must": [
+      "ball",
+      "pump"
+     ]
+    },
+    {
+     "q": "sports water bottle 1l",
+     "fr": "Gourde de sport 1 L",
+     "db": [
+      "gourde%sport"
+     ],
+     "must": [
+      "sport|gym",
+      "bottle"
+     ]
+    }
+   ]
+  }
+ ]
+}

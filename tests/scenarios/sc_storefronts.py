@@ -16,9 +16,34 @@ from models.user import User
 
 with app.app_context():
     db.drop_all(); db.create_all(); cache.clear()
+    # Boutiques renommées avant leur lancement : fiche, produits rattachés et adresse suivent le nouveau code
+    c0 = Category(name='Bien-être', slug='bien-etre', level=1, is_active=True, visible=True); db.session.add(c0); db.session.flush()
+    db.session.add_all([
+        Storefront(slug='recovia', name='Recovia', kind='boutique', status='preparation', url='https://recovia.multiproshop.com',
+                   order_label='recovia.multiproshop.com', ines_prefix='RECOVIA_', notes='lots préparés'),
+        Storefront(slug='patto', name='Patto', kind='boutique', status='preparation', url='https://patto.multiproshop.com',
+                   order_label='patto.multiproshop.com', tagline='Des accessoires malins pour chats heureux'),
+        Storefront(slug='nuvoa', name='Nuvoa', kind='boutique', status='en_ligne', url='https://nuvoa.multiproshop.com',
+                   order_label='nuvoa.multiproshop.com'),  # déjà en ligne : jamais renommée
+        Product(name='Rouleau', slug='rouleau', sku='RO1', price=19.9, cost_price=6, stock=5, category_id=c0.id,
+                is_active=False, projects='recovia,serenis'),
+    ])
+    db.session.commit()
+    ensure_defaults()
+    kinova = Storefront.query.filter_by(slug='kinova').first()
+    assert (kinova.name, kinova.url, kinova.order_label, kinova.ines_prefix, kinova.notes) == (
+        'Kinova', 'https://kinova.multiproshop.com', 'kinova.multiproshop.com', 'KINOVA_', 'lots préparés')
+    assert Storefront.query.filter_by(slug='felyo').first().tagline == 'Pour vos petits félins, et tous vos animaux'
+    assert Product.query.filter_by(slug='rouleau').first().projects == 'kinova,serenis'
+    assert Storefront.query.filter_by(slug='nuvoa').first() and Storefront.query.filter_by(slug='palto').first()
+    assert not Storefront.query.filter(Storefront.slug.in_(['recovia', 'patto'])).count()
+    print('renommage OK')
+    db.session.remove(); db.drop_all(); db.create_all(); cache.clear()
+
     ensure_defaults(); ensure_defaults()  # une seule fois chacune
     assert {s.slug: s.kind for s in Storefront.query} == {'serenis': 'boutique', 'tonyalpha': 'vitrine', 'digita': 'vitrine',
-        **{k: 'boutique' for k in ('recovia', 'horane', 'nuvoa', 'patto', 'odysa')}}
+        **{k: 'boutique' for k in ('kinova', 'horane', 'palto', 'felyo', 'odysa', 'orvane', 'tablia', 'ordena', 'signea',
+                                   'soia', 'altika', 'verdea', 'arenza')}}
     horane = Storefront.query.filter_by(slug='horane').first()
     assert 'montres' in horane.description.lower() and 'bracelets interchangeables' in horane.product_type_list
     horane.description = 'Montres choisies par Anthony'; db.session.commit(); ensure_defaults()

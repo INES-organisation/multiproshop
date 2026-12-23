@@ -42,11 +42,20 @@ DEFAULTS = [
      'url': f'https://{slug}.multiproshop.com', 'order_label': f'{slug}.multiproshop.com',
      'tagline': tagline, 'color': color, 'delivery_days': '12-20', 'ines_prefix': f'{slug.upper()}_'}
     for slug, name, tagline, color in [
-        ('recovia', 'Recovia', 'Récupération, posture et mobilité à la maison', '#2bb38a'),
+        ('kinova', 'Kinova', 'Récupération, posture et mobilité à la maison', '#2bb38a'),
         ('horane', 'Horane', 'La belle montre au prix honnête', '#b8925a'),
-        ('nuvoa', 'Nuvoa', 'Le confort, en grand', '#7a8450'),
-        ('patto', 'Patto', 'Des accessoires malins pour chats heureux', '#c8643b'),
+        ('palto', 'Palto', 'Le confort, en grand', '#7a8450'),
+        ('felyo', 'Félyo', 'Pour vos petits félins, et tous vos animaux', '#c8643b'),
         ('odysa', 'Odysa', 'Voyager en cabine, malin', '#c96b4b'),
+        # Validées le 23/12/2026
+        ('orvane', 'Orvane', 'Le bijou de tous les jours, qui ne noircit pas', '#a8813f'),
+        ('tablia', 'Tablia', 'Le café du dimanche, tous les jours', '#8a5a3b'),
+        ('ordena', 'Ordena', 'Une maison rangée en un week-end', '#3f7f8c'),
+        ('signea', 'Signéa', "Offrez quelque chose qui n'existe qu'une fois", '#c2506e'),
+        ('soia', 'Soïa', 'Le soin à la maison, sans rendez-vous', '#b0706a'),
+        ('altika', 'Altika', 'Partir léger', '#c75a1b'),
+        ('verdea', 'Verdéa', 'Un jardin, même sans jardin', '#4f8a3c'),
+        ('arenza', 'Arenza', "L'arène des brillants athlètes", '#2251e0'),
     ]
 ]
 
@@ -64,20 +73,47 @@ PROFILES = {
                "point de vente visible en ligne.",
                "Lumière et son pour la vidéo, trépieds et supports, studio contenu, point de vente connecté, "
                "présenter et former"),
-    'recovia': ("Boutique récupération, posture et mobilité, à la maison et au bureau. Pas d'équipement lourd "
+    'kinova': ("Boutique récupération, posture et mobilité, à la maison et au bureau. Pas d'équipement lourd "
                 "ni d'objet connecté ; vocabulaire bien-être, jamais médical.",
                 "Pistolets de massage, rouleaux et balles, correcteurs de posture, coussins et accessoires de "
                 "bureau, élastiques et mobilité"),
     'horane': ("Boutique de montres minimalistes au prix honnête : quartz, bracelets interchangeables, prêtes "
                "à offrir. Pas de smartwatch ni de design copié d'une marque.",
                "Montres, bracelets interchangeables, coffrets cadeaux, accessoires de montre"),
-    'nuvoa': ("Boutique de vêtements oversize et loungewear aux couleurs neutres. Que des coupes amples, "
+    'palto': ("Boutique de vêtements oversize et loungewear aux couleurs neutres. Que des coupes amples, "
               "aucun vêtement ajusté (moins de retours).",
               "Sweats et t-shirts oversize, ensembles lounge, pantalons amples, cocon et accessoires"),
-    'patto': ("Boutique d'accessoires malins pour chats (et un peu pour chiens) : beaux, ou qui règlent un "
+    'felyo': ("Boutique d'accessoires malins pour chats (et un peu pour chiens) : beaux, ou qui règlent un "
               "vrai problème. Pas d'objet connecté ni de promesse médicale.",
               "Fontaines à eau, griffoirs, brosses anti-poils, jouets, gamelles, anti-stress et soin, "
               "objets déco et cadeaux"),
+    'orvane': ("Boutique de bijoux minimalistes en acier inoxydable 316L, dorés à l'or fin, gamme femme d'abord. "
+               "Bagues ajustables (pas de taille), aucun design copié d'une marque.",
+               "Colliers à initiale, créoles, bagues ajustables, bracelets à superposer, puces d'oreilles, écrins cadeaux"),
+    'tablia': ("Boutique café, thé et art de recevoir : des objets qui donnent envie de prendre son temps. Pas "
+               "d'appareil 230 V ni de couteau ; contact alimentaire déclaré conforme.",
+               "Moulins à café manuels, cafetières filtre, mousseurs à lait, balances café, tasses, planches et kits apéro, "
+               "filtres (recharges)"),
+    'ordena': ("Boutique rangement et organisation de la maison, pièce par pièce, souvent sans perçage. Pas de "
+               "meuble lourd (frais de port vers La Réunion).",
+               "Séparateurs de tiroir, boîtes sous-lit, organiseurs de frigo, étagères sans perçage, sacs sous vide, "
+               "range-chaussures, étiquettes"),
+    'signea': ("Boutique de cadeaux personnalisés fabriqués à la commande (prénom, photo, date). Attend l'éditeur "
+               "de personnalisation et un fournisseur d'impression à la demande (Gelato) : pas de produit CJ.",
+               "Affiches carte du ciel, mugs, coussins et plaids photo, puzzles, carnets, calendriers, gravure"),
+    'soia': ("Boutique d'outils et d'accessoires de soin (visage, cheveux), jamais de cosmétiques. Vocabulaire "
+             "bien-être, aucune promesse d'effet sur la peau.",
+             "Gua sha et rouleaux, accessoires en satin, brosses et peignes, miroirs, trousses, coffrets"),
+    'altika': ("Boutique randonnée et nature : matériel léger et compact, sans gaz ni lame, livrable aussi à "
+               "La Réunion (randonnée toute l'année).",
+               "Lampes frontales, gourdes filtrantes, hamacs, sacs étanches, bâtons de marche, lanternes solaires"),
+    'verdea': ("Boutique jardin de balcon et petit jardin : cultiver sur peu de place. Jamais de plantes ni de "
+               "graines (règles sanitaires, outre-mer).",
+               "Jardinières à réserve d'eau, potagers verticaux, lumières solaires, goutte-à-goutte, petits outils"),
+    'arenza': ("Boutique multisport : équipement solide pour s'entraîner (boxe, foot, tennis, padel, fitness). "
+               "Sans marque connue, aucun modèle imité ; articles sans pointure en priorité.",
+               "Gants et bandes de boxe, protège-dents, chaussettes antidérapantes, accessoires de raquette, ballons, "
+               "cordes à sauter, sacs de sport"),
     'odysa': ("Boutique voyage en bagage cabine : ranger plus pour payer zéro frais de bagage. Léger, plat, "
               "sans batterie.",
               "Cubes de rangement et sacs de compression (en kit), confort en vol (oreillers, masques), "
@@ -143,8 +179,47 @@ class Storefront(db.Model):
                 'lots': self.get_lots()}
 
 
+# Boutiques renommées avant leur lancement (23/12/2026) : ancien code, nouveau code, nouveau nom, et ancien
+# slogan par défaut (remplacé seulement s'il n'a pas été modifié dans l'admin).
+RENAMED = [
+    ('recovia', 'kinova', 'Kinova', None),
+    ('nuvoa', 'palto', 'Palto', None),
+    ('patto', 'felyo', 'Félyo', 'Des accessoires malins pour chats heureux'),
+]
+
+
+def _rename_before_launch():
+    """Passe une boutique pas encore en ligne à son nouveau code : fiche, produits rattachés, adresse.
+
+    Une boutique déjà en ligne, ou dont le nouveau code existe déjà, n'est jamais touchée. La mention des
+    commandes (order_label) ne change que si aucune commande ne la porte.
+    """
+    from sqlalchemy import literal
+    from models.order import Order
+    from models.product import Product
+    defaults = {d['slug']: d for d in DEFAULTS}
+    for old, new, name, old_tagline in RENAMED:
+        sf = Storefront.query.filter_by(slug=old).first()
+        if not sf or sf.status == 'en_ligne' or Storefront.query.filter_by(slug=new).first():
+            continue
+        sf.slug, sf.name = new, name
+        if sf.url == f'https://{old}.multiproshop.com':
+            sf.url = defaults[new]['url']
+        if sf.ines_prefix == f'{old.upper()}_':
+            sf.ines_prefix = defaults[new]['ines_prefix']
+        if old_tagline and sf.tagline == old_tagline:
+            sf.tagline = defaults[new]['tagline']
+        if not Order.query.filter(Order.admin_notes == f'Commande passée sur {sf.order_label}').first():
+            sf.order_label = defaults[new]['order_label']
+        attached = Product.query.filter((literal(',') + Product.projects + literal(',')).like(f'%,{old},%'))
+        for p in attached:
+            p.projects = ','.join(new if c == old else c for c in p.projects.split(','))
+    db.session.flush()
+
+
 def ensure_defaults():
     """Crée une fois les boutiques et vitrines qui existent déjà (aucune modification ensuite)"""
+    _rename_before_launch()
     known = {s for (s,) in db.session.query(Storefront.slug)}
     for d in DEFAULTS:
         if d['slug'] not in known:

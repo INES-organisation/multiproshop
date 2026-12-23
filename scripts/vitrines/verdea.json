@@ -1,0 +1,183 @@
+{
+ "project": "verdea",
+ "nom": "Verdéa (verdea.multiproshop.com)",
+ "angle": "Un jardin, même sans jardin : cultiver sur un balcon ou un petit jardin. Jamais de plantes ni de graines (règles sanitaires, outre-mer) ; pas de mobilier lourd.",
+ "autorises": [],
+ "groups": [
+  {
+   "name": "Cultiver",
+   "queries": [
+    {
+     "q": "self watering planter",
+     "fr": "Jardinière à réserve d'eau",
+     "db": [
+      "jardinière",
+      "réserve d%eau"
+     ],
+     "must": [
+      "self watering|self-watering"
+     ]
+    },
+    {
+     "q": "vertical wall planter pockets",
+     "fr": "Potager vertical mural",
+     "db": [
+      "potager vertical",
+      "mur végétal"
+     ],
+     "must": [
+      "vertical|wall",
+      "planter|garden"
+     ]
+    },
+    {
+     "q": "railing planter balcony",
+     "fr": "Jardinière de balcon à suspendre",
+     "db": [
+      "jardinière%balcon"
+     ],
+     "must": [
+      "railing|balcony",
+      "planter"
+     ]
+    },
+    {
+     "q": "seed starter tray with dome",
+     "fr": "Mini-serre de semis",
+     "db": [
+      "mini serre",
+      "semis"
+     ],
+     "must": [
+      "seed",
+      "tray|starter"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Arroser",
+   "queries": [
+    {
+     "q": "automatic drip irrigation kit",
+     "fr": "Kit goutte-à-goutte automatique",
+     "db": [
+      "goutte-à-goutte",
+      "goutte a goutte"
+     ],
+     "must": [
+      "drip|irrigation"
+     ]
+    },
+    {
+     "q": "plant watering spikes self watering",
+     "fr": "Arroseurs automatiques pour pots",
+     "db": [
+      "arroseur"
+     ],
+     "must": [
+      "watering",
+      "spike|globe|bulb"
+     ]
+    },
+    {
+     "q": "small watering can long spout",
+     "fr": "Petit arrosoir à long bec",
+     "db": [
+      "arrosoir"
+     ],
+     "must": [
+      "watering can"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Lumière et déco",
+   "queries": [
+    {
+     "q": "solar garden lights outdoor",
+     "fr": "Spots solaires",
+     "db": [
+      "lampe solaire",
+      "spot solaire"
+     ],
+     "must": [
+      "solar",
+      "light|lamp"
+     ]
+    },
+    {
+     "q": "solar string lights outdoor",
+     "fr": "Guirlande solaire",
+     "db": [
+      "guirlande solaire"
+     ],
+     "must": [
+      "solar",
+      "string|fairy"
+     ]
+    },
+    {
+     "q": "bird feeder hanging",
+     "fr": "Mangeoire à oiseaux",
+     "db": [
+      "mangeoire"
+     ],
+     "must": [
+      "bird feeder"
+     ]
+    },
+    {
+     "q": "insect hotel bee house",
+     "fr": "Hôtel à insectes",
+     "db": [
+      "hôtel à insectes"
+     ],
+     "must": [
+      "insect|bee",
+      "hotel|house"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Outils",
+   "queries": [
+    {
+     "q": "garden hand tools set gift",
+     "fr": "Outils de jardinage compacts (lot)",
+     "db": [
+      "outils de jardinage"
+     ],
+     "must": [
+      "garden",
+      "tool"
+     ]
+    },
+    {
+     "q": "gardening gloves claws",
+     "fr": "Gants de jardinage",
+     "db": [
+      "gants de jardinage"
+     ],
+     "must": [
+      "garden",
+      "glove"
+     ]
+    },
+    {
+     "q": "kneeling pad garden",
+     "fr": "Coussin à genoux de jardin",
+     "db": [
+      "genouillère%jardin",
+      "coussin%genoux"
+     ],
+     "must": [
+      "kneel"
+     ]
+    }
+   ]
+  }
+ ]
+}

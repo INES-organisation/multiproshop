@@ -33,14 +33,22 @@ Ce que chaque boutique a, quel que soit son thème : recherche dans l'en-tête, 
 | Code | Niche | Lancement prévu par les docs | Thème | Fiche de recherche CJ |
 |---|---|---|---|---|
 | `horane` | montres minimalistes, bracelets interchangeables | mi-janvier 2027 (Saint-Valentin) | noir, or, crème ; coffrets | `scripts/vitrines/horane.json` |
-| `recovia` | récupération, posture, mobilité | 2-5 janvier 2027 (résolutions) | ardoise, menthe ; kits | `scripts/vitrines/recovia.json` |
-| `nuvoa` | oversize et loungewear | février-mars 2027 | crème, olive, sable ; ensembles ; photos 4/5 | `scripts/vitrines/nuvoa.json` |
-| `patto` | accessoires chat | avril-mai 2027 | crème, terracotta, sauge ; kits | `scripts/vitrines/patto.json` |
+| `kinova` | récupération, posture, mobilité | 2-5 janvier 2027 (résolutions) | ardoise, menthe ; kits | `scripts/vitrines/kinova.json` |
+| `palto` | oversize et loungewear | février-mars 2027 | crème, olive, sable ; ensembles ; photos 4/5 | `scripts/vitrines/palto.json` |
+| `felyo` | accessoires chat | avril-mai 2027 | crème, terracotta, sauge ; kits | `scripts/vitrines/felyo.json` |
 | `odysa` | voyage en cabine | mai 2027 | bleu nuit, sable, terracotta ; kits | `scripts/vitrines/odysa.json` |
+| `orvane` | bijoux acier minimalistes | mi-avril 2027 (fête des mères) | vert sauge, or, crème ; écrins ; photos 4/5 | `scripts/vitrines/orvane.json` |
+| `ordena` | rangement de la maison | septembre 2027 (rentrée) | ardoise, bleu canard, terracotta ; kits | `scripts/vitrines/ordena.json` |
+| `tablia` | café, thé et art de recevoir | fin septembre 2027 (Noël) | espresso, crème, brun ; coffrets | `scripts/vitrines/tablia.json` |
+| `signea` | cadeaux personnalisés | octobre 2027, après l'éditeur de personnalisation et Gelato | bleu nuit, framboise ; idées cadeaux | aucune : impression à la demande, pas CJ |
+| `soia` | outils de beauté (sans cosmétiques) | janvier 2028 | prune, rose nude ; routines ; photos 4/5 | `scripts/vitrines/soia.json` |
+| `verdea` | jardin et balcon | février 2028 | vert feuille, terre cuite ; kits | `scripts/vitrines/verdea.json` |
+| `altika` | randonnée et nature | mars 2028 | vert forêt, orange signal ; packs | `scripts/vitrines/altika.json` |
+| `arenza` | multisport (boxe, foot, tennis, padel) | à fixer | noir, bleu électrique, or ; packs | `scripts/vitrines/arenza.json` |
 
-Les noms sont provisoires (vérification INPI/EUIPO à faire) : changer de nom avant la création de la boutique dans l'admin, car le code est définitif.
+Les noms restent à vérifier à l'INPI et à l'EUIPO. Renommer une boutique déjà créée dans l'admin se fait dans le code avec `RENAMED` (`models/storefront.py`) : tant qu'elle n'est pas en ligne, sa fiche, ses produits et son adresse passent au nouveau code au démarrage suivant (ainsi Recovia, Nuvoa et Patto sont devenues Kinova, Palto et Félyo le 23/12/2026).
 
-Les fiches de recherche peuvent lever une exclusion de la liste de MPS avec `"autorises"` (ex. « massage gun » pour Recovia, « food bowl » pour Patto).
+Les fiches de recherche peuvent lever une exclusion de la liste de MPS avec `"autorises"` (ex. « massage gun » pour Kinova, « food bowl » pour Félyo).
 
 ## Où tout se gère
 

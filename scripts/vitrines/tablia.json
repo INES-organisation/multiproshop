@@ -1,0 +1,208 @@
+{
+ "project": "tablia",
+ "nom": "Tablia (tablia.multiproshop.com)",
+ "angle": "Le café du dimanche, tous les jours : café, thé et art de recevoir. Pas d'appareil 230 V ni de couteau ; matériaux au contact des aliments avec déclaration de conformité. Les filtres et recharges font revenir les clients.",
+ "autorises": [
+  "food grade",
+  "coffee bean",
+  "food storage"
+ ],
+ "groups": [
+  {
+   "name": "Café",
+   "queries": [
+    {
+     "q": "manual coffee grinder stainless steel burr",
+     "fr": "Moulin à café manuel à meules",
+     "db": [
+      "moulin à café"
+     ],
+     "must": [
+      "grinder",
+      "coffee"
+     ]
+    },
+    {
+     "q": "handheld milk frother battery",
+     "fr": "Mousseur à lait à piles",
+     "db": [
+      "mousseur"
+     ],
+     "must": [
+      "frother"
+     ]
+    },
+    {
+     "q": "pour over coffee dripper glass",
+     "fr": "Cafetière filtre « pour-over »",
+     "db": [
+      "cafetière filtre",
+      "dripper"
+     ],
+     "must": [
+      "dripper|pour over"
+     ]
+    },
+    {
+     "q": "coffee scale with timer",
+     "fr": "Balance café avec minuteur",
+     "db": [
+      "balance%café"
+     ],
+     "must": [
+      "scale",
+      "coffee|timer"
+     ]
+    },
+    {
+     "q": "gooseneck kettle stovetop stainless",
+     "fr": "Bouilloire col de cygne (gaz/induction)",
+     "db": [
+      "col de cygne"
+     ],
+     "must": [
+      "gooseneck"
+     ]
+    },
+    {
+     "q": "coffee canister airtight vacuum",
+     "fr": "Boîte hermétique à café",
+     "db": [
+      "boîte%café",
+      "boite%cafe"
+     ],
+     "must": [
+      "canister|container|jar",
+      "coffee"
+     ]
+    },
+    {
+     "q": "reusable coffee filter cloth paper",
+     "fr": "Filtres à café (recharges)",
+     "db": [
+      "filtre%café"
+     ],
+     "must": [
+      "filter",
+      "coffee"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Thé",
+   "queries": [
+    {
+     "q": "glass teapot with infuser",
+     "fr": "Théière en verre avec infuseur",
+     "db": [
+      "théière"
+     ],
+     "must": [
+      "teapot"
+     ]
+    },
+    {
+     "q": "tea infuser stainless steel",
+     "fr": "Infuseur à thé",
+     "db": [
+      "infuseur"
+     ],
+     "must": [
+      "infuser",
+      "tea"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tasses",
+   "queries": [
+    {
+     "q": "double wall glass coffee cups set",
+     "fr": "Tasses double paroi (lot de 2)",
+     "db": [
+      "double paroi"
+     ],
+     "must": [
+      "double wall",
+      "cup|mug|glass"
+     ]
+    },
+    {
+     "q": "ceramic coffee mug handmade style",
+     "fr": "Mug en céramique",
+     "db": [
+      "mug%céramique"
+     ],
+     "must": [
+      "ceramic",
+      "mug|cup"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Recevoir et apéro",
+   "queries": [
+    {
+     "q": "acacia wood serving board charcuterie",
+     "fr": "Planche apéro en bois",
+     "db": [
+      "planche%apéro",
+      "planche à découper"
+     ],
+     "must": [
+      "board",
+      "wood|bamboo|acacia"
+     ]
+    },
+    {
+     "q": "cocktail shaker set bartender kit",
+     "fr": "Kit cocktail",
+     "db": [
+      "kit cocktail",
+      "shaker"
+     ],
+     "must": [
+      "cocktail",
+      "shaker|set|kit"
+     ]
+    },
+    {
+     "q": "cheese board set with tools",
+     "fr": "Plateau à fromages et ustensiles",
+     "db": [
+      "plateau%fromage"
+     ],
+     "must": [
+      "cheese",
+      "board"
+     ]
+    },
+    {
+     "q": "wine aerator pourer",
+     "fr": "Bec aérateur à vin",
+     "db": [
+      "aérateur"
+     ],
+     "must": [
+      "aerator|pourer",
+      "wine"
+     ]
+    },
+    {
+     "q": "glass food storage containers set",
+     "fr": "Boîtes de conservation en verre",
+     "db": [
+      "boîte%conservation"
+     ],
+     "must": [
+      "container",
+      "glass"
+     ]
+    }
+   ]
+  }
+ ]
+}

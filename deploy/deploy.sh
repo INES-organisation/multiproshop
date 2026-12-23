@@ -10,7 +10,8 @@ LOGS=${MPS_LOG_DIR:-/home/ubuntu/multiproshop-logs}
 mkdir -p "$LOGS"
 ./deploy/backup.sh
 stamp=$(date +%Y-%m-%d_%H%M)
-for c in multiproshop-web multiproshop-worker serenis-web recovia-web horane-web nuvoa-web patto-web odysa-web; do
+# Conteneurs : MPS et chaque service <code>-web du compose (Sérénis et les boutiques de niche)
+for c in multiproshop-web multiproshop-worker $(sed -n 's/^  \([a-z0-9-]*-web\):$/\1/p' deploy/docker-compose.yml | grep -v '^multiproshop-web$'); do
   docker inspect "$c" >/dev/null 2>&1 || continue
   docker logs --timestamps "$c" 2>&1 | gzip > "$LOGS/${c}_$stamp.log.gz" || true
 done
