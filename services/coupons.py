@@ -46,14 +46,10 @@ def _max_discount(items, subtotal):
 
 def evaluate(coupon, items, subtotal, email=None):
     """{'code', 'discount', 'free_shipping', 'capped', 'error'} pour ce panier"""
-    from models.cart import admin_cost_mode
     result = {'code': coupon.code if coupon else None, 'discount': 0.0, 'free_shipping': False,
               'capped': False, 'error': None, 'label': coupon.label() if coupon else ''}
     if coupon is None:
         result['error'] = "Ce code promo n'existe pas."
-        return result
-    if admin_cost_mode():
-        result['error'] = 'Les codes promo ne s\'appliquent pas aux commandes au prix coûtant.'
         return result
     status = coupon.status(datetime.utcnow())
     if status != 'actif':

@@ -49,7 +49,7 @@ ca = app.test_client()
 r = ca.post('/auth/connexion', data={'email': 'Boss@Example.com', 'username': 'boss', 'password': 'ancienmdp1'}, follow_redirects=True)
 ca.post('/cart/add', json={'product_id': pid, 'quantity': 1, 'variant_id': vidid})
 h = ca.get('/cart/').get_data(as_text=True)
-import re as _r; print('admin connecté', 'Mode admin' in h, _r.findall(r'(\d+[.,]\d\d) ?€', h)[:6], ca.get('/').status_code)
+assert 'Commander au prix CJ' in h and '39.90' in h, 'connecté en admin : prix client, plus de prix coûtant'
 with app.test_request_context():
     from flask_login import login_user
     from models.cart import Cart, cost_price

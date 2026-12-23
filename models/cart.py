@@ -1,19 +1,10 @@
 import json
 
 from flask import session
-from flask_login import current_user
 from models.product import Product
 from models.product_variant import ProductVariant
 
 USD_TO_EUR = 0.92
-
-
-def admin_cost_mode():
-    """Un admin connecté achète au prix coûtant CJ (commandes de test ou pour son usage)"""
-    try:
-        return bool(current_user.is_authenticated and current_user.is_admin)
-    except Exception:  # hors requête
-        return False
 
 
 def cost_price(product, variant=None):
@@ -121,9 +112,6 @@ class Cart:
                     if variant and variant.price:
                         price = variant.price
                 
-                if admin_cost_mode():
-                    price = cost_price(product, variant) or price
-
                 items.append({
                     'cart_key': cart_key,
                     'product': product,
