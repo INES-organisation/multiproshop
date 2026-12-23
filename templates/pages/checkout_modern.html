@@ -592,7 +592,7 @@
                 </div>
                 <div class="card-modern-body">
 {% if current_user.is_authenticated and current_user.is_admin %}
-<div class="alert alert-info mb-3"><i class="fas fa-user-shield"></i> Mode admin : prix coûtant CJ, sans marge ni livraison offerte. La commande sera marquée « interne ».</div>
+<div class="alert alert-info mb-3"><i class="fas fa-user-shield"></i> Connecté en admin : vous voyez les prix clients. Pour acheter au prix CJ, passez par <a href="{{ url_for('admin_cj_orders.buy') }}">Commander au prix CJ</a>.</div>
 {% endif %}
                     <!-- Products -->
                     <div style="margin-bottom: 1.5rem;">

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, session, current_app
 from flask_login import login_required, current_user
-from models.cart import Cart, admin_cost_mode
+from models.cart import Cart
 from models.product import Product
 
 cart_bp = Blueprint('cart', __name__, url_prefix='/cart')
@@ -34,7 +34,7 @@ def _with_free_shipping(methods, subtotal, country, items=None, coupon_shipping=
     du panier reste positive une fois le port le moins cher et les frais de carte payés : cette méthode
     passe alors à 0 €. subtotal = sous-total après remise du code promo. threshold : seuil propre à une
     vitrine (FREE_SHIPPING_THRESHOLD_<SITE>), sinon celui de MPS."""
-    if not methods or admin_cost_mode():
+    if not methods:
         return methods
     if threshold is None:
         threshold = current_app.config['FREE_SHIPPING_THRESHOLD']
@@ -467,7 +467,6 @@ def checkout():
                 shipping_country=country,
                 shipping_method=form['shipping_method'],
                 customer_notes=form['notes'],
-                admin_notes='Commande interne admin, au prix coûtant CJ' if admin_cost_mode() else None,
             )
             db.session.add(order)
             db.session.flush()

@@ -39,7 +39,7 @@ def dashboard():
 
     now = datetime.utcnow()
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    # Les commandes internes passées au prix coûtant ne comptent pas dans le CA
+    # Anciennes commandes internes au prix coûtant (mode retiré le 23/12/2026) : hors CA
     paid = Order.query.filter(Order.payment_status == 'paid').filter(
         or_(Order.admin_notes.is_(None), ~Order.admin_notes.like('Commande interne admin%')))
 
