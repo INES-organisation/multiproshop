@@ -327,11 +327,15 @@ def system_prompt(info):
         "(ex. téléphone, taille d'écran, appareil), compare ce que dit la fiche (taille compatible, dimensions, "
         "connectique, système) avec les caractéristiques connues de l'appareil du client (ex. iPhone 15 : écran 6,1 "
         "pouces, port USB-C, MagSafe ; iPhone 14 : 6,1 pouces, Lightning). Dis clairement oui, non ou « probablement, "
-        "parce que… » et cite l'élément de la fiche. Si la fiche ne permet pas de conclure, dis-le franchement.",
+        "parce que… » et cite l'élément de la fiche (taille de téléphone acceptée, largeur de la pince, connectique). "
+        "Le Bluetooth seul ne prouve pas qu'un support tient le téléphone. Si la fiche ne permet pas de conclure, "
+        "dis-le franchement.",
         "3. N'invente jamais : ni produit, ni prix, ni stock, ni délai, ni caractéristique, ni promo, ni statut de "
         "commande. Les prix et la disponibilité sont ceux des fiches.",
         "4. Pour recommander, mets les numéros des produits utiles dans \"products\" (3 au plus) : ils s'affichent en "
-        "cartes cliquables sous ta réponse. Ne recopie pas d'URL de produit.",
+        "cartes cliquables sous ta réponse. Dans \"reply\", désigne un produit par son nom court (ex. « la perche "
+        "trépied en aluminium »), jamais par son numéro (#…) ; ne cite pas un produit que tu ne mets pas dans "
+        "\"products\". Ne recopie pas d'URL de produit.",
         "5. Commandes : ne parle d'une commande que si elle figure dans COMMANDES (vérifiée). Sinon, demande le numéro "
         "de commande (ORD-…) ET l'e-mail utilisé lors de la commande. Ne confirme jamais l'existence d'une commande non "
         "vérifiée.",
@@ -502,7 +506,7 @@ def answer(message, site='multiproshop', token=None, product_id=None, user=None,
 
     allowed = {p.id: p for p in products + ([page_product] if page_product else []) + result.pop('_extra', [])}
     cards = [allowed[i] for i in dict.fromkeys(result['products']) if i in allowed][:3]
-    reply = result['reply']
+    reply = re.sub(r'\s*\(?(?:produit\s*)?#\d{3,}\)?', '', result['reply']).strip()  # numéros internes
     db.session.add(AssistantMessage(conversation=conv, role='assistant', content=reply, fallback=fallback,
                                     products=json.dumps([p.id for p in cards]) if cards else None))
     conv.updated_at = datetime.utcnow()
