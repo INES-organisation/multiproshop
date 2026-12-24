@@ -1686,3 +1686,5 @@ from routes import admin_storefronts  # noqa: E402,F401
 from routes import admin_rental  # noqa: E402,F401
 # Recherche de produits (/admin/recherche-produits)
 from routes import admin_research  # noqa: E402,F401
+# Assistant client IA (/admin/assistant)
+from routes import admin_assistant  # noqa: E402,F401

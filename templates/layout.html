@@ -63,6 +63,12 @@
     <!-- Script panier global -->
     <script src="{{ url_for('static', filename='js/cart.js') }}?v=2"></script>
     
+    {% if assistant_enabled %}
+    <!-- Assistant client IA (Claude via INES) : services/assistant.py -->
+    <script src="{{ url_for('static', filename='js/assistant.js') }}?v=2" defer
+            data-name="Assistant MultiProShop" data-color="#ffa000" data-ink="#1e293b" data-accent="#b45309"></script>
+    {% endif %}
+
     <!-- Scripts personnalisés -->
     {% block extra_js %}{% endblock %}
 </body>

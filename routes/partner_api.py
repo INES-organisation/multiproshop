@@ -13,6 +13,8 @@ qui encaisse (Stripe d'INES), passe la commande CJ (hub CJ d'INES) et envoie les
 - GET  /api/partner/orders         commandes d'un client du partenaire (jeton)
 - POST /api/partner/newsletter     inscription à la newsletter, code de bienvenue par e-mail (jeton)
 - GET  /api/partner/storefront/<code> réglages publics d'une boutique ou vitrine (public)
+- POST /api/partner/assistant     assistant client IA, limité aux produits du site (jeton)
+- GET  /api/partner/assistant/history  messages d'une conversation de l'assistant (jeton)
 
 Les boutiques et vitrines se gèrent dans l'admin MPS › Boutiques et vitrines (models/storefront.py) :
 type, état (une vitrine « en pause » ne reçoit plus aucun produit), seuil de livraison offerte, produits.
@@ -516,6 +518,24 @@ def payment_event():
         return jsonify({'error': 'Type inconnu'}), 400
     db.session.commit()
     return jsonify({'ok': True})
+
+
+@partner_api.route('/assistant', methods=['POST'])
+@partner_required
+def assistant_message():
+    """Assistant client d'une boutique : {message, conversation?, product_id?, page?, email?, client_ip?}.
+    email : celui du client connecté sur la boutique, s'il y en a un (sert à vérifier ses commandes)."""
+    from routes.assistant import reply_or_error
+    data = request.get_json(silent=True) or {}
+    ip = str(data.get('client_ip') or request.remote_addr or '')[:64]
+    return reply_or_error(g.partner_site, data, email=str(data.get('email') or '') or None, ip=ip)
+
+
+@partner_api.route('/assistant/history')
+@partner_required
+def assistant_history():
+    from services import assistant
+    return jsonify({'messages': assistant.history(request.args.get('conversation'), g.partner_site)})
 
 
 @partner_api.route('/stats')
