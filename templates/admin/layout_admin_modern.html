@@ -52,6 +52,10 @@
                     <i class="fas fa-bell admin-nav-icon"></i>
                     <span class="admin-nav-text">Notifications</span>
                 </a>
+                <a href="{{ url_for('admin.assistant_conversations') }}" class="admin-nav-item {% if request.endpoint and request.endpoint.startswith('admin.assistant') %}active{% endif %}">
+                    <i class="fas fa-comments admin-nav-icon"></i>
+                    <span class="admin-nav-text">Assistant client</span>
+                </a>
                 <a href="{{ url_for('admin.storefronts') }}" class="admin-nav-item {% if request.endpoint and request.endpoint.startswith('admin.storefront') %}active{% endif %}">
                     <i class="fas fa-store admin-nav-icon"></i>
                     <span class="admin-nav-text">Boutiques et vitrines</span>

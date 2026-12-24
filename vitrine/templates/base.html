@@ -204,6 +204,8 @@ main{flex:1 0 auto}
 })();
 </script>
 {% endif %}
+{% if assistant %}<script src="/assistant.js?v=1" defer data-endpoint="/assistant/message" data-history="/assistant/history"
+        data-name="Conseil {{ site.name }}" data-color="{{ theme.palette.night }}"></script>{% endif %}
 {% block script %}{% endblock %}
 </body>
 </html>

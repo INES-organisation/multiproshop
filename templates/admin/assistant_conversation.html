@@ -1,0 +1,28 @@
+{% extends 'admin/layout_admin_modern.html' %}
+{% block title %}Conversation #{{ conv.id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.assistant_conversations') }}" style="color:#999;">← Assistant client</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-3">
+    <div>
+        <h1 style="font-weight: 800; margin-bottom: 0.3rem;">Conversation #{{ conv.id }} <small style="color:#999; font-weight:400;">{{ conv.site }}</small></h1>
+        <p style="color:#666; margin:0;">Commencée le {{ conv.created_at.strftime('%d/%m/%Y à %H:%M') }} (UTC){% if conv.page %} sur {{ conv.page }}{% endif %}
+            · Client : {% if conv.email %}<a href="mailto:{{ conv.email }}">{{ conv.email }}</a>{% else %}e-mail non donné{% endif %}</p>
+        {% if conv.handoff_at %}<p style="margin:0.3rem 0 0;"><span class="admin-badge admin-badge-{{ 'success' if conv.resolved_at else 'danger' }}">{{ 'Traitée' if conv.resolved_at else 'À reprendre' }}</span>
+            passée à l'équipe le {{ conv.handoff_at.strftime('%d/%m à %H:%M') }}</p>{% endif %}
+    </div>
+    {% if conv.handoff_at %}
+    <form method="POST"><button class="admin-btn {{ 'admin-btn-info' if conv.resolved_at else 'admin-btn-primary' }}" type="submit">
+        {{ 'Rouvrir' if conv.resolved_at else 'Marquer comme traitée' }}</button></form>
+    {% endif %}
+</div>
+<div class="admin-card"><div class="admin-card-body" style="display:flex; flex-direction:column; gap:10px; background:#f6f7f9;">
+    {% for m in messages %}
+    <div style="max-width: 80%; align-self: {{ 'flex-end' if m.role == 'user' else 'flex-start' }}; background: {{ '#1e293b' if m.role == 'user' else '#fff' }}; color: {{ '#fff' if m.role == 'user' else '#222' }}; border: 1px solid #e6e8eb; border-radius: 14px; padding: 10px 14px; white-space: pre-wrap;">{{ m.content }}
+        <div style="font-size: 0.75rem; opacity: 0.6; margin-top: 4px;">{{ m.created_at.strftime('%d/%m %H:%M') }}{% if m.fallback %} · réponse de secours (INES ou Claude indisponible){% endif %}</div>
+        {% for pid in m.product_ids() %}{% if products.get(pid) %}
+        <div style="font-size: 0.85rem; margin-top: 4px;">→ <a href="/products/{{ pid }}" target="_blank">#{{ pid }} {{ products[pid].name }}</a></div>
+        {% endif %}{% endfor %}
+    </div>
+    {% endfor %}
+</div></div>
+{% endblock %}

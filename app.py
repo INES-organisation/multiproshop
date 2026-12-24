@@ -111,6 +111,7 @@ def create_app(config_name='development'):
     from models.storefront import Storefront, ensure_defaults
     from models.product_research import ResearchResult, ResearchWatch
     from models.rental import RentalOwner, RentalItem, RentalBlock, RentalRequest  # location multi-loueurs
+    from models.assistant import AssistantConversation, AssistantMessage  # assistant client (chat)
     from services import mps_visibility
     mps_visibility.install()  # produits réservés à leurs boutiques : absents des pages de multiproshop.com
     with app.app_context():
@@ -175,7 +176,12 @@ def create_app(config_name='development'):
             'delivery_days': app.config['DELIVERY_DAYS'],
             'delivery_window': delivery_window,
             'analytics': {k: v for k, v in app.config['ANALYTICS'].items() if v},
+            'assistant_enabled': assistant_enabled(),
         }
+
+    def assistant_enabled():
+        from services.assistant import enabled
+        return enabled()
 
     def delivery_window():
         """Dates de livraison estimées (jours ouvrés, à partir d'aujourd'hui), ex. « 6 nov. et 18 nov. »"""
@@ -286,6 +292,7 @@ def register_blueprints(app):
     from routes.faq import faq_bp
     from routes.partner_api import partner_api
     from routes.rental import rental as rental_blueprint
+    from routes.assistant import assistant_bp
     
     app.register_blueprint(shipping_bp)
     app.register_blueprint(product_variants_bp)
@@ -295,6 +302,7 @@ def register_blueprints(app):
     app.register_blueprint(faq_bp)
     app.register_blueprint(partner_api)  # sites partenaires WAO (tonyalpha80.com…)
     app.register_blueprint(rental_blueprint)  # location multi-loueurs (/location)
+    app.register_blueprint(assistant_bp)  # assistant client IA (chat), via Claude d'INES
     
     # === BLUEPRINTS DE TEST (seulement en dev) ===
     if app.config.get('DEBUG', False):

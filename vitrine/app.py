@@ -178,7 +178,7 @@ def eu_plugs_only(product):
 @app.context_processor
 def globals_():
     return {'meta_pixel': pixel_id(), 'site': SITE, 'theme': THEME, 'cart_count': sum(line['quantity'] for line in session.get('cart', [])),
-            'free_shipping': free_shipping()}
+            'free_shipping': free_shipping(), 'assistant': os.environ.get('VITRINE_ASSISTANT', '1') != '0'}
 
 
 @app.errorhandler(404)
@@ -437,6 +437,38 @@ def sitemap():
     body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     body += ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n'
     return app.response_class(body, mimetype='application/xml')
+
+
+# Assistant client : la bulle de chat de MPS (static/js/assistant.js), réponses par l'API partenaire,
+# limitées aux produits de la boutique. Le navigateur ne parle qu'à la boutique (même origine).
+ASSISTANT_JS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'js', 'assistant.js')
+
+
+@app.route('/assistant.js')
+def assistant_js():
+    from flask import send_file
+    return send_file(ASSISTANT_JS, mimetype='application/javascript', max_age=3600)
+
+
+@app.route('/assistant/message', methods=['POST'])
+def assistant_message():
+    data = request.get_json(silent=True) or {}
+    body = {k: data.get(k) for k in ('message', 'conversation', 'product_id', 'page')}
+    body['client_ip'] = (request.headers.get('X-Forwarded-For') or request.remote_addr or '').split(',')[0].strip()
+    try:
+        r = requests.post(API + '/assistant', json=body, timeout=55,
+                          headers={'Authorization': 'Bearer ' + os.environ.get('VITRINE_TOKEN', '')})
+        return r.json(), r.status_code
+    except (requests.RequestException, ValueError):
+        return {'error': 'Connexion perdue : réessayez dans un instant.'}, 503
+
+
+@app.route('/assistant/history')
+def assistant_history():
+    try:
+        return api('GET', '/assistant/history', params={'conversation': request.args.get('conversation', '')})
+    except ApiError:
+        return {'messages': []}
 
 
 @app.route('/health')
