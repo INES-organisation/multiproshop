@@ -218,3 +218,10 @@ def test_free_model_first_then_claude(monkeypatch):
     monkeypatch.setattr(assistant, '_generate_with', fake)
     assert assistant._generate('s', [{'role': 'user', 'content': 'x'}]) == '{"reply": "ok"}'
     assert tried == ['openai/gpt-oss-120b', 'claude-sonnet-5-5']
+
+
+def test_reply_hides_internal_product_numbers(client, app, claude):
+    _, queue = claude
+    queue.append(json.dumps({'reply': 'Oui, la perche #21410 convient aussi (produit #21409).', 'products': []}))
+    data = client.post('/assistant/message', json={'message': 'perche iphone'}).get_json()
+    assert data['reply'] == 'Oui, la perche convient aussi.'
