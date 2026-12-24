@@ -187,6 +187,17 @@ def test_plain_text_reply_is_kept():
         'reply': 'Oui', 'products': [12], 'handoff': True, 'search': None}
 
 
+def test_prose_then_cut_json_block_keeps_only_the_prose():
+    from services.assistant import parse
+    # réponse réelle de Claude Sonnet (24/12/2026) : texte en clair, puis le JSON coupé par la limite de jetons
+    out = parse('Je ne peux pas vous le confirmer.\n\n```json\n{"reply": "Je ne peux pas vous le confirmer.", "')
+    assert out['reply'] == 'Je ne peux pas vous le confirmer.' and '```' not in out['reply']
+    # texte puis JSON complet : le JSON gagne (produits proposés)
+    assert parse('Voici.\n```json\n{"reply": "Oui", "products": [3]}\n```')['products'] == [3]
+    # JSON seul mais coupé : on retrouve le champ reply
+    assert parse('{"reply": "Oui, elle tient un iPhone 15.", "products": [21')['reply'] == 'Oui, elle tient un iPhone 15.'
+
+
 def test_partner_assistant_is_scoped_to_its_shop(client, app, claude):
     calls, _ = claude
     assert client.post('/api/partner/assistant', json={'message': 'perche'}).status_code == 401

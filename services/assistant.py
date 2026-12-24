@@ -403,7 +403,7 @@ def _generate(system, messages):
 def _generate_with(model, system, messages):
     url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/generate'
     try:
-        r = requests.post(url, json={'system': system, 'messages': messages, 'model': model, 'max_tokens': 900,
+        r = requests.post(url, json={'system': system, 'messages': messages, 'model': model, 'max_tokens': 1500,
                                      'temperature': 0.3}, headers=ines_key.headers(), timeout=TIMEOUT)
     except requests.RequestException as e:
         raise AssistantError(f'INES injoignable : {e}') from e
@@ -414,28 +414,52 @@ def _generate_with(model, system, messages):
     return body.get('text') or ''
 
 
-def parse(text):
-    """JSON de Claude ; un texte libre devient la réponse telle quelle."""
-    raw = (text or '').strip()
-    clean = re.sub(r'^```(?:json)?\s*|\s*```$', '', raw)
-    start, end = clean.find('{'), clean.rfind('}')
-    if start >= 0 and end > start:
+def _as_reply(data):
+    if not (isinstance(data, dict) and str(data.get('reply') or '').strip()):
+        return None
+    ids = []
+    for i in data.get('products') or []:
         try:
-            data = json.loads(clean[start:end + 1])
-            if isinstance(data, dict) and str(data.get('reply') or '').strip():
-                ids = []
-                for i in data.get('products') or []:
-                    try:
-                        ids.append(int(str(i).lstrip('#')))
-                    except ValueError:
-                        continue
-                search = data.get('search')
-                return {'reply': str(data['reply']).strip(), 'products': ids, 'handoff': bool(data.get('handoff')),
-                        'search': search.strip() if isinstance(search, str) and search.strip() else None}
+            ids.append(int(str(i).lstrip('#')))
         except ValueError:
-            pass
+            continue
+    search = data.get('search')
+    return {'reply': str(data['reply']).strip(), 'products': ids, 'handoff': bool(data.get('handoff')),
+            'search': search.strip() if isinstance(search, str) and search.strip() else None}
+
+
+def parse(text):
+    """JSON de Claude ; un texte libre devient la réponse telle quelle.
+
+    Claude écrit parfois sa réponse en clair puis le JSON demandé dans un bloc ```json, coupé quand la limite de
+    jetons tombe au milieu : on prend alors le texte d'avant le bloc, jamais le JSON brut."""
+    raw = (text or '').strip()
     if not raw:
         raise AssistantError('réponse vide')
+    fence = re.search(r'```(?:json)?\s*', raw)
+    before = raw[:fence.start()].strip() if fence else ''
+    body = raw[fence.end():] if fence else raw
+    body = re.sub(r'\s*```\s*$', '', body)
+    start, end = body.find('{'), body.rfind('}')
+    if start >= 0 and end > start:
+        try:
+            data = _as_reply(json.loads(body[start:end + 1]))
+            if data:
+                return data
+        except ValueError:
+            pass
+    if fence or raw.startswith('{'):
+        # JSON illisible ou coupé : la réponse en clair d'avant le bloc, sinon le champ « reply » qu'on retrouve
+        if before:
+            return {'reply': before[:2000], 'products': [], 'handoff': False, 'search': None}
+        m = re.search(r'"reply"\s*:\s*"((?:[^"\\]|\\.)*)', body)
+        if m:
+            try:
+                reply = json.loads('"' + m.group(1) + '"')
+            except ValueError:
+                reply = m.group(1)
+            if reply.strip():
+                return {'reply': reply.strip()[:2000], 'products': [], 'handoff': False, 'search': None}
     return {'reply': raw[:2000], 'products': [], 'handoff': False, 'search': None}
 
 
