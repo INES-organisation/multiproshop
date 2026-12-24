@@ -70,6 +70,9 @@ class Product(db.Model):
     projects = db.Column(db.String(200), nullable=True)
     # Fournisseur qui expédie ce produit (services/providers.py) ; vide = CJ
     provider = db.Column(db.String(30), nullable=True)
+    # Réservé à ses boutiques (champ projects) : absent de multiproshop.com (services/mps_visibility.py), et
+    # son prix, fixé pour la boutique, n'est jamais remplacé par la grille à la publication.
+    storefront_only = db.Column(db.Boolean, default=False, nullable=True)
     
     # Dates
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

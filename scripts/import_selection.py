@@ -21,6 +21,11 @@ Pour une vitrine ou une boutique (liste de select_vitrine_products.py) :
   --project ajoute la vitrine au champ « Vitrines » de chaque produit ; --draft crée les fiches sans les
   publier (admin MPS › Boutiques et vitrines › « Publier les brouillons » les met en ligne). Un produit
   déjà présent dans MPS (même cj_pid) reçoit seulement la vitrine : sa fiche n'est pas réécrite.
+
+Produits réservés à une boutique, à son propre prix (absents de multiproshop.com) :
+  python scripts/import_selection.py instance/vitrine_orvane.json --project orvane --draft --reserve
+  --reserve marque chaque fiche « réservée à ses boutiques » ; un champ « prix_boutique » ajouté à un produit
+  du fichier fixe son prix et celui de toutes ses variantes (la grille ne le remplace pas à la publication).
 """
 import argparse
 import glob
@@ -71,7 +76,7 @@ def add_project(product, project):
     product.projects = clean_projects(f"{product.projects or ''},{project}") or None
 
 
-def publish(item, details, usd_eur, project=None, draft=False):
+def publish(item, details, usd_eur, project=None, draft=False, reserve=False):
     product = Product.query.filter_by(cj_pid=item['pid']).first()
     name = item.get('nom_fr') or details.get('name_en') or item['nom_en']
     images = details.get('images') or []
@@ -102,6 +107,8 @@ def publish(item, details, usd_eur, project=None, draft=False):
         product.published_at = product.published_at or datetime.utcnow()
     if project:
         add_project(product, project)
+    if reserve:
+        product.storefront_only = True
     product.synced_at = product.cj_last_sync = datetime.utcnow()
     product.cj_raw_data = json.dumps(details.get('raw_data') or {}, ensure_ascii=False)
     db.session.flush()
@@ -128,6 +135,9 @@ def publish(item, details, usd_eur, project=None, draft=False):
         ProductVariant.product_id == product.id, ProductVariant.price.isnot(None)).scalar()
     if lowest:
         product.price = lowest
+    if reserve and item.get('prix_boutique'):
+        product.price = float(item['prix_boutique'])
+        ProductVariant.query.filter_by(product_id=product.id).update({ProductVariant.price: product.price})
     return product
 
 
@@ -140,6 +150,8 @@ def main():
     parser.add_argument('--unpublish', action='store_true', help='dépublie les produits publiés depuis ce fichier')
     parser.add_argument('--project', help='vitrine à ajouter au champ « Vitrines » des produits, ex. digita')
     parser.add_argument('--draft', action='store_true', help='crée les fiches sans les publier')
+    parser.add_argument('--reserve', action='store_true',
+                        help='produits réservés à la boutique (absents de multiproshop.com), prix « prix_boutique »')
     args = parser.parse_args()
     if args.project:
         from routes.api_products import _PROJECT
@@ -168,7 +180,8 @@ def main():
         if args.dry_run:
             for item in items:
                 state = 'mise à jour' if Product.query.filter_by(cj_pid=item['pid']).first() else 'création'
-                print(f"{state:11} | {item['famille']:18} | {item['prix_vente_eur']:6.2f} € | {item.get('nom_fr') or item['nom_en']}")
+                price = float(item.get('prix_boutique') or 0) if args.reserve else 0
+                print(f"{state:11} | {item['famille']:18} | {price or item['prix_vente_eur']:6.2f} € | {item.get('nom_fr') or item['nom_en']}")
             print(f'\n{len(items)} produits')
             return
 
@@ -207,7 +220,7 @@ def main():
                     continue
                 try:
                     product = publish(item, api._format_product(response['data']), args.usd_eur,
-                                      project=args.project, draft=args.draft)
+                                      project=args.project, draft=args.draft, reserve=args.reserve)
                     db.session.commit()
                 except Exception as e:  # noqa: BLE001 — un produit en échec ne bloque pas le lot
                     db.session.rollback()
