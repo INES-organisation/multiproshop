@@ -34,10 +34,10 @@ from utils import ines_key
 
 logger = logging.getLogger(__name__)
 
-# Modèle gratuit d'abord (Groq ne facture pas ses modèles et n'entraîne pas ses modèles sur les données envoyées),
-# Claude en secours si le premier échoue ou dépasse son quota. INES_ASSISTANT_MODEL : liste séparée par des virgules.
-# Pas de Gemini gratuit : Google peut réutiliser les données du palier gratuit (e-mails, commandes de nos clients).
-MODELS = [m.strip() for m in os.getenv('INES_ASSISTANT_MODEL', 'openai/gpt-oss-120b,claude-sonnet-5-5').split(',')
+# Claude d'abord (choix d'Anthony, 24/12/2026 : le modèle gratuit jugeait mal les compatibilités), GPT-OSS 120B chez
+# Groq (gratuit dans INES, sans entraînement sur les données) en secours si Claude échoue.
+# INES_ASSISTANT_MODEL : liste séparée par des virgules. Pas de Gemini gratuit : Google peut réutiliser ces données.
+MODELS = [m.strip() for m in os.getenv('INES_ASSISTANT_MODEL', 'claude-sonnet-5-5,openai/gpt-oss-120b').split(',')
           if m.strip()]
 MODEL = MODELS[0]
 TIMEOUT = 25  # par appel ; deux appels au plus (seconde recherche), sous le délai de gunicorn des boutiques (60 s)

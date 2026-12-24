@@ -206,18 +206,18 @@ def test_rate_limit_and_empty_message(client, claude):
     assert codes[:11].count(200) == 11 and codes[-1] == 429
 
 
-def test_free_model_first_then_claude(monkeypatch):
+def test_claude_first_then_free_model(monkeypatch):
     from services import assistant
     tried = []
 
     def fake(model, system, messages):
         tried.append(model)
-        if model == 'openai/gpt-oss-120b':
-            raise assistant.AssistantError('quota Groq')
+        if model == 'claude-sonnet-5-5':
+            raise assistant.AssistantError('crédits INES')
         return '{"reply": "ok"}'
     monkeypatch.setattr(assistant, '_generate_with', fake)
     assert assistant._generate('s', [{'role': 'user', 'content': 'x'}]) == '{"reply": "ok"}'
-    assert tried == ['openai/gpt-oss-120b', 'claude-sonnet-5-5']
+    assert tried == ['claude-sonnet-5-5', 'openai/gpt-oss-120b']
 
 
 def test_reply_hides_internal_product_numbers(client, app, claude):
