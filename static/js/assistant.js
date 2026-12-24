@@ -11,6 +11,8 @@
     history: me.dataset.history || '/assistant/history',
     name: me.dataset.name || 'Assistant',
     color: me.dataset.color || '#1f2a44',
+    ink: me.dataset.ink || '#fff',
+    accent: me.dataset.accent || me.dataset.color || '#1f2a44',  // texte coloré sur fond blanc (prix, suggestions)  // couleur du texte posé sur la couleur (foncé sur un orange clair)
     greeting: me.dataset.greeting || 'Bonjour ! Une question sur un produit, une compatibilité, la livraison ou votre commande ? Je vous réponds tout de suite.',
     suggestions: (me.dataset.suggestions || 'Quel est le délai de livraison ?|Où en est ma commande ?|Comment retourner un produit ?').split('|')
   };
@@ -19,31 +21,31 @@
   try { token = localStorage.getItem(KEY); } catch (e) {}
 
   var css = '' +
-    '.mpsa-btn{position:fixed;right:20px;bottom:20px;z-index:2147483000;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;background:' + cfg.color + ';color:#fff;box-shadow:0 10px 28px -8px rgba(0,0,0,.45);display:grid;place-items:center;transition:transform .15s}' +
+    '.mpsa-btn{position:fixed;right:20px;bottom:20px;z-index:2147483000;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;background:' + cfg.color + ';color:' + cfg.ink + ';box-shadow:0 10px 28px -8px rgba(0,0,0,.45);display:grid;place-items:center;transition:transform .15s}' +
     '.mpsa-btn:hover{transform:scale(1.06)}.mpsa-btn svg{width:28px;height:28px}' +
     '.mpsa-hint{position:fixed;right:90px;bottom:32px;z-index:2147483000;background:#fff;color:#222;font:500 14px/1.3 system-ui,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px -10px rgba(0,0,0,.35);cursor:pointer;max-width:230px}' +
     '.mpsa-box{position:fixed;right:20px;bottom:92px;z-index:2147483001;width:380px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 120px);background:#fff;border-radius:18px;box-shadow:0 24px 60px -18px rgba(0,0,0,.45);display:none;flex-direction:column;overflow:hidden;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1d1f}' +
     '.mpsa-box.open{display:flex}' +
     '@media (max-width:520px){.mpsa-box{right:0;bottom:0;width:100vw;max-width:100vw;height:100%;max-height:100%;border-radius:0}.mpsa-box.open~.mpsa-btn{display:none}}' +
-    '.mpsa-head{background:' + cfg.color + ';color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}' +
+    '.mpsa-head{background:' + cfg.color + ';color:' + cfg.ink + ';padding:14px 16px;display:flex;align-items:center;gap:10px}' +
     '.mpsa-head strong{display:block;font-size:15px}.mpsa-head span{font-size:12px;opacity:.85}' +
     '.mpsa-dot{width:9px;height:9px;border-radius:50%;background:#3ddc84;display:inline-block;margin-right:5px}' +
-    '.mpsa-x{margin-left:auto;background:transparent;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}' +
+    '.mpsa-x{margin-left:auto;background:transparent;border:0;color:inherit;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px}' +
     '.mpsa-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f6f7f9}' +
     '.mpsa-m{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-wrap:break-word}' +
     '.mpsa-m a{color:inherit;text-decoration:underline}' +
-    '.mpsa-u{align-self:flex-end;background:' + cfg.color + ';color:#fff;border-bottom-right-radius:4px}' +
+    '.mpsa-u{align-self:flex-end;background:' + cfg.color + ';color:' + cfg.ink + ';border-bottom-right-radius:4px}' +
     '.mpsa-a{align-self:flex-start;background:#fff;border:1px solid #e6e8eb;border-bottom-left-radius:4px}' +
     '.mpsa-cards{display:flex;flex-direction:column;gap:8px;align-self:stretch}' +
     '.mpsa-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e6e8eb;border-radius:12px;padding:8px;text-decoration:none;color:inherit}' +
-    '.mpsa-card:hover{border-color:' + cfg.color + '}.mpsa-card img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#eee}' +
-    '.mpsa-card b{display:block;font-size:13.5px;font-weight:600;line-height:1.3}.mpsa-card em{font-style:normal;font-size:13px;color:' + cfg.color + ';font-weight:600}' +
-    '.mpsa-sugg{display:flex;flex-wrap:wrap;gap:6px}.mpsa-sugg button{border:1px solid ' + cfg.color + ';background:#fff;color:' + cfg.color + ';border-radius:99px;padding:6px 11px;font:13px system-ui,sans-serif;cursor:pointer}' +
+    '.mpsa-card:hover{border-color:' + cfg.accent + '}.mpsa-card img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;background:#eee}' +
+    '.mpsa-card b{display:block;font-size:13.5px;font-weight:600;line-height:1.3}.mpsa-card em{font-style:normal;font-size:13px;color:' + cfg.accent + ';font-weight:600}' +
+    '.mpsa-sugg{display:flex;flex-wrap:wrap;gap:6px}.mpsa-sugg button{border:1px solid ' + cfg.accent + ';background:#fff;color:' + cfg.accent + ';border-radius:99px;padding:6px 11px;font:13px system-ui,sans-serif;cursor:pointer}' +
     '.mpsa-typing{align-self:flex-start;color:#888;font-size:13px;padding:4px 6px}' +
     '.mpsa-form{display:flex;gap:8px;padding:10px;border-top:1px solid #eceef1;background:#fff}' +
     '.mpsa-form textarea{flex:1;resize:none;border:1px solid #d9dce1;border-radius:12px;padding:10px 12px;font:16px/1.35 system-ui,sans-serif;max-height:110px;min-height:42px}' +
-    '.mpsa-form textarea:focus{outline:none;border-color:' + cfg.color + '}' +
-    '.mpsa-form button{border:0;border-radius:12px;background:' + cfg.color + ';color:#fff;padding:0 14px;cursor:pointer;font-weight:600}' +
+    '.mpsa-form textarea:focus{outline:none;border-color:' + cfg.accent + '}' +
+    '.mpsa-form button{border:0;border-radius:12px;background:' + cfg.color + ';color:' + cfg.ink + ';padding:0 14px;cursor:pointer;font-weight:600}' +
     '.mpsa-form button[disabled]{opacity:.5}' +
     '.mpsa-foot{font-size:11px;color:#999;text-align:center;padding:0 10px 8px;background:#fff}';
   var style = document.createElement('style');

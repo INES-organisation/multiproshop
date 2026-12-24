@@ -31,8 +31,9 @@ def assistant_conversations():
         'month': C.query.filter(C.created_at >= since).count(),
         'handoff_month': C.query.filter(C.created_at >= since, C.handoff_at.isnot(None)).count(),
     }
-    from services.assistant import MODEL, enabled
-    return render_template('admin/assistant.html', page=page, show=show, stats=stats, enabled=enabled(), model=MODEL)
+    from services.assistant import MODELS, enabled
+    model = ' puis '.join(MODELS) + (' en secours' if len(MODELS) > 1 else '')
+    return render_template('admin/assistant.html', page=page, show=show, stats=stats, enabled=enabled(), model=model)
 
 
 @admin_bp.route('/assistant/<int:conv_id>', methods=['GET', 'POST'])

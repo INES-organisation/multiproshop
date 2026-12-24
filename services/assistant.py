@@ -34,7 +34,12 @@ from utils import ines_key
 
 logger = logging.getLogger(__name__)
 
-MODEL = os.getenv('INES_ASSISTANT_MODEL', 'claude-sonnet-5-5')
+# Modèle gratuit d'abord (Groq ne facture pas ses modèles et n'entraîne pas ses modèles sur les données envoyées),
+# Claude en secours si le premier échoue ou dépasse son quota. INES_ASSISTANT_MODEL : liste séparée par des virgules.
+# Pas de Gemini gratuit : Google peut réutiliser les données du palier gratuit (e-mails, commandes de nos clients).
+MODELS = [m.strip() for m in os.getenv('INES_ASSISTANT_MODEL', 'openai/gpt-oss-120b,claude-sonnet-5-5').split(',')
+          if m.strip()]
+MODEL = MODELS[0]
 TIMEOUT = 25  # par appel ; deux appels au plus (seconde recherche), sous le délai de gunicorn des boutiques (60 s)
 MAX_MESSAGE = 1000  # caractères d'un message client
 MAX_TURNS = 40  # messages client par conversation
@@ -377,9 +382,24 @@ def facts_block(products, page_product, orders, refused, conv, user, info, extra
 
 # --------------------------------------------------------------------------- appel de Claude via INES
 def _generate(system, messages):
+    """Texte du premier modèle de MODELS qui répond ; le suivant prend le relais en cas d'échec."""
+    error = None
+    for model in MODELS:
+        try:
+            text = _generate_with(model, system, messages)
+            if text.strip():
+                return text
+            error = AssistantError(f'{model} : réponse vide')
+        except AssistantError as e:
+            error = e
+            logger.warning('[Assistant] %s indisponible, modèle suivant : %s', model, e)
+    raise error or AssistantError('aucun modèle configuré')
+
+
+def _generate_with(model, system, messages):
     url = os.getenv('INES_API_URL', 'http://ines-backend:8000').rstrip('/') + '/api/v1/generate'
     try:
-        r = requests.post(url, json={'system': system, 'messages': messages, 'model': MODEL, 'max_tokens': 900,
+        r = requests.post(url, json={'system': system, 'messages': messages, 'model': model, 'max_tokens': 900,
                                      'temperature': 0.3}, headers=ines_key.headers(), timeout=TIMEOUT)
     except requests.RequestException as e:
         raise AssistantError(f'INES injoignable : {e}') from e

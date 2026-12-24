@@ -28,13 +28,18 @@ via INES (`POST /api/v1/generate`, même clé `INES_API_KEY` que la rédaction d
 
 ## Réglages
 
-- `INES_ASSISTANT_MODEL` (défaut `claude-sonnet-5-5`, rapide) ; `ASSISTANT_ENABLED=0` coupe le chat de MPS ;
+- `INES_ASSISTANT_MODEL` : modèles essayés dans l'ordre, séparés par des virgules. Défaut
+  `openai/gpt-oss-120b,claude-sonnet-5-5` : GPT-OSS 120B chez Groq, gratuit dans INES (Groq n'entraîne pas ses modèles
+  sur les données envoyées), puis Claude en secours s'il échoue ou atteint le quota gratuit de Groq. Gemini gratuit
+  écarté : Google peut réutiliser les données du palier gratuit (e-mails et commandes des clients). Pour tout Claude :
+  `INES_ASSISTANT_MODEL=claude-sonnet-5-5`.
+- `ASSISTANT_ENABLED=0` coupe le chat de MPS ;
   `VITRINE_ASSISTANT=1` l'ajoute à une boutique (éteint par défaut : lancement sur MPS seul d'abord, décidé le 24/12/2026).
 - Sans clé INES, la bulle n'apparaît pas sur multiproshop.com.
 
 ## Coût et limites
 
-- Un message = un appel Claude (deux si seconde recherche), environ 3 000 à 6 000 jetons d'entrée : à vérifier dans
-  le suivi d'usage INES les premiers jours.
+- Un message = un appel au modèle (deux si seconde recherche), environ 3 000 à 6 000 jetons d'entrée. Gratuit tant que
+  Groq répond ; chaque passage sur Claude se voit dans le journal (« indisponible, modèle suivant ») et l'usage INES.
 - Le compteur anti-abus est en mémoire, par processus gunicorn : suffisant pour freiner un script, à passer sur
   Redis si le chat est attaqué.

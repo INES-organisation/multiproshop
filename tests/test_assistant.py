@@ -204,3 +204,17 @@ def test_rate_limit_and_empty_message(client, claude):
     assert client.post('/assistant/message', json={'message': '  '}).status_code == 400
     codes = [client.post('/assistant/message', json={'message': 'bonjour'}).status_code for _ in range(13)]
     assert codes[:11].count(200) == 11 and codes[-1] == 429
+
+
+def test_free_model_first_then_claude(monkeypatch):
+    from services import assistant
+    tried = []
+
+    def fake(model, system, messages):
+        tried.append(model)
+        if model == 'openai/gpt-oss-120b':
+            raise assistant.AssistantError('quota Groq')
+        return '{"reply": "ok"}'
+    monkeypatch.setattr(assistant, '_generate_with', fake)
+    assert assistant._generate('s', [{'role': 'user', 'content': 'x'}]) == '{"reply": "ok"}'
+    assert tried == ['openai/gpt-oss-120b', 'claude-sonnet-5-5']
