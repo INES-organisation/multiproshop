@@ -178,7 +178,7 @@ def eu_plugs_only(product):
 @app.context_processor
 def globals_():
     return {'meta_pixel': pixel_id(), 'site': SITE, 'theme': THEME, 'cart_count': sum(line['quantity'] for line in session.get('cart', [])),
-            'free_shipping': free_shipping(), 'assistant': os.environ.get('VITRINE_ASSISTANT', '1') != '0'}
+            'free_shipping': free_shipping(), 'assistant': os.environ.get('VITRINE_ASSISTANT', '0') == '1'}
 
 
 @app.errorhandler(404)

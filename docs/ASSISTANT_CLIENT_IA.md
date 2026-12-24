@@ -29,7 +29,7 @@ via INES (`POST /api/v1/generate`, même clé `INES_API_KEY` que la rédaction d
 ## Réglages
 
 - `INES_ASSISTANT_MODEL` (défaut `claude-sonnet-5-5`, rapide) ; `ASSISTANT_ENABLED=0` coupe le chat de MPS ;
-  `VITRINE_ASSISTANT=0` le retire d'une boutique.
+  `VITRINE_ASSISTANT=1` l'ajoute à une boutique (éteint par défaut : lancement sur MPS seul d'abord, décidé le 24/12/2026).
 - Sans clé INES, la bulle n'apparaît pas sur multiproshop.com.
 
 ## Coût et limites
