@@ -808,6 +808,7 @@ def create_product():
                 category_id=category_id,
                 brand=brand,
                 projects=clean_projects(','.join(request.form.getlist('projects'))) or None,
+                storefront_only='storefront_only' in request.form,
                 provider=provider_code(request.form.get('provider')),
                 weight=weight,
                 is_active=is_active,
@@ -885,6 +886,7 @@ def edit_product(product_id):
             product.brand = request.form.get('brand', '')
             from routes.api_products import clean_projects
             product.projects = clean_projects(','.join(request.form.getlist('projects'))) or None
+            product.storefront_only = 'storefront_only' in request.form
             product.provider = provider_code(request.form.get('provider'))
             product.weight = _form_number('weight') or None
             product.is_active = 'is_active' in request.form

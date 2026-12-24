@@ -216,8 +216,8 @@ def prepare(product, deadline=None, reprice=True):
     problem = check_delivery(product, _shipping(), deadline)
     if problem:
         return problem
-    if reprice and product.published_at is None:
-        apply_grid(product)
+    if reprice and product.published_at is None and not product.storefront_only:
+        apply_grid(product)  # un produit réservé à ses boutiques garde le prix fixé pour elles
     return None
 
 

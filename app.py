@@ -20,7 +20,8 @@ def _add_missing_columns():
     """db.create_all ne modifie pas les tables existantes : colonnes ajoutées depuis, créées ici une fois"""
     from sqlalchemy import inspect, text
     wanted = {'order': [('discount_amount', 'FLOAT DEFAULT 0'), ('coupon_code', 'VARCHAR(40)')],
-              'product': [('projects', 'VARCHAR(200)'), ('provider', 'VARCHAR(30)'), ('size_chart_url', 'TEXT')],
+              'product': [('projects', 'VARCHAR(200)'), ('provider', 'VARCHAR(30)'), ('size_chart_url', 'TEXT'),
+                          ('storefront_only', 'BOOLEAN DEFAULT FALSE')],
               'user': [('ines_sub', 'VARCHAR(64)')],
               'storefront': [('description', 'TEXT'), ('product_types', 'TEXT')]}
     try:
@@ -110,6 +111,8 @@ def create_app(config_name='development'):
     from models.storefront import Storefront, ensure_defaults
     from models.product_research import ResearchResult, ResearchWatch
     from models.rental import RentalOwner, RentalItem, RentalBlock, RentalRequest  # location multi-loueurs
+    from services import mps_visibility
+    mps_visibility.install()  # produits réservés à leurs boutiques : absents des pages de multiproshop.com
     with app.app_context():
         db.create_all()
         _add_missing_columns()

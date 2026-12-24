@@ -56,7 +56,12 @@
                                     {% endfor %}
                                 </div>
                                 {% if storefronts.other %}<input type="hidden" name="projects" value="{{ storefronts.other }}">{% endif %}
-                                <small>Le produit reste toujours sur multiproshop.com. Cochez les sites qui l'affichent aussi ; il y apparaît une fois publié (sous 5 minutes pour une boutique).</small>
+                                <small>Cochez les sites qui affichent ce produit ; il y apparaît une fois publié (sous 5 minutes pour une boutique).</small>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0.6rem 0 0;">
+                                    <input type="checkbox" name="storefront_only" value="1" {% if product and product.storefront_only %}checked{% endif %}>
+                                    <span>Réservé à ces boutiques</span>
+                                </label>
+                                <small>Coché : le produit n'apparaît pas sur multiproshop.com, et son prix, fixé pour la boutique, n'est pas remplacé par la grille à la mise en ligne. Sinon il reste aussi sur multiproshop.com, au même prix.</small>
                                 {% else %}
                                 <input type="text" class="admin-form-control" id="projects" name="projects" value="{{ (product.projects or '') if product else '' }}" placeholder="Ex: tonyalpha, digita" aria-label="Codes des vitrines">
                                 <small>Codes des sites qui affichent aussi ce produit, séparés par des virgules.</small>
