@@ -125,6 +125,11 @@ with app.app_context():
     res = pub.write_and_publish(sid, len(pub.RETRY_DELAYS))
     assert 'retry' not in res and len(planned) == 1 and not pub.copy_pending(sid), res
     assert AdminNotification.query.filter_by(dedupe_key=f'copy:{sid}').first()
+    # même relance livrée deux fois par Redis (visibility_timeout) : la seconde ne rappelle pas Claude
+    calls = []
+    ai._generate = lambda *a, **k: calls.append(1) or refused(*a, **k)
+    pub.write_and_publish(sid, 4); pub.write_and_publish(sid, 4)
+    assert len(calls) == 1 and planned.pop() == (sid, 5, 12 * 3600), (calls, planned)
     # INES revenu : l'essai suivant rédige et publie
     ai._generate = good
     assert pub.write_and_publish(sid, 2) == {'published': sid} and Product.query.get(sid).is_active

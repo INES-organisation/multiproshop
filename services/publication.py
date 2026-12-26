@@ -297,6 +297,8 @@ def write_and_publish(product_id, attempt=0):
     if attempt and (product.published_at is not None or product.is_active):
         cache.delete(PENDING_KEY % product.id)  # publié entre-temps (fiche rédigée à la main) : on n'y touche plus
         return {'skipped': 'déjà publié'}
+    if attempt and not cache.add(f'copy-run:{product.id}:{attempt}', 1, timeout=86400):
+        return {'skipped': 'essai déjà lancé'}  # même relance livrée deux fois : une seule rédaction facturée
     url = f'/admin/products/edit/{product.id}'
     from services.translate import translate_options
     options_done = translate_options(product) is not None  # DeepL d'abord pour les libellés, Claude sinon

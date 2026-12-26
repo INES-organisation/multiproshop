@@ -62,6 +62,10 @@ def make_celery(app_name=__name__):
         # Retry
         task_acks_late=True,
         task_reject_on_worker_lost=True,
+        # Redis renvoie une tâche différée non acquittée au bout de visibility_timeout (1 h par défaut) : les relances
+        # de rédaction à 3, 6 et 12 h (services/publication.RETRY_DELAYS) partaient ainsi 2 ou 3 fois (26/12/2026).
+        # ponytail: plafond = un worker tué net ne rejoue sa tâche qu'après 13 h ; task_reject_on_worker_lost couvre l'arrêt normal.
+        broker_transport_options={'visibility_timeout': 13 * 3600},
         
         # Beat schedule (tâches périodiques)
         # CONFIGURATION DÉCALÉE - Évite conflits avec TonyAlpha80 (sync à 3h)
